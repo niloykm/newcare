@@ -1,0 +1,89 @@
+name: Vercel Redeploy
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "frontend/**"
+      - "admin/**"
+      - "backend/**"
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Target app to redeploy"
+        required: true
+        default: "all"
+        type: choice
+        options:
+          - all
+          - frontend
+          - admin
+          - backend
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vercel-redeploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Trigger affected Vercel deploy hooks
+        env:
+          HOOK_FRONTEND: ${{ secrets.VERCEL_DEPLOY_HOOK_FRONTEND }}
+          HOOK_ADMIN: ${{ secrets.VERCEL_DEPLOY_HOOK_ADMIN }}
+          HOOK_BACKEND: ${{ secrets.VERCEL_DEPLOY_HOOK_BACKEND }}
+          EVENT_NAME: ${{ github.event_name }}
+          DISPATCH_TARGET: ${{ inputs.target || 'all' }}
+          BEFORE_SHA: ${{ github.event.before }}
+          CURRENT_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+
+          trigger_hook() {
+            local label="$1"
+            local url="$2"
+            if [ -z "$url" ]; then
+              echo "Missing deploy hook secret for $label" >&2
+              exit 1
+            fi
+            echo "Triggering Vercel deploy hook for $label..."
+            curl --fail-with-body --silent --show-error --retry 3 --retry-delay 5 -X POST "$url"
+            echo ""
+          }
+
+          CHANGED_FILES=""
+          if [ "$EVENT_NAME" = "push" ]; then
+            if [ -n "$BEFORE_SHA" ] && [ "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ] && git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null; then
+              CHANGED_FILES="$(git diff --name-only "$BEFORE_SHA" "$CURRENT_SHA")"
+            else
+              CHANGED_FILES="$(git diff-tree --no-commit-id --name-only -r HEAD)"
+            fi
+          fi
+
+          if { [ "$EVENT_NAME" = "workflow_dispatch" ] && { [ "$DISPATCH_TARGET" = "all" ] || [ "$DISPATCH_TARGET" = "frontend" ]; }; } || { [ "$EVENT_NAME" = "push" ] && printf '%s\n' "$CHANGED_FILES" | grep -qE '^frontend/'; }; then
+            trigger_hook "frontend" "$HOOK_FRONTEND"
+          else
+            echo "Skipping frontend (no changes under frontend/)"
+          fi
+
+          if { [ "$EVENT_NAME" = "workflow_dispatch" ] && { [ "$DISPATCH_TARGET" = "all" ] || [ "$DISPATCH_TARGET" = "admin" ]; }; } || { [ "$EVENT_NAME" = "push" ] && printf '%s\n' "$CHANGED_FILES" | grep -qE '^admin/'; }; then
+            trigger_hook "admin" "$HOOK_ADMIN"
+          else
+            echo "Skipping admin (no changes under admin/)"
+          fi
+
+          if { [ "$EVENT_NAME" = "workflow_dispatch" ] && { [ "$DISPATCH_TARGET" = "all" ] || [ "$DISPATCH_TARGET" = "backend" ]; }; } || { [ "$EVENT_NAME" = "push" ] && printf '%s\n' "$CHANGED_FILES" | grep -qE '^backend/'; }; then
+            trigger_hook "backend" "$HOOK_BACKEND"
+          else
+            echo "Skipping backend (no changes under backend/)"
+          fi
