@@ -24,6 +24,24 @@ function api() {
   });
 }
 
+function handleApiError(err: unknown, fallback: string) {
+  console.error(fallback, err);
+  if (axios.isAxiosError<{ message?: string }>(err)) {
+    const status = err.response?.status;
+    if (status === 401 || status === 403) {
+      if (typeof window !== "undefined") {
+        localStorage.removeItem("aToken");
+        window.location.assign("/login");
+      }
+      toast.error("Session expired. Please sign in again.");
+      return;
+    }
+    toast.error(err.response?.data?.message || fallback);
+    return;
+  }
+  toast.error(fallback);
+}
+
 interface DashData {
   doctors: number;
   appointments: number;
@@ -263,7 +281,9 @@ function DoctorsTab() {
     try {
       const res = await api().get("/api/admin/all-doctors");
       if (res.data.success) setDoctors(res.data.doctors);
-    } catch { }
+    } catch (err) {
+      handleApiError(err, "Failed to load doctors");
+    }
     setLoading(false);
   };
 
@@ -273,7 +293,9 @@ function DoctorsTab() {
       try {
         const res = await api().get("/api/admin/all-specialties");
         if (res.data.success) setSpecialties(res.data.specialties);
-      } catch { }
+      } catch (err) {
+        handleApiError(err, "Failed to load specialties");
+      }
     };
     fetchSpecialties();
   }, []);
@@ -290,7 +312,9 @@ function DoctorsTab() {
         setDoctors(prev => prev.map(d => d._id === docId ? { ...d, available: !current } : d));
         toast.success("Availability updated");
       }
-    } catch { toast.error("Failed to update"); }
+    } catch (err) {
+      handleApiError(err, "Failed to update availability");
+    }
   };
 
   const deleteDoctor = async (docId: string) => {
@@ -301,7 +325,9 @@ function DoctorsTab() {
         setDoctors(prev => prev.filter(d => d._id !== docId));
         toast.success("Doctor deleted");
       }
-    } catch { toast.error("Failed to delete"); }
+    } catch (err) {
+      handleApiError(err, "Failed to delete doctor");
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -626,7 +652,9 @@ function AppointmentsTab() {
     try {
       const res = await api().get("/api/admin/appointments");
       if (res.data.success) setAppointments(res.data.appointments.reverse());
-    } catch { }
+    } catch (err) {
+      handleApiError(err, "Failed to load appointments");
+    }
     setLoading(false);
   };
 
@@ -637,7 +665,9 @@ function AppointmentsTab() {
       
       const patientsRes = await api().get("/api/admin/all-patients");
       if (patientsRes.data.success) setPatientsList(patientsRes.data.patients);
-    } catch { }
+    } catch (err) {
+      handleApiError(err, "Failed to load doctors and patients");
+    }
   };
 
   useEffect(() => {
@@ -652,7 +682,9 @@ function AppointmentsTab() {
         setAppointments(prev => prev.map(a => a._id === id ? { ...a, cancelled: true } : a));
         toast.success("Cancelled");
       }
-    } catch { toast.error("Failed"); }
+    } catch (err) {
+      handleApiError(err, "Failed to cancel appointment");
+    }
   };
 
   const deleteApp = async (id: string) => {
@@ -663,7 +695,9 @@ function AppointmentsTab() {
         setAppointments(prev => prev.filter(a => a._id !== id));
         toast.success("Deleted");
       }
-    } catch { toast.error("Failed to delete"); }
+    } catch (err) {
+      handleApiError(err, "Failed to delete appointment");
+    }
   };
 
   const handleReschedule = async (e: React.FormEvent) => {
@@ -1144,7 +1178,9 @@ function PatientsTab() {
     try {
       const res = await api().get("/api/admin/all-patients");
       if (res.data.success) setPatients(res.data.patients);
-    } catch { }
+    } catch (err) {
+      handleApiError(err, "Failed to load patients");
+    }
     setLoading(false);
   };
 
@@ -1165,7 +1201,9 @@ function PatientsTab() {
         setPatients(prev => prev.filter(p => p._id !== userId));
         toast.success("Patient deleted");
       }
-    } catch { toast.error("Failed"); }
+    } catch (err) {
+      handleApiError(err, "Failed to delete patient");
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -1346,7 +1384,9 @@ function SpecialtiesTab() {
     try {
       const res = await api().get("/api/admin/all-specialties");
       if (res.data.success) setSpecialties(res.data.specialties);
-    } catch { }
+    } catch (err) {
+      handleApiError(err, "Failed to load specialties");
+    }
     setLoading(false);
   };
 
@@ -1381,7 +1421,9 @@ function SpecialtiesTab() {
           toast.error(res.data.message);
         }
       }
-    } catch { toast.error("Failed to save"); }
+    } catch (err) {
+      handleApiError(err, "Failed to save specialty");
+    }
     setSubmitting(false);
   };
 
@@ -1407,7 +1449,9 @@ function SpecialtiesTab() {
         setSpecialties(prev => prev.filter(s => s._id !== id));
         toast.success("Deleted");
       }
-    } catch { toast.error("Failed"); }
+    } catch (err) {
+      handleApiError(err, "Failed to delete specialty");
+    }
   };
 
   return (
@@ -1488,7 +1532,9 @@ export default function AdminDashboard() {
         headers: { aToken: token }
       });
       if (res.data.success) setDashData(res.data.dashData);
-    } catch { }
+    } catch (err) {
+      handleApiError(err, "Failed to load admin dashboard");
+    }
   };
 
   const toggleTheme = () => {

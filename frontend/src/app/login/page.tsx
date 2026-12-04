@@ -115,11 +115,12 @@ function LoginForm() {
   const [showNewPassword, setShowNewPassword] = useState(false);
 
   const handleGoogleOAuth = useCallback(() => {
+    const clientId = (process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "").trim();
+    if (!clientId) {
+      toast.error("Google sign-in is not configured for this environment.");
+      return;
+    }
     setGoogleLoading(true);
-    const clientId = (
-      process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ||
-      "1089608603127-v3lig04qohrvth72o4gefodv559gh936.apps.googleusercontent.com"
-    ).trim();
     const redirectUri =
       typeof window !== "undefined"
         ? `${window.location.origin}/login`
@@ -143,10 +144,7 @@ function LoginForm() {
     try {
       const res = await api.post("/api/user/forgot-password", { email: forgotEmail });
       if (res.data.success) {
-        toast.success(res.data.message || "Recovery code sent.");
-        if (res.data.resetToken) {
-          setResetCode(res.data.resetToken);
-        }
+        toast.success(res.data.message || "Recovery instructions sent.");
         setForgotStep("reset");
       } else {
         toast.error(res.data.message || "Failed to process request.");

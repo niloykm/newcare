@@ -6,6 +6,7 @@ import { IntakeTemplate, IntakeTemplateSchema } from '../../schemas/intake-templ
 import { IntakeResponse, IntakeResponseSchema } from '../../schemas/intake-response.schema';
 import { ConsultationRecord, ConsultationRecordSchema } from '../../schemas/consultation-record.schema';
 import { EHRVersion, EHRVersionSchema } from '../../schemas/ehr-version.schema';
+import { Appointment, AppointmentSchema } from '../../schemas/appointment.schema';
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { EHRVersion, EHRVersionSchema } from '../../schemas/ehr-version.schema';
       { name: IntakeResponse.name, schema: IntakeResponseSchema },
       { name: ConsultationRecord.name, schema: ConsultationRecordSchema },
       { name: EHRVersion.name, schema: EHRVersionSchema },
+      { name: Appointment.name, schema: AppointmentSchema },
     ]),
   ],
   controllers: [ConsultationController],

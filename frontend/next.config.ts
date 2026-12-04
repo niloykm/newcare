@@ -21,8 +21,7 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_API_URL:
       process.env.NEXT_PUBLIC_API_URL || "https://newcarebackend.vercel.app",
     NEXT_PUBLIC_GOOGLE_CLIENT_ID:
-      process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ||
-      "1089608603127-v3lig04qohrvth72o4gefodv559gh936.apps.googleusercontent.com",
+      process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "",
   },
 };
 

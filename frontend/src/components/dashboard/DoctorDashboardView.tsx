@@ -10,6 +10,8 @@ import { RevealSection, RevealStagger } from "@/components/MotionPrimitives";
 
 export default function DoctorDashboardView() {
   const {
+    activeDoctorId,
+    setActiveDoctorId,
     doctors,
     appointments,
     updateAppointmentStatus,
@@ -19,7 +21,6 @@ export default function DoctorDashboardView() {
     cancelAppointment,
   } = useStore();
 
-  const [activeDoctorId, setActiveDoctorId] = useState<string>("doc-1");
   const [activeNoteAppt, setActiveNoteAppt] = useState<StoredAppointment | null>(null);
   const [clinicalNotes, setClinicalNotes] = useState("");
   const [rescheduleAppt, setRescheduleAppt] = useState<StoredAppointment | null>(null);
@@ -229,7 +230,7 @@ export default function DoctorDashboardView() {
                               setActiveNoteAppt(appt);
                               setClinicalNotes(appt.notes || "");
                             }}
-                            className="min-h-[36px] px-3 rounded-md bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold cursor-pointer"
+                            className="min-h-[40px] px-3 rounded-md bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold cursor-pointer"
                           >
                             Record Notes
                           </button>
@@ -239,7 +240,7 @@ export default function DoctorDashboardView() {
                               setRescheduleAppt(appt);
                               setNewSlotTime(appt.slotTime);
                             }}
-                            className="min-h-[36px] px-3 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#11161d] text-slate-700 dark:text-slate-300 text-xs font-semibold cursor-pointer"
+                            className="min-h-[40px] px-3 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#11161d] text-slate-700 dark:text-slate-300 text-xs font-semibold cursor-pointer"
                           >
                             Reschedule
                           </button>
@@ -251,7 +252,7 @@ export default function DoctorDashboardView() {
                                 setConfirmCancelId(null);
                                 toast.success("Appointment cancelled.");
                               }}
-                              className="min-h-[36px] px-3 rounded-md bg-red-700 text-white text-xs font-semibold cursor-pointer"
+                              className="min-h-[40px] px-3 rounded-md bg-red-700 text-white text-xs font-semibold cursor-pointer"
                             >
                               Confirm Cancel
                             </button>
@@ -259,7 +260,7 @@ export default function DoctorDashboardView() {
                             <button
                               type="button"
                               onClick={() => setConfirmCancelId(appt.id)}
-                              className="min-h-[36px] px-2.5 text-red-700 dark:text-red-400 text-xs font-semibold cursor-pointer"
+                              className="min-h-[40px] px-2.5 text-red-700 dark:text-red-400 text-xs font-semibold cursor-pointer"
                             >
                               Cancel
                             </button>
@@ -273,7 +274,7 @@ export default function DoctorDashboardView() {
                             setActiveNoteAppt(appt);
                             setClinicalNotes(appt.notes || "");
                           }}
-                          className="min-h-[36px] px-3 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#11161d] text-teal-700 dark:text-teal-400 text-xs font-semibold cursor-pointer"
+                          className="min-h-[40px] px-3 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#11161d] text-teal-700 dark:text-teal-400 text-xs font-semibold cursor-pointer"
                         >
                           Edit Notes
                         </button>

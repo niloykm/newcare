@@ -1,10 +1,15 @@
-import { Injectable, BadRequestException, UnauthorizedException, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  BadRequestException,
+  ForbiddenException,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import * as bcrypt from 'bcrypt';
-import * as jwt from 'jsonwebtoken';
 import { Doctor } from '../../schemas/doctor.schema';
 import { Appointment } from '../../schemas/appointment.schema';
+import { signAuthToken } from '../../common/jwt.util';
 
 @Injectable()
 export class DoctorService {
@@ -83,7 +88,7 @@ export class DoctorService {
     }
     const isMatch = await bcrypt.compare(password, doctor.password);
     if (isMatch) {
-      const token = jwt.sign({ id: doctor._id }, process.env.JWT_SECRET);
+      const token = signAuthToken({ id: String(doctor._id), role: 'doctor' }, '7d');
       return { success: true, token };
     }
     throw new BadRequestException({ success: false, message: 'Invalid credentials' });
@@ -193,6 +198,17 @@ export class DoctorService {
       throw new BadRequestException({ success: false, message: 'Missing required fields' });
     }
 
+    const existingAppt = await this.appointmentModel.findById(appointmentId);
+    if (!existingAppt) {
+      throw new NotFoundException({ success: false, message: 'Appointment not found' });
+    }
+    if (String(existingAppt.docId) !== String(docId)) {
+      throw new ForbiddenException({
+        success: false,
+        message: 'You are not authorized to submit a prescription for this appointment',
+      });
+    }
+
     const prescription = {
       diagnosis,
       medicines: typeof medicines === 'string' ? JSON.parse(medicines) : medicines,
@@ -205,10 +221,6 @@ export class DoctorService {
       { prescription, isCompleted: true },
       { new: true },
     );
-
-    if (!updatedAppt) {
-      throw new NotFoundException({ success: false, message: 'Appointment not found' });
-    }
 
     return { success: true, message: 'Prescription submitted successfully', appointment: updatedAppt };
   }

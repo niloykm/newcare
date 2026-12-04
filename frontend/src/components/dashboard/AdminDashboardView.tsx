@@ -140,12 +140,12 @@ export default function AdminDashboardView() {
                       aria-label={`Consultation fee for ${doc.name}`}
                       value={feeInput}
                       onChange={(e) => setFeeInput(Number(e.target.value))}
-                      className="w-16 h-9 px-2 text-xs border border-slate-300 dark:border-slate-700 rounded bg-white dark:bg-slate-900 tabular-nums"
+                      className="w-16 min-h-[40px] px-2 text-xs border border-slate-300 dark:border-slate-700 rounded bg-white dark:bg-slate-900 tabular-nums"
                     />
                     <button
                       type="button"
                       onClick={() => handleSaveFee(doc.id)}
-                      className="min-h-[36px] px-2.5 rounded bg-teal-700 text-white text-xs font-semibold cursor-pointer"
+                      className="min-h-[40px] px-2.5 rounded bg-teal-700 text-white text-xs font-semibold cursor-pointer"
                     >
                       Save
                     </button>
@@ -158,7 +158,7 @@ export default function AdminDashboardView() {
                       setFeeInput(doc.consultationFee);
                     }}
                     aria-label={`Edit fee for ${doc.name}`}
-                    className="min-h-[36px] inline-flex items-center gap-1.5 px-2.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#11161d] text-xs font-semibold text-slate-900 dark:text-slate-100 tabular-nums shrink-0 cursor-pointer"
+                    className="min-h-[40px] inline-flex items-center gap-1.5 px-2.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#11161d] text-xs font-semibold text-slate-900 dark:text-slate-100 tabular-nums shrink-0 cursor-pointer"
                   >
                     <span>${doc.consultationFee}</span>
                     <Edit className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
@@ -173,7 +173,7 @@ export default function AdminDashboardView() {
                     toggleDoctorVerification(doc.id);
                     toast.success(`Updated verification for ${doc.name}.`);
                   }}
-                  className={`min-h-[36px] px-3 badge-clinical cursor-pointer ${
+                  className={`min-h-[40px] px-3 badge-clinical cursor-pointer ${
                     doc.verified ? "badge-verified" : "badge-neutral"
                   }`}
                 >
@@ -187,7 +187,7 @@ export default function AdminDashboardView() {
                     toggleDoctorAvailability(doc.id);
                     toast.success(`Updated availability for ${doc.name}.`);
                   }}
-                  className={`min-h-[36px] px-3 text-xs font-semibold rounded-md border cursor-pointer ${
+                  className={`min-h-[40px] px-3 text-xs font-semibold rounded-md border cursor-pointer ${
                     doc.isAvailableToday
                       ? "bg-emerald-50 dark:bg-emerald-950/50 border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300"
                       : "bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500"
@@ -288,7 +288,7 @@ export default function AdminDashboardView() {
                         toggleDoctorVerification(doc.id);
                         toast.success(`Updated verification for ${doc.name}.`);
                       }}
-                      className={`min-h-[34px] px-3 badge-clinical cursor-pointer ${
+                      className={`min-h-[40px] px-3 badge-clinical cursor-pointer ${
                         doc.verified ? "badge-verified" : "badge-neutral"
                       }`}
                     >
@@ -303,7 +303,7 @@ export default function AdminDashboardView() {
                         toggleDoctorAvailability(doc.id);
                         toast.success(`Updated availability for ${doc.name}.`);
                       }}
-                      className={`min-h-[34px] px-3 text-xs font-semibold rounded-md border cursor-pointer ${
+                      className={`min-h-[40px] px-3 text-xs font-semibold rounded-md border cursor-pointer ${
                         doc.isAvailableToday
                           ? "bg-emerald-50 dark:bg-emerald-950/50 border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300"
                           : "bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500"
@@ -343,7 +343,7 @@ export default function AdminDashboardView() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 aria-label="Search appointments ledger"
-                className="h-9 pl-8 pr-3 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-md text-slate-900 dark:text-slate-100"
+                className="min-h-[40px] pl-8 pr-3 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-md text-slate-900 dark:text-slate-100"
               />
             </div>
 
@@ -361,7 +361,7 @@ export default function AdminDashboardView() {
                     role="tab"
                     aria-selected={active}
                     onClick={() => setAppointmentFilter(status)}
-                    className={`relative min-h-[34px] px-2.5 text-xs font-semibold rounded transition-colors duration-200 cursor-pointer ${
+                    className={`relative min-h-[40px] px-2.5 text-xs font-semibold rounded transition-colors duration-200 cursor-pointer ${
                       active
                         ? "text-slate-900 dark:text-slate-50"
                         : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
@@ -434,7 +434,7 @@ export default function AdminDashboardView() {
                       );
                       toast.success(`Updated ${appt.bookingId} to ${e.target.value}.`);
                     }}
-                    className="min-h-[36px] px-2.5 text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-md text-slate-800 dark:text-slate-200 cursor-pointer"
+                    className="min-h-[40px] px-2.5 text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-md text-slate-800 dark:text-slate-200 cursor-pointer"
                   >
                     <option value="Confirmed">Confirmed</option>
                     <option value="Completed">Completed</option>

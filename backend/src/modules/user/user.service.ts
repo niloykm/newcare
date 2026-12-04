@@ -2,11 +2,12 @@ import { Injectable, BadRequestException, NotFoundException, ForbiddenException 
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import * as bcrypt from 'bcrypt';
-import * as jwt from 'jsonwebtoken';
+import * as crypto from 'crypto';
 import { v2 as cloudinary } from 'cloudinary';
 import { User } from '../../schemas/user.schema';
 import { Doctor } from '../../schemas/doctor.schema';
 import { Appointment } from '../../schemas/appointment.schema';
+import { signAuthToken } from '../../common/jwt.util';
 
 @Injectable()
 export class UserService {
@@ -46,7 +47,7 @@ export class UserService {
     });
     const user = await newUser.save();
 
-    const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET);
+    const token = signAuthToken({ id: String(user._id), role: 'patient' }, '7d');
     return {
       success: true,
       token,
@@ -71,7 +72,7 @@ export class UserService {
 
     const isMatch = await bcrypt.compare(password, user.password);
     if (isMatch) {
-      const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET);
+      const token = signAuthToken({ id: String(user._id), role: 'patient' }, '7d');
       return {
         success: true,
         token,
@@ -100,20 +101,22 @@ export class UserService {
       };
     }
 
-    // Generate 6-digit OTP code or secure reset token
-    const resetToken = Math.floor(100000 + Math.random() * 900000).toString();
+    // Generate cryptographically secure 6-digit reset code and store only its SHA-256 hash
+    const resetToken = crypto.randomInt(100000, 1000000).toString();
+    const hashedResetToken = crypto.createHash('sha256').update(resetToken).digest('hex');
     const expires = new Date(Date.now() + 15 * 60 * 1000); // 15 mins expiry
 
-    user.set('resetPasswordToken', resetToken);
+    user.set('resetPasswordToken', hashedResetToken);
     user.set('resetPasswordExpires', expires);
     await user.save();
 
-    console.log(`🔑 [PASSWORD RESET] Token for ${email}: ${resetToken}`);
+    if (process.env.NODE_ENV === 'development') {
+      console.info(`[PASSWORD RESET][DEV] Password reset code generated for ${email}`);
+    }
 
     return {
       success: true,
-      message: 'Password reset code generated. Please check your email or enter your code.',
-      resetToken, // Returned so UI can autofill or display in development/demo mode
+      message: 'If an account exists with this email, password reset instructions have been sent.',
     };
   }
 
@@ -127,9 +130,11 @@ export class UserService {
       throw new BadRequestException({ success: false, message: 'Password must be at least 8 characters long' });
     }
 
+    const hashedToken = crypto.createHash('sha256').update(String(token)).digest('hex');
+
     const user = await this.userModel.findOne({
       email,
-      resetPasswordToken: token,
+      resetPasswordToken: hashedToken,
       resetPasswordExpires: { $gt: new Date() },
     });
 
@@ -410,7 +415,7 @@ export class UserService {
       user = await newUser.save();
     }
 
-    const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET);
+    const token = signAuthToken({ id: String(user._id), role: 'patient' }, '7d');
     return {
       success: true,
       token,
@@ -424,7 +429,10 @@ export class UserService {
   }
 
   getGoogleOAuthUrl() {
-    const clientId = (process.env.GOOGLE_CLIENT_ID || '1089608603127-v3lig04qohrvth72o4gefodv559gh936.apps.googleusercontent.com').trim();
+    const clientId = (process.env.GOOGLE_CLIENT_ID || '').trim();
+    if (!clientId) {
+      throw new BadRequestException({ success: false, message: 'Google OAuth is not configured' });
+    }
     const redirectUri = `https://newcare.vercel.app/login`;
     const url = new URL('https://accounts.google.com/o/oauth2/v2/auth');
     url.searchParams.set('client_id', clientId);
@@ -467,7 +475,7 @@ export class UserService {
       user = await newUser.save();
     }
 
-    const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET);
+    const token = signAuthToken({ id: String(user._id), role: 'patient' }, '7d');
     return {
       success: true,
       token,

@@ -57,6 +57,7 @@ interface StoreState {
   toggleDoctorVerification: (doctorId: string) => void;
 
   appointments: StoredAppointment[];
+  setAppointments: (appointments: StoredAppointment[]) => void;
   addAppointment: (
     appointment: Omit<
       StoredAppointment,
@@ -266,6 +267,7 @@ export const useStore = create<StoreState>()(
         })),
 
       appointments: INITIAL_APPOINTMENTS,
+      setAppointments: (appointments) => set({ appointments }),
       addAppointment: (appointmentData) => {
         const id = `appt-${Date.now()}`;
         const bookingId = `NC-${Math.floor(1000 + Math.random() * 9000)}-${
@@ -356,7 +358,24 @@ export const useStore = create<StoreState>()(
     }),
     {
       name: "newcare-storage-v3",
+      version: 4,
       storage: createJSONStorage(() => localStorage),
+      migrate: (persistedState: unknown) => {
+        if (!persistedState || typeof persistedState !== "object") {
+          return persistedState as StoreState;
+        }
+        const state = persistedState as Partial<StoreState>;
+        return {
+          ...state,
+          doctors:
+            Array.isArray(state.doctors) && state.doctors.length > 0
+              ? state.doctors
+              : FALLBACK_DOCTORS,
+          appointments: Array.isArray(state.appointments)
+            ? state.appointments
+            : INITIAL_APPOINTMENTS,
+        } as StoreState;
+      },
       partialize: (state) => ({
         currentRole: state.currentRole,
         activeDoctorId: state.activeDoctorId,

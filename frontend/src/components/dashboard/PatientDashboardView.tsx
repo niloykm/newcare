@@ -15,13 +15,84 @@ import {
   X,
 } from "lucide-react";
 import toast from "react-hot-toast";
+import api from "@/lib/api";
 import { useStore, StoredAppointment } from "@/store/useStore";
 import { RevealSection, RevealStagger } from "@/components/MotionPrimitives";
 
+interface BackendAppointmentRecord {
+  _id: string;
+  docId?: string;
+  slotDate: string;
+  slotTime: string;
+  amount?: number;
+  date?: number;
+  cancelled?: boolean;
+  payment?: boolean;
+  isCompleted?: boolean;
+  appointmentType?: string;
+  userData?: {
+    name?: string;
+    email?: string;
+    phone?: string;
+  };
+  docData?: {
+    name?: string;
+    speciality?: string;
+    degree?: string;
+    image?: string;
+    address?: { line1?: string; line2?: string };
+  };
+  onlineInfo?: { meetingLink?: string } | null;
+  offlineInfo?: { place?: string; location?: string } | null;
+  prescription?: { diagnosis?: string; notes?: string } | null;
+}
+
+function mapBackendAppointment(item: BackendAppointmentRecord): StoredAppointment {
+  const status: StoredAppointment["status"] = item.cancelled
+    ? "Cancelled"
+    : item.isCompleted
+      ? "Completed"
+      : "Confirmed";
+  const hospital = item.docData?.address
+    ? [item.docData.address.line1, item.docData.address.line2].filter(Boolean).join(", ")
+    : "NewCare Clinical Network";
+  const shortId = item._id.slice(-6).toUpperCase();
+  const isOnline = item.appointmentType === "online";
+
+  return {
+    id: item._id,
+    bookingId: `NC-${shortId}`,
+    doctorId: item.docId || "",
+    doctorName: item.docData?.name || "Assigned Specialist",
+    doctorSpecialty: item.docData?.speciality || "General Physician",
+    doctorHospital: hospital || "NewCare Clinical Network",
+    doctorAvatar: item.docData?.image || "/assets/doc2.png",
+    doctorDegree: item.docData?.degree || "MD",
+    patientName: item.userData?.name || "Patient",
+    patientEmail: item.userData?.email || "",
+    patientPhone: item.userData?.phone || "",
+    patientAge: 35,
+    reason: item.prescription?.diagnosis || "Scheduled clinical consultation",
+    symptoms: [],
+    consultationType: isOnline ? "HD Video Consultation" : "In-Clinic Visit",
+    slotDate: item.slotDate,
+    slotTime: item.slotTime,
+    amount: item.amount ?? 0,
+    status,
+    paymentStatus: item.payment ? "Paid" : "Pending",
+    notes: item.prescription?.notes || undefined,
+    meetingLink: item.onlineInfo?.meetingLink,
+    roomNumber: !isOnline ? item.offlineInfo?.place || "Main Clinic" : undefined,
+    qrCodeUrl: `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=NC-${shortId}`,
+    createdAt: item.date ? new Date(item.date).toISOString() : new Date().toISOString(),
+  };
+}
+
 export default function PatientDashboardView() {
-  const { appointments, cancelAppointment } = useStore();
+  const { appointments, setAppointments, cancelAppointment } = useStore();
   const [selectedPass, setSelectedPass] = useState<StoredAppointment | null>(null);
   const [confirmCancelId, setConfirmCancelId] = useState<string | null>(null);
+  const [cancellingId, setCancellingId] = useState<string | null>(null);
   const [patientUser, setPatientUser] = useState<{
     name?: string;
     email?: string;
@@ -29,6 +100,24 @@ export default function PatientDashboardView() {
   } | null>(null);
 
   useEffect(() => {
+    let active = true;
+
+    const syncAppointments = async () => {
+      const token = localStorage.getItem("token");
+      if (!token) return;
+      try {
+        const res = await api.get<{
+          success?: boolean;
+          appointments?: BackendAppointmentRecord[];
+        }>("/api/user/appointments");
+        if (active && res.data?.success && Array.isArray(res.data.appointments)) {
+          setAppointments(res.data.appointments.map(mapBackendAppointment));
+        }
+      } catch (err) {
+        console.error("Failed to sync patient appointments:", err);
+      }
+    };
+
     const checkUser = () => {
       const stored = localStorage.getItem("userData");
       if (stored) {
@@ -40,11 +129,42 @@ export default function PatientDashboardView() {
       } else {
         setPatientUser(null);
       }
+      void syncAppointments();
     };
+
     checkUser();
     window.addEventListener("authChange", checkUser);
-    return () => window.removeEventListener("authChange", checkUser);
-  }, []);
+    return () => {
+      active = false;
+      window.removeEventListener("authChange", checkUser);
+    };
+  }, [setAppointments]);
+
+  const handleCancelAppointment = async (id: string) => {
+    const isBackendRecord = !id.startsWith("appt-") && Boolean(localStorage.getItem("token"));
+    if (isBackendRecord) {
+      setCancellingId(id);
+      try {
+        const res = await api.post<{ success?: boolean; message?: string }>(
+          "/api/user/cancel-appointment",
+          { appointmentId: id }
+        );
+        if (!res.data?.success) {
+          toast.error(res.data?.message || "Unable to cancel appointment.");
+          return;
+        }
+      } catch (err) {
+        console.error("Failed to cancel appointment:", err);
+        toast.error("Unable to cancel appointment. Please try again.");
+        return;
+      } finally {
+        setCancellingId(null);
+      }
+    }
+    cancelAppointment(id);
+    setConfirmCancelId(null);
+    toast.success("Appointment cancelled.");
+  };
 
   const upcomingAppointments = appointments.filter((a) => a.status === "Confirmed");
   const pastAppointments = appointments.filter((a) => a.status !== "Confirmed");
@@ -237,14 +357,11 @@ export default function PatientDashboardView() {
                       <div className="flex items-center gap-1.5">
                         <button
                           type="button"
-                          onClick={() => {
-                            cancelAppointment(appt.id);
-                            setConfirmCancelId(null);
-                            toast.success("Appointment cancelled.");
-                          }}
-                          className="min-h-[44px] px-3 rounded-md bg-red-700 hover:bg-red-800 text-white text-xs font-semibold cursor-pointer"
+                          disabled={cancellingId === appt.id}
+                          onClick={() => void handleCancelAppointment(appt.id)}
+                          className="min-h-[44px] px-3 rounded-md bg-red-700 hover:bg-red-800 text-white text-xs font-semibold cursor-pointer disabled:opacity-60"
                         >
-                          Confirm Cancel
+                          {cancellingId === appt.id ? "Cancelling..." : "Confirm Cancel"}
                         </button>
                         <button
                           type="button"

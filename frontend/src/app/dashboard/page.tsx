@@ -81,7 +81,7 @@ export default function DashboardPage() {
                   aria-selected={isActive}
                   type="button"
                   onClick={() => handleTabSwitch(id)}
-                  className={`relative min-h-[38px] inline-flex items-center gap-2 px-3.5 text-xs font-semibold rounded transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer ${
+                  className={`relative min-h-[40px] inline-flex items-center gap-2 px-3.5 text-xs font-semibold rounded transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer ${
                     isActive
                       ? "text-white dark:text-slate-950"
                       : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"

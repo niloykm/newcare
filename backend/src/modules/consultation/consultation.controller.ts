@@ -39,15 +39,15 @@ export class ConsultationController {
   // Doctor retrieves the patient's intake response for an appointment
   @Get('doctor/intake-response/:appointmentId')
   @UseGuards(DoctorGuard)
-  async doctorGetIntakeResponse(@Param('appointmentId') appointmentId: string) {
-    return this.consultationService.getResponse(appointmentId);
+  async doctorGetIntakeResponse(@Param('appointmentId') appointmentId: string, @Req() req: any) {
+    return this.consultationService.getResponse(appointmentId, req.docId, 'doctor');
   }
 
   // Patient retrieves their own intake response for an appointment
   @Get('patient/intake-response/:appointmentId')
   @UseGuards(UserGuard)
-  async patientGetIntakeResponse(@Param('appointmentId') appointmentId: string) {
-    return this.consultationService.getResponse(appointmentId);
+  async patientGetIntakeResponse(@Param('appointmentId') appointmentId: string, @Req() req: any) {
+    return this.consultationService.getResponse(appointmentId, req.userId, 'patient');
   }
 
   // Doctor saves clinical consultation notes (creates new ehr version)
@@ -69,15 +69,15 @@ export class ConsultationController {
   // Doctor gets consultation history and notes for an appointment
   @Get('doctor/record/:appointmentId')
   @UseGuards(DoctorGuard)
-  async doctorGetRecord(@Param('appointmentId') appointmentId: string) {
-    return this.consultationService.getRecord(appointmentId);
+  async doctorGetRecord(@Param('appointmentId') appointmentId: string, @Req() req: any) {
+    return this.consultationService.getRecord(appointmentId, req.docId, 'doctor');
   }
 
   // Patient gets consultation history and notes for an appointment
   @Get('patient/record/:appointmentId')
   @UseGuards(UserGuard)
-  async patientGetRecord(@Param('appointmentId') appointmentId: string) {
-    return this.consultationService.getRecord(appointmentId);
+  async patientGetRecord(@Param('appointmentId') appointmentId: string, @Req() req: any) {
+    return this.consultationService.getRecord(appointmentId, req.userId, 'patient');
   }
 
   // Patient gets their complete clinical health history across all consultations

@@ -183,7 +183,7 @@ export default function ContactPage() {
                               type="button"
                               onClick={handleCopyEmail}
                               aria-label="Copy intake email address"
-                              className="inline-flex items-center justify-center min-w-[72px] min-h-[32px] px-2.5 rounded-md border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-teal-600/60 dark:hover:border-teal-400/60 hover:bg-slate-100 dark:hover:bg-slate-800 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97] transition-[transform,translate,scale,background-color,border-color,color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] shrink-0 cursor-pointer"
+                              className="inline-flex items-center justify-center min-w-[72px] min-h-[40px] px-2.5 rounded-md border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-teal-600/60 dark:hover:border-teal-400/60 hover:bg-slate-100 dark:hover:bg-slate-800 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97] transition-[transform,translate,scale,background-color,border-color,color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] shrink-0 cursor-pointer"
                             >
                               <AnimatePresence mode="wait" initial={false}>
                                 {copiedEmail ? (

@@ -1,29 +1,54 @@
-import { CanActivate, ExecutionContext, Injectable, UnauthorizedException, BadRequestException } from '@nestjs/common';
-import * as jwt from 'jsonwebtoken';
+import {
+  CanActivate,
+  ExecutionContext,
+  ForbiddenException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
+import { verifyAuthToken } from '../common/jwt.util';
 
 @Injectable()
 export class DoctorGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {
     const request = context.switchToHttp().getRequest();
+    const authHeader = request.headers.authorization;
+    const bearerToken =
+      typeof authHeader === 'string' && authHeader.startsWith('Bearer ')
+        ? authHeader.slice(7).trim()
+        : undefined;
     const token =
-      request.headers.dtoken ||
-      (request.headers.authorization && request.headers.authorization.split(' ')[1]);
+      (typeof request.headers.dtoken === 'string' && request.headers.dtoken.trim()) ||
+      bearerToken;
 
     if (!token) {
-      throw new BadRequestException({ success: false, message: 'Access denied, token missing' });
-    }
-
-    try {
-      const decoded = jwt.verify(token, process.env.JWT_SECRET) as any;
-      request.docId = decoded.id;
-      request.body.docId = decoded.id;
-      return true;
-    } catch (err) {
       throw new UnauthorizedException({
         success: false,
-        message: 'Invalid token',
-        details: err.message,
+        message: 'Access denied, token missing',
       });
     }
+
+    let decoded;
+    try {
+      decoded = verifyAuthToken(token);
+    } catch (err: any) {
+      throw new UnauthorizedException({
+        success: false,
+        message: 'Invalid or expired token',
+        details: err?.message,
+      });
+    }
+
+    if (decoded.role !== 'doctor' || typeof decoded.id !== 'string' || !decoded.id) {
+      throw new ForbiddenException({
+        success: false,
+        message: 'Access denied, doctor role required',
+      });
+    }
+
+    request.docId = decoded.id;
+    if (request.body && typeof request.body === 'object') {
+      request.body.docId = decoded.id;
+    }
+    return true;
   }
 }

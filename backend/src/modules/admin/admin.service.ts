@@ -2,13 +2,14 @@ import { Injectable, BadRequestException, NotFoundException } from '@nestjs/comm
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import * as bcrypt from 'bcrypt';
-import * as jwt from 'jsonwebtoken';
+import * as crypto from 'crypto';
 import { v2 as cloudinary } from 'cloudinary';
 import { Doctor } from '../../schemas/doctor.schema';
 import { User } from '../../schemas/user.schema';
 import { Appointment } from '../../schemas/appointment.schema';
 import { Specialty } from '../../schemas/specialty.schema';
 import { Category } from '../../schemas/category.schema';
+import { signAuthToken } from '../../common/jwt.util';
 
 @Injectable()
 export class AdminService {
@@ -21,9 +22,26 @@ export class AdminService {
   ) {}
 
   async login(body: any) {
-    const { email, password } = body;
-    if (email === process.env.ADMIN_EMAIL && password === process.env.ADMIN_PASSWORD) {
-      const token = jwt.sign(email + password, process.env.JWT_SECRET);
+    const { email, password } = body || {};
+    const adminEmail = process.env.ADMIN_EMAIL?.trim();
+    const adminPasswordHash = process.env.ADMIN_PASSWORD_HASH?.trim();
+    const adminPassword = process.env.ADMIN_PASSWORD;
+
+    if (!email || !password || !adminEmail || email !== adminEmail) {
+      throw new BadRequestException({ success: false, message: 'Invalid credentials' });
+    }
+
+    let isPasswordValid = false;
+    if (adminPasswordHash) {
+      isPasswordValid = await bcrypt.compare(String(password), adminPasswordHash);
+    } else if (adminPassword) {
+      const providedDigest = crypto.createHash('sha256').update(String(password)).digest();
+      const expectedDigest = crypto.createHash('sha256').update(adminPassword).digest();
+      isPasswordValid = crypto.timingSafeEqual(providedDigest, expectedDigest);
+    }
+
+    if (isPasswordValid) {
+      const token = signAuthToken({ sub: adminEmail, role: 'admin' }, '2h');
       return { success: true, token };
     }
     throw new BadRequestException({ success: false, message: 'Invalid credentials' });
