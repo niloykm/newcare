@@ -19,6 +19,7 @@ export interface ServiceRegion {
 export interface ShiftOption {
   id: string;
   label: string;
+  shortLabel: string;
   hours: number;
   isLiveIn?: boolean;
 }
@@ -26,6 +27,7 @@ export interface ShiftOption {
 export interface FrequencyOption {
   id: string;
   label: string;
+  shortLabel: string;
   daysPerWeek: number;
   multiplier: number;
 }
@@ -125,17 +127,17 @@ export const SERVICE_REGIONS: ServiceRegion[] = [
 ];
 
 export const SHIFT_OPTIONS: ShiftOption[] = [
-  { id: "4h", label: "4-Hour Shift", hours: 4 },
-  { id: "8h", label: "8-Hour Day", hours: 8 },
-  { id: "12h", label: "12-Hour Shift", hours: 12 },
-  { id: "24h", label: "24h Live-In", hours: 24, isLiveIn: true },
+  { id: "4h", label: "4-Hour Shift", shortLabel: "4 hrs", hours: 4 },
+  { id: "8h", label: "8-Hour Day", shortLabel: "8 hrs", hours: 8 },
+  { id: "12h", label: "12-Hour Shift", shortLabel: "12 hrs", hours: 12 },
+  { id: "24h", label: "24h Live-In", shortLabel: "24 hrs", hours: 24, isLiveIn: true },
 ];
 
 export const FREQUENCY_OPTIONS: FrequencyOption[] = [
-  { id: "urgent", label: "Single / Urgent", daysPerWeek: 1, multiplier: 1 },
-  { id: "3x", label: "3 Days / Week", daysPerWeek: 3, multiplier: 3 },
-  { id: "5x", label: "5 Days / Week", daysPerWeek: 5, multiplier: 5 },
-  { id: "7x", label: "7 Days / Week", daysPerWeek: 7, multiplier: 7 },
+  { id: "2x", label: "2 Days / Week", shortLabel: "2", daysPerWeek: 2, multiplier: 2 },
+  { id: "3x", label: "3 Days / Week", shortLabel: "3", daysPerWeek: 3, multiplier: 3 },
+  { id: "5x", label: "5 Days / Week", shortLabel: "5", daysPerWeek: 5, multiplier: 5 },
+  { id: "7x", label: "7 Days / Week", shortLabel: "7", daysPerWeek: 7, multiplier: 7 },
 ];
 
 export const CARE_WORKFLOW_STEPS = [

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ArrowRight,
   Check,
@@ -30,6 +30,7 @@ import {
 type ContactField = "name" | "email" | "phone" | "message";
 
 export default function ContactPage() {
+  const prefersReducedMotion = useReducedMotion();
   const [sent, setSent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
@@ -119,30 +120,30 @@ export default function ContactPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#0b0f14] text-slate-900 dark:text-slate-100 pb-20">
-      <section className="bg-white dark:bg-[#11161d] border-b border-slate-200 dark:border-slate-800 py-14 md:py-16">
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)] pb-20">
+      <section className="bg-[var(--bg-surface)] border-b border-[var(--border-hairline)] py-14 md:py-16">
         <div className="container max-w-4xl">
           <motion.p
-            initial={{ opacity: 0, y: 8 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.22, ease: CLINICAL_EASE }}
-            className="text-xs font-semibold uppercase tracking-wider text-teal-700 dark:text-teal-400 mb-2"
+            className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--accent)] mb-2"
           >
             Care Coordination Desk
           </motion.p>
           <motion.h1
-            initial={{ opacity: 0, y: 10 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.24, delay: 0.04, ease: CLINICAL_EASE }}
-            className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-slate-50 mb-3"
+            className="font-display text-3xl sm:text-4xl font-normal tracking-[-0.025em] text-[var(--ink-primary)] mb-3"
           >
             Contact Clinical Intake
           </motion.h1>
           <motion.p
-            initial={{ opacity: 0, y: 10 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.24, delay: 0.08, ease: CLINICAL_EASE }}
-            className="text-base text-slate-600 dark:text-slate-400 max-w-2xl"
+            className="text-base text-[var(--ink-secondary)] max-w-[60ch]"
           >
             Request an RN callback for in-home nursing, dementia care, post-surgical
             support, or Long-Term Care Insurance invoicing questions.
@@ -156,7 +157,7 @@ export default function ContactPage() {
           <div className="md:col-span-5 flex flex-col justify-between gap-4">
             <div className="space-y-4">
               <RevealSection>
-                <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">
+                <h2 className="font-display text-lg font-medium text-[var(--ink-primary)]">
                   Coordination Office
                 </h2>
               </RevealSection>
@@ -164,36 +165,37 @@ export default function ContactPage() {
                 {contactDetails.map(({ icon: Icon, label, value, sub, isEmail }, idx) => (
                   <RevealStagger key={label} index={idx}>
                     <div className="card card-interactive p-4 flex items-start gap-3">
-                      <span className="w-9 h-9 rounded-md bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-900 flex items-center justify-center text-teal-700 dark:text-teal-400 shrink-0">
+                      <span className="w-9 h-9 rounded-md bg-[var(--accent-soft)] border border-[var(--accent-border)] flex items-center justify-center text-[var(--accent)] shrink-0">
                         <Icon className="w-4 h-4" aria-hidden="true" />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                        <p className="text-xs font-medium text-[var(--ink-muted)]">
                           {label}
                         </p>
                         {isEmail ? (
                           <div className="flex flex-wrap items-center gap-2 mt-0.5">
                             <a
                               href="mailto:intake@newcare.health"
-                              className="nav-underline text-sm font-semibold text-teal-700 dark:text-teal-400 hover:text-teal-800 dark:hover:text-teal-300 transition-colors duration-200 break-all"
+                              className="nav-underline text-sm font-semibold text-[var(--accent)] hover:text-[var(--accent-hover)] transition-colors break-all"
                             >
                               {value}
                             </a>
-                            <button
+                            <motion.button
                               type="button"
+                              whileTap={{ scale: 0.97 }}
                               onClick={handleCopyEmail}
                               aria-label="Copy intake email address"
-                              className="inline-flex items-center justify-center min-w-[72px] min-h-[40px] px-2.5 rounded-md border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-teal-600/60 dark:hover:border-teal-400/60 hover:bg-slate-100 dark:hover:bg-slate-800 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97] transition-[transform,translate,scale,background-color,border-color,color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] shrink-0 cursor-pointer"
+                              className="inline-flex items-center justify-center min-w-[76px] min-h-[44px] px-2.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--accent-border)] shrink-0 cursor-pointer"
                             >
                               <AnimatePresence mode="wait" initial={false}>
                                 {copiedEmail ? (
                                   <motion.span
                                     key="copied"
-                                    initial={{ opacity: 0, y: 3 }}
+                                    initial={prefersReducedMotion ? false : { opacity: 0, y: 3 }}
                                     animate={{ opacity: 1, y: 0 }}
-                                    exit={{ opacity: 0, y: -3 }}
+                                    exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -3 }}
                                     transition={{ duration: 0.16, ease: CLINICAL_EASE }}
-                                    className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400"
+                                    className="inline-flex items-center gap-1 text-[var(--success)]"
                                   >
                                     <Check className="w-3.5 h-3.5" aria-hidden="true" />
                                     <span>Copied</span>
@@ -201,9 +203,9 @@ export default function ContactPage() {
                                 ) : (
                                   <motion.span
                                     key="copy"
-                                    initial={{ opacity: 0, y: 3 }}
+                                    initial={prefersReducedMotion ? false : { opacity: 0, y: 3 }}
                                     animate={{ opacity: 1, y: 0 }}
-                                    exit={{ opacity: 0, y: -3 }}
+                                    exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -3 }}
                                     transition={{ duration: 0.16, ease: CLINICAL_EASE }}
                                     className="inline-flex items-center gap-1"
                                   >
@@ -212,14 +214,14 @@ export default function ContactPage() {
                                   </motion.span>
                                 )}
                               </AnimatePresence>
-                            </button>
+                            </motion.button>
                           </div>
                         ) : (
-                          <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 mt-0.5">
+                          <p className="text-sm font-semibold text-[var(--ink-primary)] mt-0.5">
                             {value}
                           </p>
                         )}
-                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                        <p className="text-xs text-[var(--ink-secondary)] mt-1">
                           {sub}
                         </p>
                       </div>
@@ -231,13 +233,13 @@ export default function ContactPage() {
 
             <RevealSection delay={0.18} className="space-y-3">
               <div className="card card-interactive p-4 space-y-2">
-                <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                <p className="text-xs font-semibold text-[var(--ink-primary)]">
                   Looking for immediate pricing or specialist slots?
                 </p>
                 <div className="flex flex-col gap-1">
                   <Link
                     href="/#estimator"
-                    className="group -mx-2 px-2 rounded-md inline-flex items-center justify-between min-h-[38px] text-xs font-semibold text-teal-700 dark:text-teal-400 hover:text-teal-800 dark:hover:text-teal-300 hover:bg-teal-50/70 dark:hover:bg-teal-950/40 transition-[background-color,color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                    className="group -mx-2 px-2 rounded-md inline-flex items-center justify-between min-h-[44px] text-xs font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft)] transition-colors"
                   >
                     <span>Open Interactive Care Estimator</span>
                     <ArrowRight
@@ -247,7 +249,7 @@ export default function ContactPage() {
                   </Link>
                   <Link
                     href="/doctors"
-                    className="group -mx-2 px-2 rounded-md inline-flex items-center justify-between min-h-[38px] text-xs font-semibold text-teal-700 dark:text-teal-400 hover:text-teal-800 dark:hover:text-teal-300 hover:bg-teal-50/70 dark:hover:bg-teal-950/40 transition-[background-color,color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                    className="group -mx-2 px-2 rounded-md inline-flex items-center justify-between min-h-[44px] text-xs font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft)] transition-colors"
                   >
                     <span>Browse Board-Certified Specialists</span>
                     <ArrowRight
@@ -258,7 +260,7 @@ export default function ContactPage() {
                 </div>
               </div>
 
-              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed pt-0.5">
+              <p className="text-xs text-[var(--ink-muted)] leading-relaxed pt-0.5">
                 For life-threatening medical emergencies, please call 911 or go to the
                 nearest emergency department immediately.
               </p>
@@ -268,10 +270,10 @@ export default function ContactPage() {
           {/* Intake Form */}
           <RevealSection delay={0.1} className="md:col-span-7 flex">
             <div className="card p-6 w-full flex flex-col">
-              <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50 mb-1">
+              <h2 className="font-display text-lg font-medium text-[var(--ink-primary)] mb-1">
                 Request RN Callback or Care Plan Review
               </h2>
-              <p className="text-xs text-slate-600 dark:text-slate-400 mb-6">
+              <p className="text-xs text-[var(--ink-secondary)] mb-6">
                 Share your timeline and care requirements; an RN coordinator will follow up promptly.
               </p>
 
@@ -279,21 +281,24 @@ export default function ContactPage() {
                 {sent ? (
                   <motion.div
                     key="contact-confirmation"
-                    initial={{ opacity: 0, y: 8 }}
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
+                    exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
                     transition={{ duration: 0.24, ease: CLINICAL_EASE }}
-                    className="my-auto p-6 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 text-center space-y-3"
+                    className="my-auto p-6 rounded-lg bg-[var(--success-bg)] border border-[var(--success-border)] text-center space-y-3"
                   >
-                    <div className="w-10 h-10 rounded-full bg-emerald-700 text-white flex items-center justify-center mx-auto">
+                    <div className="w-10 h-10 rounded-full bg-[var(--success)] text-white flex items-center justify-center mx-auto">
                       <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
                     </div>
-                    <h3 className="text-base font-semibold text-slate-900 dark:text-slate-50">
+                    <h3 className="font-display text-lg font-medium text-[var(--ink-primary)]">
                       Inquiry Submitted
                     </h3>
-                    <p className="text-sm text-slate-600 dark:text-slate-300">
-                      Reference <span className="font-mono font-semibold">{ticketId}</span> has
-                      been routed to our Registered Nurse intake desk.
+                    <p className="text-sm text-[var(--ink-secondary)]">
+                      Reference{" "}
+                      <span className="font-mono font-semibold tabular-nums text-[var(--ink-primary)]">
+                        {ticketId}
+                      </span>{" "}
+                      has been routed to our Registered Nurse intake desk.
                     </p>
                     <button
                       type="button"
@@ -307,7 +312,7 @@ export default function ContactPage() {
                           message: "",
                         });
                       }}
-                      className="btn-secondary text-xs mt-2"
+                      className="btn-secondary text-xs mt-2 min-h-[44px]"
                     >
                       Submit Another Inquiry
                     </button>
@@ -315,9 +320,9 @@ export default function ContactPage() {
                 ) : (
                   <motion.form
                     key="contact-form"
-                    initial={{ opacity: 0, y: 8 }}
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
+                    exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
                     transition={{ duration: 0.22, ease: CLINICAL_EASE }}
                     onSubmit={handleSubmit}
                     noValidate
@@ -326,7 +331,7 @@ export default function ContactPage() {
                     <div>
                       <label
                         htmlFor="contact-name"
-                        className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                        className="block text-xs font-semibold text-[var(--ink-primary)] mb-1"
                       >
                         Your Full Name *
                       </label>
@@ -344,15 +349,9 @@ export default function ContactPage() {
                         placeholder="e.g. Rachel Miller"
                       />
                       {errors.name && (
-                        <motion.p
-                          id="contact-name-error"
-                          initial={{ opacity: 0, y: -4 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ duration: 0.18, ease: CLINICAL_EASE }}
-                          className="text-xs text-red-700 dark:text-red-400 mt-1"
-                        >
+                        <p id="contact-name-error" className="text-xs text-[var(--danger)] mt-1">
                           {errors.name}
-                        </motion.p>
+                        </p>
                       )}
                     </div>
 
@@ -360,7 +359,7 @@ export default function ContactPage() {
                       <div>
                         <label
                           htmlFor="contact-email"
-                          className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                          className="block text-xs font-semibold text-[var(--ink-primary)] mb-1"
                         >
                           Email Address *
                         </label>
@@ -378,21 +377,15 @@ export default function ContactPage() {
                           placeholder="rachel@example.com"
                         />
                         {errors.email && (
-                          <motion.p
-                            id="contact-email-error"
-                            initial={{ opacity: 0, y: -4 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.18, ease: CLINICAL_EASE }}
-                            className="text-xs text-red-700 dark:text-red-400 mt-1"
-                          >
+                          <p id="contact-email-error" className="text-xs text-[var(--danger)] mt-1">
                             {errors.email}
-                          </motion.p>
+                          </p>
                         )}
                       </div>
                       <div>
                         <label
                           htmlFor="contact-phone"
-                          className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                          className="block text-xs font-semibold text-[var(--ink-primary)] mb-1"
                         >
                           Callback Phone *
                         </label>
@@ -410,15 +403,9 @@ export default function ContactPage() {
                           placeholder="(212) 480-0192"
                         />
                         {errors.phone && (
-                          <motion.p
-                            id="contact-phone-error"
-                            initial={{ opacity: 0, y: -4 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.18, ease: CLINICAL_EASE }}
-                            className="text-xs text-red-700 dark:text-red-400 mt-1"
-                          >
+                          <p id="contact-phone-error" className="text-xs text-[var(--danger)] mt-1">
                             {errors.phone}
-                          </motion.p>
+                          </p>
                         )}
                       </div>
                     </div>
@@ -426,7 +413,7 @@ export default function ContactPage() {
                     <div>
                       <label
                         htmlFor="contact-service"
-                        className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                        className="block text-xs font-semibold text-[var(--ink-primary)] mb-1"
                       >
                         Care Service Needed
                       </label>
@@ -450,7 +437,7 @@ export default function ContactPage() {
                     <div className="flex-1 flex flex-col">
                       <label
                         htmlFor="contact-message"
-                        className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                        className="block text-xs font-semibold text-[var(--ink-primary)] mb-1"
                       >
                         Care Details &amp; Timeline *
                       </label>
@@ -468,22 +455,21 @@ export default function ContactPage() {
                         placeholder="Share patient care needs, borough/ZIP code, and preferred start timeline..."
                       />
                       {errors.message && (
-                        <motion.p
-                          id="contact-message-error"
-                          initial={{ opacity: 0, y: -4 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ duration: 0.18, ease: CLINICAL_EASE }}
-                          className="text-xs text-red-700 dark:text-red-400 mt-1"
-                        >
+                        <p id="contact-message-error" className="text-xs text-[var(--danger)] mt-1">
                           {errors.message}
-                        </motion.p>
+                        </p>
                       )}
                     </div>
 
-                    <button type="submit" disabled={submitting} className="btn-primary group w-full mt-auto">
+                    <motion.button
+                      type="submit"
+                      whileTap={{ scale: 0.97 }}
+                      disabled={submitting}
+                      className="btn-primary group w-full mt-auto min-h-[44px]"
+                    >
                       {submitting ? (
                         <span
-                          className="w-4 h-4 rounded-full border-2 border-white/40 border-t-white dark:border-slate-950/30 dark:border-t-slate-950 animate-spin"
+                          className="w-4 h-4 rounded-full border-2 border-current/40 border-t-current animate-spin"
                           aria-hidden="true"
                         />
                       ) : (
@@ -493,7 +479,7 @@ export default function ContactPage() {
                         />
                       )}
                       <span>{submitting ? "Submitting..." : "Submit Care Inquiry"}</span>
-                    </button>
+                    </motion.button>
                   </motion.form>
                 )}
               </AnimatePresence>

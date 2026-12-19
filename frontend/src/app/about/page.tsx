@@ -25,17 +25,17 @@ export default function AboutPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#0b0f14] text-slate-900 dark:text-slate-100 pb-20">
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)] pb-20">
       {/* Header */}
-      <section className="bg-white dark:bg-[#11161d] border-b border-slate-200 dark:border-slate-800 py-14 md:py-20">
+      <section className="bg-[var(--bg-surface)] border-b border-[var(--border-hairline)] py-14 md:py-20">
         <div className="container max-w-4xl">
-          <p className="text-xs font-semibold uppercase tracking-wider text-teal-700 dark:text-teal-400 mb-3">
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--accent)] mb-3">
             About NewCare
           </p>
-          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900 dark:text-slate-50 leading-tight mb-4">
+          <h1 className="font-display text-3xl sm:text-4xl font-normal tracking-[-0.025em] text-[var(--ink-primary)] leading-[1.12] mb-4">
             Clinical governance for in-home care and specialist medicine
           </h1>
-          <p className="text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
+          <p className="text-base text-[var(--ink-secondary)] leading-[1.65] max-w-[60ch]">
             NewCare coordinates RN-supervised in-home nursing, dementia and post-surgical
             caregiving, and board-certified physician consultations across Greater New York
             and the Tri-State area.
@@ -47,28 +47,28 @@ export default function AboutPage() {
       <section className="container max-w-4xl pt-12 space-y-14">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 items-start">
           <RevealSection className="md:col-span-6 space-y-4">
-            <h2 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
+            <h2 className="font-display text-2xl font-normal tracking-[-0.02em] text-[var(--ink-primary)]">
               Built for families managing real transitions of care
             </h2>
-            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            <p className="text-sm text-[var(--ink-secondary)] leading-[1.65]">
               Arranging safe home support after an orthopedic surgery, hospitalization, or
               memory-care diagnosis should not require navigating unvetted marketplaces or
               opaque agency contracts.
             </p>
-            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            <p className="text-sm text-[var(--ink-secondary)] leading-[1.65]">
               Every NewCare clinician is W-2 employed, bonded, background-screened, and
               connected to our supervisory nursing desk so your household and your doctors
               always share an accurate care record.
             </p>
             <div className="flex flex-wrap gap-3 pt-2">
-              <Link href="/#services" className="btn-primary group text-sm">
+              <Link href="/#services" className="btn-primary group text-sm min-h-[44px]">
                 <span>View Care Services</span>
                 <ArrowRight
                   className="w-4 h-4 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1"
                   aria-hidden="true"
                 />
               </Link>
-              <Link href="/contact" className="btn-secondary text-sm">
+              <Link href="/contact" className="btn-secondary text-sm min-h-[44px]">
                 Contact Intake Desk
               </Link>
             </div>
@@ -76,12 +76,12 @@ export default function AboutPage() {
 
           <RevealSection delay={0.1} className="md:col-span-6">
             <div className="card card-interactive p-6">
-              <div className="flex items-center gap-2 pb-4 mb-4 border-b border-slate-200 dark:border-slate-800">
+              <div className="flex items-center gap-2 pb-4 mb-4 border-b border-[var(--border-hairline)]">
                 <ShieldCheck
-                  className="w-5 h-5 text-teal-700 dark:text-teal-400 shrink-0"
+                  className="w-5 h-5 text-[var(--accent)] shrink-0"
                   aria-hidden="true"
                 />
-                <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-50">
+                <h2 className="font-display text-base font-medium text-[var(--ink-primary)]">
                   Clinical Vetting Checklist
                 </h2>
               </div>
@@ -90,14 +90,14 @@ export default function AboutPage() {
                 {VETTING_STANDARDS.map((item) => (
                   <li key={item.label} className="flex items-start gap-2.5 text-sm">
                     <Check
-                      className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0 mt-0.5"
+                      className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5"
                       aria-hidden="true"
                     />
                     <div>
-                      <p className="font-semibold text-slate-900 dark:text-slate-100">
+                      <p className="font-semibold text-[var(--ink-primary)]">
                         {item.label}
                       </p>
-                      <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+                      <p className="text-xs text-[var(--ink-secondary)] mt-0.5 leading-relaxed">
                         {item.detail}
                       </p>
                     </div>
@@ -109,9 +109,9 @@ export default function AboutPage() {
         </div>
 
         {/* Core Principles */}
-        <div className="pt-10 border-t border-slate-200 dark:border-slate-800">
+        <div className="pt-10 border-t border-[var(--border-hairline)]">
           <RevealSection>
-            <h2 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-50 mb-6">
+            <h2 className="font-display text-2xl font-normal tracking-[-0.02em] text-[var(--ink-primary)] mb-6">
               Operating Principles
             </h2>
           </RevealSection>
@@ -119,10 +119,10 @@ export default function AboutPage() {
             {principles.map((p, idx) => (
               <RevealStagger key={p.title} index={idx} className="flex">
                 <div className="card card-interactive p-5 w-full">
-                  <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 mb-2">
+                  <h3 className="font-display text-lg font-medium text-[var(--ink-primary)] mb-2">
                     {p.title}
                   </h3>
-                  <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                  <p className="text-sm text-[var(--ink-secondary)] leading-[1.6]">
                     {p.description}
                   </p>
                 </div>

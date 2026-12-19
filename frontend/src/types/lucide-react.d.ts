@@ -13,6 +13,7 @@ declare module "lucide-react" {
   export const Activity: LucideIcon;
   export const ArrowLeft: LucideIcon;
   export const ArrowRight: LucideIcon;
+  export const ArrowUp: LucideIcon;
   export const Calendar: LucideIcon;
   export const Check: LucideIcon;
   export const CheckCircle2: LucideIcon;

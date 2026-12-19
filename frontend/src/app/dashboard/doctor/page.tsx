@@ -6,23 +6,23 @@ import DoctorDashboardView from "@/components/dashboard/DoctorDashboardView";
 
 export default function DoctorDashboardPage() {
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#0b0f14] text-slate-900 dark:text-slate-100 py-8 pb-20">
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)] py-8 pb-20">
       <div className="container">
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-200 dark:border-slate-800 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-[var(--border-hairline)] text-xs">
           <Link
             href="/dashboard"
-            className="text-slate-600 dark:text-slate-400 hover:text-teal-700 dark:hover:text-teal-400 inline-flex items-center gap-1.5 font-medium transition-colors"
+            className="text-[var(--ink-secondary)] hover:text-[var(--accent)] inline-flex items-center min-h-[44px] gap-1.5 font-medium transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
             <span>All Portals</span>
           </Link>
 
           <div className="flex items-center gap-2">
-            <Link href="/dashboard/patient" className="btn-secondary min-h-[36px] text-xs px-3 py-1.5">
+            <Link href="/dashboard/patient" className="btn-secondary min-h-[44px] text-xs px-3 py-1.5">
               <User className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Patient Portal</span>
             </Link>
-            <Link href="/dashboard/admin" className="btn-secondary min-h-[36px] text-xs px-3 py-1.5">
+            <Link href="/dashboard/admin" className="btn-secondary min-h-[44px] text-xs px-3 py-1.5">
               <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Clinic Admin</span>
             </Link>
@@ -30,10 +30,10 @@ export default function DoctorDashboardPage() {
         </div>
 
         <div className="mb-6">
-          <p className="text-xs font-semibold uppercase tracking-wider text-teal-700 dark:text-teal-400">
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--accent)]">
             Clinical Operations
           </p>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50 mt-1">
+          <h1 className="font-display text-2xl sm:text-3xl font-normal tracking-[-0.02em] text-[var(--ink-primary)] mt-1">
             Physician Clinical Desk
           </h1>
         </div>

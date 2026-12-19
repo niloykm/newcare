@@ -205,7 +205,7 @@ export default function PatientDashboardView() {
       <div className="card p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           {patientUser?.image ? (
-            <div className="relative w-14 h-14 rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800 shrink-0">
+            <div className="relative w-14 h-14 rounded-lg overflow-hidden border border-[var(--border-hairline)] shrink-0">
               <Image
                 src={patientUser.image}
                 alt={patientUser.name || "Patient"}
@@ -216,25 +216,25 @@ export default function PatientDashboardView() {
               />
             </div>
           ) : (
-            <div className="w-14 h-14 rounded-lg bg-teal-700 dark:bg-teal-400 text-white dark:text-slate-950 flex items-center justify-center text-lg font-semibold shrink-0">
+            <div className="w-14 h-14 rounded-lg bg-[var(--accent)] text-[var(--accent-foreground)] flex items-center justify-center font-display text-xl font-medium shrink-0">
               {patientUser?.name?.trim().charAt(0).toUpperCase() || "H"}
             </div>
           )}
 
           <div>
-            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              Patient Portal · <span className="font-mono">ID #NC-PT-9021</span>
+            <p className="text-xs font-medium text-[var(--ink-muted)]">
+              Patient Portal · <span className="font-mono tabular-nums">ID #NC-PT-9021</span>
             </p>
-            <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50 mt-0.5">
+            <h2 className="font-display text-xl font-medium text-[var(--ink-primary)] mt-0.5">
               {patientUser?.name || "Hannah Morales"}
             </h2>
-            <p className="text-xs text-slate-600 dark:text-slate-400">
+            <p className="text-xs text-[var(--ink-secondary)]">
               Scheduled visits, check-in passes, and clinical visit summaries
             </p>
           </div>
         </div>
 
-        <Link href="/doctors" className="btn-primary text-sm self-stretch sm:self-auto">
+        <Link href="/doctors" className="btn-primary text-sm self-stretch sm:self-auto min-h-[44px]">
           <Plus className="w-4 h-4" aria-hidden="true" />
           <span>Book Specialist Visit</span>
         </Link>
@@ -250,8 +250,8 @@ export default function PatientDashboardView() {
         ].map((kpi, idx) => (
           <RevealStagger key={kpi.label} index={idx}>
             <div className="card card-interactive p-4">
-              <span className="text-xs text-slate-500 dark:text-slate-400">{kpi.label}</span>
-              <p className="text-2xl font-semibold text-slate-900 dark:text-slate-50 tabular-nums mt-1">
+              <span className="text-xs text-[var(--ink-muted)]">{kpi.label}</span>
+              <p className="font-mono text-2xl font-semibold text-[var(--ink-primary)] tabular-nums mt-1">
                 {kpi.value}
               </p>
             </div>
@@ -261,20 +261,20 @@ export default function PatientDashboardView() {
 
       {/* Upcoming Visits */}
       <RevealSection>
-        <h3 className="text-base font-semibold text-slate-900 dark:text-slate-50 mb-3">
-          Upcoming Consultations ({upcomingAppointments.length})
+        <h3 className="font-display text-lg font-medium text-[var(--ink-primary)] mb-3">
+          Upcoming Consultations (<span className="font-mono tabular-nums">{upcomingAppointments.length}</span>)
         </h3>
 
         {upcomingAppointments.length === 0 ? (
           <div className="card p-8 text-center">
-            <Calendar className="w-7 h-7 text-slate-400 mx-auto mb-3" aria-hidden="true" />
-            <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            <Calendar className="w-7 h-7 text-[var(--ink-muted)] mx-auto mb-3" aria-hidden="true" />
+            <p className="text-sm font-semibold text-[var(--ink-primary)]">
               No upcoming consultations
             </p>
-            <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 mb-5">
+            <p className="text-xs text-[var(--ink-secondary)] mt-1 mb-5">
               Select a board-certified specialist to schedule an in-clinic or video visit.
             </p>
-            <Link href="/doctors" className="btn-primary text-xs">
+            <Link href="/doctors" className="btn-primary text-xs min-h-[44px]">
               Browse Specialists
             </Link>
           </div>
@@ -288,7 +288,7 @@ export default function PatientDashboardView() {
                   className="card card-interactive p-5 flex flex-col md:flex-row md:items-center justify-between gap-4"
                 >
                   <div className="flex items-start gap-3.5 min-w-0">
-                    <div className="relative w-14 h-14 rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800 shrink-0">
+                    <div className="relative w-14 h-14 rounded-lg overflow-hidden border border-[var(--border-hairline)] shrink-0">
                       <Image
                         src={appt.doctorAvatar}
                         alt={appt.doctorName}
@@ -299,48 +299,48 @@ export default function PatientDashboardView() {
                       />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-xs text-teal-700 dark:text-teal-400 font-semibold">
+                      <p className="text-xs text-[var(--accent)] font-semibold">
                         {appt.doctorSpecialty} ·{" "}
-                        <span className="font-mono text-slate-500 dark:text-slate-400 font-normal">
+                        <span className="font-mono text-[var(--ink-muted)] font-normal tabular-nums">
                           {appt.bookingId}
                         </span>
                       </p>
-                      <h4 className="text-base font-semibold text-slate-900 dark:text-slate-100 truncate">
+                      <h4 className="font-display text-base font-medium text-[var(--ink-primary)] truncate">
                         {appt.doctorName}
                       </h4>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                      <p className="text-xs text-[var(--ink-secondary)] truncate">
                         {appt.doctorHospital}
                       </p>
                     </div>
                   </div>
 
-                  <div className="text-xs space-y-1 text-slate-600 dark:text-slate-300">
-                    <div className="flex items-center gap-2 font-semibold text-slate-900 dark:text-slate-100">
-                      <Calendar className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
+                  <div className="text-xs space-y-1 text-[var(--ink-secondary)]">
+                    <div className="flex items-center gap-2 font-semibold text-[var(--ink-primary)]">
+                      <Calendar className="w-3.5 h-3.5 text-[var(--ink-muted)]" aria-hidden="true" />
                       <span>{appt.slotDate}</span>
-                      <Clock className="w-3.5 h-3.5 text-slate-400 ml-1" aria-hidden="true" />
-                      <span className="tabular-nums">{appt.slotTime}</span>
+                      <Clock className="w-3.5 h-3.5 text-[var(--ink-muted)] ml-1" aria-hidden="true" />
+                      <span className="font-mono tabular-nums">{appt.slotTime}</span>
                     </div>
                     <div className="flex items-center gap-1.5">
                       {appt.consultationType === "HD Video Consultation" ? (
                         <>
-                          <Video className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" aria-hidden="true" />
+                          <Video className="w-3.5 h-3.5 text-[var(--accent)]" aria-hidden="true" />
                           <span>Telehealth Video</span>
                         </>
                       ) : (
                         <>
-                          <MapPin className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
+                          <MapPin className="w-3.5 h-3.5 text-[var(--ink-muted)]" aria-hidden="true" />
                           <span>In-Clinic ({appt.roomNumber || "Suite 402"})</span>
                         </>
                       )}
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2 pt-3 md:pt-0 border-t md:border-t-0 border-slate-200 dark:border-slate-800 justify-end">
+                  <div className="flex flex-wrap items-center gap-2 pt-3 md:pt-0 border-t md:border-t-0 border-[var(--border-hairline)] justify-end">
                     <button
                       type="button"
                       onClick={() => setSelectedPass(appt)}
-                      className="btn-primary text-xs px-3"
+                      className="btn-primary text-xs px-3 min-h-[44px]"
                     >
                       <QrCode className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Digital Pass</span>
@@ -348,7 +348,7 @@ export default function PatientDashboardView() {
                     <button
                       type="button"
                       onClick={() => handleDownloadSlip(appt)}
-                      className="btn-secondary text-xs px-3"
+                      className="btn-secondary text-xs px-3 min-h-[44px]"
                       aria-label={`Download confirmation slip for ${appt.bookingId}`}
                     >
                       <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -359,14 +359,14 @@ export default function PatientDashboardView() {
                           type="button"
                           disabled={cancellingId === appt.id}
                           onClick={() => void handleCancelAppointment(appt.id)}
-                          className="min-h-[44px] px-3 rounded-md bg-red-700 hover:bg-red-800 text-white text-xs font-semibold cursor-pointer disabled:opacity-60"
+                          className="min-h-[44px] px-3 rounded-md bg-[var(--danger)] text-white text-xs font-semibold cursor-pointer disabled:opacity-60"
                         >
                           {cancellingId === appt.id ? "Cancelling..." : "Confirm Cancel"}
                         </button>
                         <button
                           type="button"
                           onClick={() => setConfirmCancelId(null)}
-                          className="btn-secondary text-xs px-2.5"
+                          className="btn-secondary text-xs px-2.5 min-h-[44px]"
                         >
                           Keep
                         </button>
@@ -375,7 +375,7 @@ export default function PatientDashboardView() {
                       <button
                         type="button"
                         onClick={() => setConfirmCancelId(appt.id)}
-                        className="btn-secondary text-xs px-3 text-red-700 dark:text-red-400"
+                        className="btn-secondary text-xs px-3 min-h-[44px] text-[var(--danger)]"
                       >
                         Cancel
                       </button>
@@ -391,8 +391,8 @@ export default function PatientDashboardView() {
       {/* History */}
       {pastAppointments.length > 0 && (
         <RevealSection delay={0.08}>
-          <h3 className="text-base font-semibold text-slate-900 dark:text-slate-50 mb-3">
-            Consultation History ({pastAppointments.length})
+          <h3 className="font-display text-lg font-medium text-[var(--ink-primary)] mb-3">
+            Consultation History (<span className="font-mono tabular-nums">{pastAppointments.length}</span>)
           </h3>
           <div className="space-y-2.5">
             {pastAppointments.map((appt) => {
@@ -403,7 +403,7 @@ export default function PatientDashboardView() {
                   className="card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="relative w-11 h-11 rounded-md overflow-hidden border border-slate-200 dark:border-slate-800 shrink-0">
+                    <div className="relative w-11 h-11 rounded-md overflow-hidden border border-[var(--border-hairline)] shrink-0">
                       <Image
                         src={appt.doctorAvatar}
                         alt={appt.doctorName}
@@ -414,14 +414,14 @@ export default function PatientDashboardView() {
                       />
                     </div>
                     <div className="min-w-0">
-                      <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+                      <h4 className="text-sm font-semibold text-[var(--ink-primary)] truncate">
                         {appt.doctorName} · {appt.doctorSpecialty}
                       </h4>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                      <p className="font-mono text-xs text-[var(--ink-muted)] tabular-nums">
                         {appt.slotDate} · {appt.slotTime}
                       </p>
                       {appt.notes && (
-                        <p className="text-xs text-emerald-700 dark:text-emerald-400 mt-1">
+                        <p className="text-xs text-[var(--success)] mt-1">
                           Note: {appt.notes}
                         </p>
                       )}
@@ -440,7 +440,7 @@ export default function PatientDashboardView() {
                       type="button"
                       onClick={() => handleDownloadSlip(appt)}
                       aria-label={`Download receipt for ${appt.bookingId}`}
-                      className="w-10 h-10 rounded-md border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 cursor-pointer"
+                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] flex items-center justify-center text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] cursor-pointer"
                     >
                       <Download className="w-4 h-4" aria-hidden="true" />
                     </button>
@@ -452,7 +452,7 @@ export default function PatientDashboardView() {
         </RevealSection>
       )}
 
-      {/* Accessible Radix Dialog: Digital Pass */}
+      {/* Accessible Radix Dialog: Digital Pass (Mobile Bottom Sheet) */}
       <Dialog.Root
         open={Boolean(selectedPass)}
         onOpenChange={(open) => {
@@ -460,82 +460,93 @@ export default function PatientDashboardView() {
         }}
       >
         <Dialog.Portal>
-          <Dialog.Overlay className="dialog-overlay fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-[2px]" />
-          <Dialog.Content className="dialog-content fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-lg bg-white dark:bg-[#11161d] border border-slate-200 dark:border-slate-800 shadow-lg p-6 focus:outline-none">
+          <Dialog.Overlay className="dialog-overlay fixed inset-0 z-50 bg-[var(--scrim)]" />
+          <Dialog.Content
+            data-lenis-prevent
+            className="dialog-sheet fixed inset-x-0 bottom-0 sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 z-50 w-full sm:w-[calc(100%-2rem)] sm:max-w-sm sm:-translate-x-1/2 sm:-translate-y-1/2 max-h-[88dvh] overflow-y-auto rounded-t-2xl sm:rounded-lg bg-[var(--bg-surface)] border-t sm:border border-[var(--border-hairline)] shadow-[var(--shadow-md)] focus:outline-none"
+          >
             {selectedPass && (
               <>
-                <div className="flex items-start justify-between gap-2 pb-4 border-b border-slate-200 dark:border-slate-800">
-                  <div>
-                    <Dialog.Title className="text-base font-semibold text-slate-900 dark:text-slate-50">
-                      Check-In Pass
-                    </Dialog.Title>
-                    <Dialog.Description className="text-xs font-mono text-slate-500 dark:text-slate-400 mt-0.5">
-                      {selectedPass.bookingId}
-                    </Dialog.Description>
+                <div className="sticky top-0 z-10 bg-[var(--bg-surface)] border-b border-[var(--border-hairline)]">
+                  <div
+                    aria-hidden="true"
+                    className="sm:hidden w-10 h-1 rounded-full bg-[var(--border-strong)] mx-auto mt-2.5"
+                  />
+                  <div className="flex items-start justify-between gap-2 p-5 pt-3 sm:pt-5">
+                    <div>
+                      <Dialog.Title className="font-display text-lg font-medium text-[var(--ink-primary)]">
+                        Check-In Pass
+                      </Dialog.Title>
+                      <Dialog.Description className="text-xs font-mono tabular-nums text-[var(--ink-muted)] mt-0.5">
+                        {selectedPass.bookingId}
+                      </Dialog.Description>
+                    </div>
+                    <Dialog.Close asChild>
+                      <button
+                        type="button"
+                        aria-label="Close pass dialog"
+                        className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-md flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                      >
+                        <X className="w-4 h-4" aria-hidden="true" />
+                      </button>
+                    </Dialog.Close>
                   </div>
-                  <Dialog.Close asChild>
+                </div>
+
+                <div className="p-5 sm:p-6">
+                  <div className="mb-5 p-4 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-hairline)] text-center">
+                    <div className="relative w-32 h-32 mx-auto bg-white p-2 rounded-md border border-[var(--border-hairline)]">
+                      <Image
+                        src={
+                          selectedPass.qrCodeUrl ||
+                          `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${selectedPass.bookingId}`
+                        }
+                        alt={`Check-in QR code for ${selectedPass.bookingId}`}
+                        fill
+                        className="object-contain p-1"
+                        unoptimized
+                      />
+                    </div>
+                    <p className="text-xs font-medium text-[var(--ink-secondary)] mt-3">
+                      Scan at clinic reception on arrival
+                    </p>
+                  </div>
+
+                  <dl className="space-y-2 text-xs text-[var(--ink-secondary)] mb-5">
+                    <div className="flex justify-between gap-3">
+                      <dt className="text-[var(--ink-muted)]">Physician</dt>
+                      <dd className="font-semibold text-[var(--ink-primary)] text-right">
+                        {selectedPass.doctorName}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-3">
+                      <dt className="text-[var(--ink-muted)]">Schedule</dt>
+                      <dd className="font-mono font-semibold text-[var(--ink-primary)] tabular-nums text-right">
+                        {selectedPass.slotDate}, {selectedPass.slotTime}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-3">
+                      <dt className="text-[var(--ink-muted)]">Patient</dt>
+                      <dd className="text-[var(--ink-primary)] text-right">
+                        {selectedPass.patientName}
+                      </dd>
+                    </div>
+                  </dl>
+
+                  <div className="grid grid-cols-2 gap-2.5">
                     <button
                       type="button"
-                      aria-label="Close pass dialog"
-                      className="w-10 h-10 rounded-md flex items-center justify-center text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                      onClick={() => handleDownloadSlip(selectedPass)}
+                      className="btn-secondary text-xs min-h-[44px]"
                     >
-                      <X className="w-4 h-4" aria-hidden="true" />
+                      Download Slip
                     </button>
-                  </Dialog.Close>
-                </div>
-
-                <div className="my-5 p-4 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center">
-                  <div className="relative w-32 h-32 mx-auto bg-white p-2 rounded-md">
-                    <Image
-                      src={
-                        selectedPass.qrCodeUrl ||
-                        `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${selectedPass.bookingId}`
-                      }
-                      alt={`Check-in QR code for ${selectedPass.bookingId}`}
-                      fill
-                      className="object-contain p-1"
-                      unoptimized
-                    />
+                    <Dialog.Close asChild>
+                      <button type="button" className="btn-primary text-xs min-h-[44px]">
+                        Close
+                      </button>
+                    </Dialog.Close>
                   </div>
-                  <p className="text-xs font-medium text-slate-700 dark:text-slate-300 mt-3">
-                    Scan at clinic reception on arrival
-                  </p>
-                </div>
-
-                <dl className="space-y-2 text-xs text-slate-600 dark:text-slate-300 mb-5">
-                  <div className="flex justify-between gap-3">
-                    <dt className="text-slate-500">Physician</dt>
-                    <dd className="font-semibold text-slate-900 dark:text-slate-100 text-right">
-                      {selectedPass.doctorName}
-                    </dd>
-                  </div>
-                  <div className="flex justify-between gap-3">
-                    <dt className="text-slate-500">Schedule</dt>
-                    <dd className="font-semibold text-slate-900 dark:text-slate-100 tabular-nums text-right">
-                      {selectedPass.slotDate}, {selectedPass.slotTime}
-                    </dd>
-                  </div>
-                  <div className="flex justify-between gap-3">
-                    <dt className="text-slate-500">Patient</dt>
-                    <dd className="text-slate-900 dark:text-slate-100 text-right">
-                      {selectedPass.patientName}
-                    </dd>
-                  </div>
-                </dl>
-
-                <div className="grid grid-cols-2 gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => handleDownloadSlip(selectedPass)}
-                    className="btn-secondary text-xs"
-                  >
-                    Download Slip
-                  </button>
-                  <Dialog.Close asChild>
-                    <button type="button" className="btn-primary text-xs">
-                      Close
-                    </button>
-                  </Dialog.Close>
                 </div>
               </>
             )}

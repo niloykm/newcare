@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import * as Dialog from "@radix-ui/react-dialog";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import toast from "react-hot-toast";
 import { Calendar, Clock, Download, MapPin, QrCode, Video, X } from "lucide-react";
 import api from "@/lib/api";
@@ -85,6 +85,7 @@ function mapStoredToAppointments(stored: StoredAppointment[]): AppointmentItem[]
 }
 
 export default function MyAppointmentsPage() {
+  const prefersReducedMotion = useReducedMotion();
   const { appointments: storedAppointments, cancelAppointment: cancelStored } = useStore();
   const [appointments, setAppointments] = useState<AppointmentItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -126,7 +127,13 @@ export default function MyAppointmentsPage() {
   }, [storedAppointments]);
 
   useEffect(() => {
-    fetchAppointments();
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (!cancelled) void fetchAppointments();
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [fetchAppointments]);
 
   const filteredAppointments = useMemo(() => {
@@ -181,17 +188,17 @@ export default function MyAppointmentsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#0b0f14] text-slate-900 dark:text-slate-100 pb-20">
-      <section className="bg-white dark:bg-[#11161d] border-b border-slate-200 dark:border-slate-800 py-10">
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)] pb-20">
+      <section className="bg-[var(--bg-surface)] border-b border-[var(--border-hairline)] py-10">
         <div className="container flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-teal-700 dark:text-teal-400 mb-2">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--accent)] mb-2">
               Patient Schedule
             </p>
-            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
+            <h1 className="font-display text-2xl sm:text-3xl font-normal tracking-[-0.02em] text-[var(--ink-primary)]">
               My Appointments
             </h1>
-            <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+            <p className="text-sm text-[var(--ink-secondary)] mt-1">
               Review upcoming and completed physician visits across in-clinic and telehealth care.
             </p>
           </div>
@@ -199,7 +206,7 @@ export default function MyAppointmentsPage() {
           <div
             role="tablist"
             aria-label="Filter appointments by status"
-            className="inline-flex flex-wrap rounded-md border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-1 self-start sm:self-auto"
+            className="inline-flex flex-wrap rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-1 self-start sm:self-auto"
           >
             {(["All", "Confirmed", "Completed", "Cancelled"] as const).map((tab) => {
               const active = statusFilter === tab;
@@ -210,17 +217,19 @@ export default function MyAppointmentsPage() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setStatusFilter(tab)}
-                  className={`relative min-h-[36px] px-3 text-xs font-semibold rounded transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer ${
+                  className={`relative min-h-[44px] px-3 text-xs font-semibold rounded transition-colors duration-200 cursor-pointer ${
                     active
-                      ? "text-slate-900 dark:text-slate-50"
-                      : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
+                      ? "text-[var(--accent-foreground)]"
+                      : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="appointments-filter-pill"
-                      transition={SHARED_PILL_SPRING}
-                      className="absolute inset-0 rounded bg-white dark:bg-slate-800 shadow-xs"
+                      transition={
+                        prefersReducedMotion ? { duration: 0 } : SHARED_PILL_SPRING
+                      }
+                      className="absolute inset-0 rounded bg-[var(--accent)]"
                       aria-hidden="true"
                     />
                   )}
@@ -243,23 +252,23 @@ export default function MyAppointmentsPage() {
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={statusFilter}
-              initial={{ opacity: 0, y: 10 }}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={TAB_PANEL_TRANSITION}
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+              transition={prefersReducedMotion ? { duration: 0 } : TAB_PANEL_TRANSITION}
             >
               {filteredAppointments.length === 0 ? (
                 <div className="card p-10 text-center max-w-md mx-auto my-8">
-                  <Calendar className="w-8 h-8 text-slate-400 mx-auto mb-3" aria-hidden="true" />
-                  <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50 mb-1">
+                  <Calendar className="w-8 h-8 text-[var(--ink-muted)] mx-auto mb-3" aria-hidden="true" />
+                  <h2 className="font-display text-lg font-medium text-[var(--ink-primary)] mb-1">
                     {statusFilter === "All"
                       ? "No appointments scheduled"
                       : `No ${statusFilter.toLowerCase()} appointments`}
                   </h2>
-                  <p className="text-sm text-slate-600 dark:text-slate-400 mb-6">
+                  <p className="text-sm text-[var(--ink-secondary)] mb-6">
                     Browse our specialist directory to schedule an in-clinic or telehealth visit.
                   </p>
-                  <Link href="/doctors" className="btn-primary">
+                  <Link href="/doctors" className="btn-primary min-h-[44px]">
                     Browse Specialists
                   </Link>
                 </div>
@@ -272,11 +281,9 @@ export default function MyAppointmentsPage() {
 
                     return (
                       <RevealStagger key={appt._id} index={idx}>
-                        <article
-                          className="card card-interactive p-5 flex flex-col md:flex-row md:items-center justify-between gap-4"
-                        >
+                        <article className="card card-interactive p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
                           <div className="flex items-start gap-4 min-w-0">
-                            <div className="relative w-14 h-14 rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 shrink-0">
+                            <div className="relative w-14 h-14 rounded-lg overflow-hidden border border-[var(--border-hairline)] bg-[var(--bg-subtle)] shrink-0">
                               <Image
                                 src={appt.docData?.image || "/assets/doc6.png"}
                                 alt={appt.docData?.name || "Physician"}
@@ -289,10 +296,10 @@ export default function MyAppointmentsPage() {
 
                             <div className="min-w-0 flex-1">
                               <div className="flex flex-wrap items-center gap-2 mb-1">
-                                <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100 truncate">
+                                <h2 className="font-display text-lg font-medium text-[var(--ink-primary)] truncate">
                                   {appt.docData?.name || "Attending Physician"}
                                 </h2>
-                                <span className="text-xs text-slate-500 dark:text-slate-400">
+                                <span className="text-xs text-[var(--ink-muted)]">
                                   {appt.docData?.speciality}
                                 </span>
                                 <span
@@ -312,26 +319,26 @@ export default function MyAppointmentsPage() {
                                 </span>
                               </div>
 
-                              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 dark:text-slate-400">
+                              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--ink-secondary)]">
                                 <span className="inline-flex items-center gap-1.5">
-                                  <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
-                                  <span className="font-medium text-slate-800 dark:text-slate-200 tabular-nums">
+                                  <Calendar className="w-3.5 h-3.5 text-[var(--ink-muted)]" aria-hidden="true" />
+                                  <span className="font-medium text-[var(--ink-primary)] tabular-nums">
                                     {formatSlotDate(appt.slotDate)}
                                   </span>
                                 </span>
                                 <span className="inline-flex items-center gap-1.5">
-                                  <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-                                  <span className="font-medium text-slate-800 dark:text-slate-200 tabular-nums">
+                                  <Clock className="w-3.5 h-3.5 text-[var(--ink-muted)]" aria-hidden="true" />
+                                  <span className="font-mono font-medium text-[var(--ink-primary)] tabular-nums">
                                     {appt.slotTime}
                                   </span>
                                 </span>
                                 <span className="inline-flex items-center gap-1.5">
-                                  <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
+                                  <MapPin className="w-3.5 h-3.5 text-[var(--ink-muted)]" aria-hidden="true" />
                                   <span className="truncate max-w-[220px]">
                                     {appt.docData?.address?.line1 || "NewCare Clinic"}
                                   </span>
                                 </span>
-                                <span className="font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
+                                <span className="font-mono font-semibold text-[var(--ink-primary)] tabular-nums">
                                   ${appt.docData?.fees || appt.amount}
                                 </span>
                               </div>
@@ -340,7 +347,7 @@ export default function MyAppointmentsPage() {
                                 appt.onlineInfo?.meetingLink &&
                                 !isCancelled && (
                                   <div className="mt-2 text-xs">
-                                    <span className="inline-flex items-center gap-1.5 font-medium text-teal-700 dark:text-teal-400">
+                                    <span className="inline-flex items-center gap-1.5 font-medium text-[var(--accent)]">
                                       <Video className="w-3.5 h-3.5" aria-hidden="true" />
                                       <span>Telehealth Visit Ready</span>
                                     </span>
@@ -349,12 +356,12 @@ export default function MyAppointmentsPage() {
                             </div>
                           </div>
 
-                          <div className="flex flex-wrap items-center gap-2 shrink-0 justify-end pt-3 md:pt-0 border-t md:border-t-0 border-slate-200 dark:border-slate-800">
+                          <div className="flex flex-wrap items-center gap-2 shrink-0 justify-end pt-3 md:pt-0 border-t md:border-t-0 border-[var(--border-hairline)]">
                             {!isCancelled && (
                               <button
                                 type="button"
                                 onClick={() => setSelectedPass(appt)}
-                                className="btn-secondary text-xs px-3"
+                                className="btn-secondary text-xs px-3 min-h-[44px]"
                               >
                                 <QrCode className="w-3.5 h-3.5" aria-hidden="true" />
                                 <span>View Pass</span>
@@ -362,7 +369,7 @@ export default function MyAppointmentsPage() {
                             )}
 
                             {isCancelled && (
-                              <Link href="/doctors" className="btn-secondary text-xs px-3">
+                              <Link href="/doctors" className="btn-secondary text-xs px-3 min-h-[44px]">
                                 Rebook Visit
                               </Link>
                             )}
@@ -373,14 +380,14 @@ export default function MyAppointmentsPage() {
                                   <button
                                     type="button"
                                     onClick={() => handleConfirmCancel(appt._id)}
-                                    className="min-h-[44px] px-3 rounded-md bg-red-700 hover:bg-red-800 text-white text-xs font-semibold cursor-pointer"
+                                    className="min-h-[44px] px-3 rounded-md bg-[var(--danger)] text-white text-xs font-semibold cursor-pointer"
                                   >
                                     Confirm Cancel
                                   </button>
                                   <button
                                     type="button"
                                     onClick={() => setConfirmCancelId(null)}
-                                    className="btn-secondary text-xs px-2.5"
+                                    className="btn-secondary text-xs px-2.5 min-h-[44px]"
                                   >
                                     Keep
                                   </button>
@@ -389,7 +396,7 @@ export default function MyAppointmentsPage() {
                                 <button
                                   type="button"
                                   onClick={() => setConfirmCancelId(appt._id)}
-                                  className="btn-secondary text-xs px-3 text-red-700 dark:text-red-400"
+                                  className="btn-secondary text-xs px-3 min-h-[44px] text-[var(--danger)]"
                                 >
                                   Cancel
                                 </button>
@@ -407,7 +414,7 @@ export default function MyAppointmentsPage() {
         )}
       </section>
 
-      {/* Accessible Radix Dialog: Appointment Check-In Pass */}
+      {/* Accessible Radix Dialog: Appointment Check-In Pass (Mobile Bottom Sheet) */}
       <Dialog.Root
         open={Boolean(selectedPass)}
         onOpenChange={(open) => {
@@ -415,85 +422,96 @@ export default function MyAppointmentsPage() {
         }}
       >
         <Dialog.Portal>
-          <Dialog.Overlay className="dialog-overlay fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-[2px]" />
-          <Dialog.Content className="dialog-content fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-lg bg-white dark:bg-[#11161d] border border-slate-200 dark:border-slate-800 shadow-lg p-6 focus:outline-none">
+          <Dialog.Overlay className="dialog-overlay fixed inset-0 z-50 bg-[var(--scrim)]" />
+          <Dialog.Content
+            data-lenis-prevent
+            className="dialog-sheet fixed inset-x-0 bottom-0 sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 z-50 w-full sm:w-[calc(100%-2rem)] sm:max-w-sm sm:-translate-x-1/2 sm:-translate-y-1/2 max-h-[88dvh] overflow-y-auto rounded-t-2xl sm:rounded-lg bg-[var(--bg-surface)] border-t sm:border border-[var(--border-hairline)] shadow-[var(--shadow-md)] focus:outline-none"
+          >
             {selectedPass && (
               <>
-                <div className="flex items-start justify-between gap-2 pb-4 border-b border-slate-200 dark:border-slate-800">
-                  <div>
-                    <Dialog.Title className="text-base font-semibold text-slate-900 dark:text-slate-50">
-                      Check-In Pass
-                    </Dialog.Title>
-                    <Dialog.Description className="text-xs font-mono text-slate-500 dark:text-slate-400 mt-0.5">
-                      {selectedPass.bookingId}
-                    </Dialog.Description>
+                <div className="sticky top-0 z-10 bg-[var(--bg-surface)] border-b border-[var(--border-hairline)]">
+                  <div
+                    aria-hidden="true"
+                    className="sm:hidden w-10 h-1 rounded-full bg-[var(--border-strong)] mx-auto mt-2.5"
+                  />
+                  <div className="flex items-start justify-between gap-2 p-5 pt-3 sm:pt-5">
+                    <div>
+                      <Dialog.Title className="font-display text-lg font-medium text-[var(--ink-primary)]">
+                        Check-In Pass
+                      </Dialog.Title>
+                      <Dialog.Description className="text-xs font-mono tabular-nums text-[var(--ink-muted)] mt-0.5">
+                        {selectedPass.bookingId}
+                      </Dialog.Description>
+                    </div>
+                    <Dialog.Close asChild>
+                      <button
+                        type="button"
+                        aria-label="Close check-in pass"
+                        className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-md flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                      >
+                        <X className="w-4 h-4" aria-hidden="true" />
+                      </button>
+                    </Dialog.Close>
                   </div>
-                  <Dialog.Close asChild>
+                </div>
+
+                <div className="p-5 sm:p-6">
+                  <div className="mb-5 p-4 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-hairline)] text-center">
+                    <div className="relative w-32 h-32 mx-auto bg-white p-2 rounded-md border border-[var(--border-hairline)]">
+                      <Image
+                        src={
+                          selectedPass.qrCodeUrl ||
+                          `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(
+                            selectedPass.bookingId
+                          )}`
+                        }
+                        alt={`Check-in QR code for ${selectedPass.bookingId}`}
+                        fill
+                        className="object-contain p-1"
+                        unoptimized
+                      />
+                    </div>
+                    <p className="text-xs font-medium text-[var(--ink-secondary)] mt-3">
+                      Present this code at clinic check-in
+                    </p>
+                  </div>
+
+                  <dl className="space-y-2 text-xs text-[var(--ink-secondary)] mb-5">
+                    <div className="flex justify-between gap-3">
+                      <dt className="text-[var(--ink-muted)]">Physician</dt>
+                      <dd className="font-semibold text-[var(--ink-primary)] text-right">
+                        {selectedPass.docData?.name}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-3">
+                      <dt className="text-[var(--ink-muted)]">Schedule</dt>
+                      <dd className="font-mono font-semibold text-[var(--ink-primary)] tabular-nums text-right">
+                        {formatSlotDate(selectedPass.slotDate)}, {selectedPass.slotTime}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-3">
+                      <dt className="text-[var(--ink-muted)]">Location</dt>
+                      <dd className="text-[var(--ink-primary)] text-right">
+                        {selectedPass.docData?.address?.line1 || "NewCare Clinic"}
+                      </dd>
+                    </div>
+                  </dl>
+
+                  <div className="grid grid-cols-2 gap-2.5">
                     <button
                       type="button"
-                      aria-label="Close check-in pass"
-                      className="w-10 h-10 rounded-md flex items-center justify-center text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                      onClick={() => handleDownloadSlip(selectedPass)}
+                      className="btn-secondary text-xs min-h-[44px]"
                     >
-                      <X className="w-4 h-4" aria-hidden="true" />
+                      <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Download Slip</span>
                     </button>
-                  </Dialog.Close>
-                </div>
-
-                <div className="my-5 p-4 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center">
-                  <div className="relative w-32 h-32 mx-auto bg-white p-2 rounded-md">
-                    <Image
-                      src={
-                        selectedPass.qrCodeUrl ||
-                        `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(
-                          selectedPass.bookingId
-                        )}`
-                      }
-                      alt={`Check-in QR code for ${selectedPass.bookingId}`}
-                      fill
-                      className="object-contain p-1"
-                      unoptimized
-                    />
+                    <Dialog.Close asChild>
+                      <button type="button" className="btn-primary text-xs min-h-[44px]">
+                        Close
+                      </button>
+                    </Dialog.Close>
                   </div>
-                  <p className="text-xs font-medium text-slate-700 dark:text-slate-300 mt-3">
-                    Present this code at clinic check-in
-                  </p>
-                </div>
-
-                <dl className="space-y-2 text-xs text-slate-600 dark:text-slate-300 mb-5">
-                  <div className="flex justify-between gap-3">
-                    <dt className="text-slate-500">Physician</dt>
-                    <dd className="font-semibold text-slate-900 dark:text-slate-100 text-right">
-                      {selectedPass.docData?.name}
-                    </dd>
-                  </div>
-                  <div className="flex justify-between gap-3">
-                    <dt className="text-slate-500">Schedule</dt>
-                    <dd className="font-semibold text-slate-900 dark:text-slate-100 tabular-nums text-right">
-                      {formatSlotDate(selectedPass.slotDate)}, {selectedPass.slotTime}
-                    </dd>
-                  </div>
-                  <div className="flex justify-between gap-3">
-                    <dt className="text-slate-500">Location</dt>
-                    <dd className="text-slate-900 dark:text-slate-100 text-right">
-                      {selectedPass.docData?.address?.line1 || "NewCare Clinic"}
-                    </dd>
-                  </div>
-                </dl>
-
-                <div className="grid grid-cols-2 gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => handleDownloadSlip(selectedPass)}
-                    className="btn-secondary text-xs"
-                  >
-                    <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Download Slip</span>
-                  </button>
-                  <Dialog.Close asChild>
-                    <button type="button" className="btn-primary text-xs">
-                      Close
-                    </button>
-                  </Dialog.Close>
                 </div>
               </>
             )}

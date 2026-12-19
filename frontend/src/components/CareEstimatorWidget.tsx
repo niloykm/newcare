@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import * as Dialog from "@radix-ui/react-dialog";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import { ArrowRight, Check, CheckCircle2, ShieldCheck, X } from "lucide-react";
 import toast from "react-hot-toast";
 import api from "@/lib/api";
@@ -19,11 +19,8 @@ import {
   validatePhone,
   validateRequiredText,
 } from "@/lib/validation";
-import {
-  CLINICAL_EASE,
-  SHARED_PILL_SPRING,
-  TAB_PANEL_TRANSITION,
-} from "@/components/MotionPrimitives";
+import { DURATION, EASE_CLINICAL, SHARED_PILL_SPRING } from "@/lib/motion";
+import { RollingNumber } from "@/components/motion";
 
 export { CARE_SERVICES } from "@/lib/careData";
 
@@ -142,15 +139,15 @@ export default function CareEstimatorWidget({
   };
 
   return (
-    <div className="card p-6 sm:p-7">
+    <div className="rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-[var(--shadow-xs)] p-5 sm:p-7">
       {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-3 pb-5 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex flex-wrap items-start justify-between gap-3 pb-5 border-b border-[var(--border-hairline)]">
         <div>
-          <h2 className="text-base font-semibold tracking-tight text-slate-900 dark:text-slate-50">
+          <h2 className="font-display text-xl font-medium tracking-[-0.02em] text-[var(--ink-primary)]">
             Care Cost Estimator
           </h2>
-          <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
-            Configure service level, shift length, and weekly schedule for an immediate written rate.
+          <p className="text-xs text-[var(--ink-secondary)] mt-1">
+            Adjust care level, shift length, and days per week for an immediate estimate.
           </p>
         </div>
         <AnimatePresence mode="wait" initial={false}>
@@ -159,247 +156,278 @@ export default function CareEstimatorWidget({
             initial={{ opacity: 0, y: 3 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -3 }}
-            transition={{ duration: 0.18, ease: CLINICAL_EASE }}
-            className="text-xs font-medium text-teal-700 dark:text-teal-400 tabular-nums shrink-0"
+            transition={{ duration: DURATION.fast, ease: EASE_CLINICAL }}
+            className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-soft)] border border-[var(--accent-border)] px-2.5 py-1 text-xs font-medium text-[var(--accent)] font-mono tabular-nums shrink-0"
           >
-            {currentRegion.availableCount} clinicians in {currentRegion.zip}
+            {currentRegion.availableCount} clinicians · {currentRegion.zip}
           </motion.span>
         </AnimatePresence>
       </div>
 
       {/* Controls Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mt-5">
-        <div>
-          <label
-            htmlFor="care-service-select"
-            className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
-          >
-            1. Care Level
-          </label>
-          <select
-            id="care-service-select"
-            value={selectedServiceId}
-            onChange={(e) => handleServiceSelect(e.target.value)}
-            className="input cursor-pointer font-medium"
-          >
-            {CARE_SERVICES.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name} (${s.hourlyRate}/hr)
-              </option>
-            ))}
-          </select>
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.p
-              key={currentService.id}
-              initial={{ opacity: 0, y: 3 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -3 }}
-              transition={{ duration: 0.18, ease: CLINICAL_EASE }}
-              className="text-xs text-slate-500 dark:text-slate-400 mt-1.5"
+      <LayoutGroup id="care-estimator">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mt-5">
+          <div>
+            <label
+              htmlFor="care-service-select"
+              className="block text-xs font-semibold text-[var(--ink-primary)] mb-1.5"
             >
-              Staffed by {currentService.clinicians}
-            </motion.p>
-          </AnimatePresence>
-        </div>
-
-        <div>
-          <label
-            htmlFor="care-region-select"
-            className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
-          >
-            2. Service Area
-          </label>
-          <select
-            id="care-region-select"
-            value={selectedZip}
-            onChange={(e) => setSelectedZip(e.target.value)}
-            className="input cursor-pointer font-medium"
-          >
-            {SERVICE_REGIONS.map((r) => (
-              <option key={r.zip} value={r.zip}>
-                {r.name} — {r.dispatchWindow} dispatch
-              </option>
-            ))}
-          </select>
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.p
-              key={`${currentRegion.zip}-helper`}
-              initial={{ opacity: 0, y: 3 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -3 }}
-              transition={{ duration: 0.18, ease: CLINICAL_EASE }}
-              className="text-xs text-slate-500 dark:text-slate-400 mt-1.5"
+              1. Care Level
+            </label>
+            <select
+              id="care-service-select"
+              value={selectedServiceId}
+              onChange={(e) => handleServiceSelect(e.target.value)}
+              className="input cursor-pointer font-medium"
             >
-              In-home RN intake included · {currentRegion.dispatchWindow} dispatch
-            </motion.p>
-          </AnimatePresence>
-        </div>
-
-        {/* Shift Length */}
-        <fieldset>
-          <legend className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-            3. Shift Length
-          </legend>
-          <div className="grid grid-cols-2 gap-2">
-            {SHIFT_OPTIONS.map((opt) => {
-              const active = selectedShiftId === opt.id;
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setSelectedShiftId(opt.id)}
-                  className={`relative overflow-hidden min-h-[44px] px-3 py-2 rounded-md text-xs font-semibold border text-center cursor-pointer transition-[transform,translate,scale,border-color,color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] ${
-                    active
-                      ? "text-white dark:text-slate-950 border-teal-700 dark:border-teal-500 shadow-xs"
-                      : "bg-white dark:bg-[#11161d] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-teal-600/60 dark:hover:border-teal-400/60 hover:-translate-y-0.5 active:translate-y-0"
-                  }`}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="estimator-shift-pill"
-                      transition={SHARED_PILL_SPRING}
-                      className="absolute inset-0 bg-teal-700 dark:bg-teal-500"
-                      aria-hidden="true"
-                    />
-                  )}
-                  <span className="relative z-10">{opt.label}</span>
-                </button>
-              );
-            })}
+              {CARE_SERVICES.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name} (${s.hourlyRate}/hr)
+                </option>
+              ))}
+            </select>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.p
+                key={currentService.id}
+                initial={{ opacity: 0, y: 3 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -3 }}
+                transition={{ duration: DURATION.fast, ease: EASE_CLINICAL }}
+                className="text-xs text-[var(--ink-muted)] mt-1.5"
+              >
+                Staffed by {currentService.clinicians}
+              </motion.p>
+            </AnimatePresence>
           </div>
-        </fieldset>
 
-        {/* Weekly Frequency */}
-        <fieldset>
-          <legend className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-            4. Weekly Frequency
-          </legend>
-          <div className="grid grid-cols-2 gap-2">
-            {FREQUENCY_OPTIONS.map((freq) => {
-              const active = selectedFreqId === freq.id;
-              return (
-                <button
-                  key={freq.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setSelectedFreqId(freq.id)}
-                  className={`relative overflow-hidden min-h-[44px] px-3 py-2 rounded-md text-xs font-semibold border text-center cursor-pointer transition-[transform,translate,scale,border-color,color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] ${
-                    active
-                      ? "text-white dark:text-slate-950 border-teal-700 dark:border-teal-500 shadow-xs"
-                      : "bg-white dark:bg-[#11161d] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-teal-600/60 dark:hover:border-teal-400/60 hover:-translate-y-0.5 active:translate-y-0"
-                  }`}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="estimator-freq-pill"
-                      transition={SHARED_PILL_SPRING}
-                      className="absolute inset-0 bg-teal-700 dark:bg-teal-500"
-                      aria-hidden="true"
-                    />
-                  )}
-                  <span className="relative z-10">{freq.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </fieldset>
-      </div>
-
-      {/* Estimate Summary */}
-      <div className="mt-6 p-4 sm:p-5 rounded-lg bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={`${selectedServiceId}-${selectedShiftId}-${selectedFreqId}-${selectedZip}`}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={TAB_PANEL_TRANSITION}
+          <div>
+            <label
+              htmlFor="care-region-select"
+              className="block text-xs font-semibold text-[var(--ink-primary)] mb-1.5"
             >
-              <span className="block text-xs font-medium text-slate-600 dark:text-slate-400">
-                Estimated Rate · {currentService.name}
+              2. Service Area
+            </label>
+            <select
+              id="care-region-select"
+              value={selectedZip}
+              onChange={(e) => setSelectedZip(e.target.value)}
+              className="input cursor-pointer font-medium"
+            >
+              {SERVICE_REGIONS.map((r) => (
+                <option key={r.zip} value={r.zip}>
+                  {r.name} — {r.dispatchWindow} dispatch
+                </option>
+              ))}
+            </select>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.p
+                key={`${currentRegion.zip}-helper`}
+                initial={{ opacity: 0, y: 3 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -3 }}
+                transition={{ duration: DURATION.fast, ease: EASE_CLINICAL }}
+                className="text-xs text-[var(--ink-muted)] mt-1.5"
+              >
+                In-home RN intake included · {currentRegion.dispatchWindow}
+              </motion.p>
+            </AnimatePresence>
+          </div>
+
+          {/* Shift Length Segmented Control */}
+          <fieldset className="sm:col-span-2">
+            <div className="flex items-baseline justify-between gap-2 mb-1.5">
+              <legend className="text-xs font-semibold text-[var(--ink-primary)]">
+                3. Shift Length
+              </legend>
+              <span className="text-[11px] font-medium text-[var(--ink-muted)]">
+                {currentShift.label}
               </span>
-              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 mt-1">
-                <span className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-slate-50 tabular-nums inline-block">
-                  ${shiftCost}
-                </span>
-                <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
-                  per {isLiveIn ? "24h live-in day" : `${currentShift.hours}-hour shift`}
+            </div>
+            <div className="grid grid-cols-4 gap-1 p-1 rounded-md bg-[var(--bg-subtle)] border border-[var(--border-hairline)]">
+              {SHIFT_OPTIONS.map((opt) => {
+                const active = selectedShiftId === opt.id;
+                return (
+                  <motion.button
+                    key={opt.id}
+                    type="button"
+                    aria-pressed={active}
+                    aria-label={opt.label}
+                    whileTap={{ scale: 0.97 }}
+                    onClick={() => setSelectedShiftId(opt.id)}
+                    className={`relative min-h-[44px] px-2 py-2 rounded-[5px] text-xs sm:text-[13px] font-mono font-medium tabular-nums text-center cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
+                      active
+                        ? "text-[var(--accent-foreground)]"
+                        : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="estimator-shift-pill"
+                        transition={SHARED_PILL_SPRING}
+                        className="absolute inset-0 rounded-[5px] bg-[var(--accent)]"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="relative z-10">{opt.shortLabel}</span>
+                  </motion.button>
+                );
+              })}
+            </div>
+          </fieldset>
+
+          {/* Weekly Frequency Segmented Control */}
+          <fieldset className="sm:col-span-2">
+            <div className="flex items-baseline justify-between gap-2 mb-1.5">
+              <legend className="text-xs font-semibold text-[var(--ink-primary)]">
+                4. Weekly Frequency
+              </legend>
+              <span className="text-[11px] font-medium text-[var(--ink-muted)]">
+                days/wk
+              </span>
+            </div>
+            <div className="grid grid-cols-4 gap-1 p-1 rounded-md bg-[var(--bg-subtle)] border border-[var(--border-hairline)]">
+              {FREQUENCY_OPTIONS.map((freq) => {
+                const active = selectedFreqId === freq.id;
+                return (
+                  <motion.button
+                    key={freq.id}
+                    type="button"
+                    aria-pressed={active}
+                    aria-label={freq.label}
+                    whileTap={{ scale: 0.97 }}
+                    onClick={() => setSelectedFreqId(freq.id)}
+                    className={`relative min-h-[44px] px-2 py-2 rounded-[5px] text-xs sm:text-[13px] font-mono font-medium tabular-nums text-center cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
+                      active
+                        ? "text-[var(--accent-foreground)]"
+                        : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="estimator-freq-pill"
+                        transition={SHARED_PILL_SPRING}
+                        className="absolute inset-0 rounded-[5px] bg-[var(--accent)]"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="relative z-10">{freq.shortLabel}</span>
+                  </motion.button>
+                );
+              })}
+            </div>
+          </fieldset>
+        </div>
+      </LayoutGroup>
+
+      {/* Living Rolling-Number Estimate Summary */}
+      <div className="mt-6 p-4 sm:p-5 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-hairline)]">
+        <div className="flex flex-col gap-4">
+          <div className="min-w-0">
+            <span className="block text-xs font-medium text-[var(--ink-secondary)]">
+              Estimated Weekly Care · {currentService.name}
+            </span>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 mt-2">
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                <RollingNumber
+                  value={estimatedWeeklyTotal}
+                  prefix="$"
+                  className="text-3xl sm:text-[2.25rem] font-semibold tracking-[-0.04em] leading-none text-[var(--ink-primary)]"
+                />
+                <span className="text-xs font-medium text-[var(--ink-secondary)]">
+                  / estimated week
                 </span>
               </div>
-              {currentFreq.multiplier > 1 ? (
-                <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 tabular-nums">
-                  ${estimatedWeeklyTotal.toLocaleString()}/wk · {currentFreq.multiplier} shifts · {currentRegion.name}
-                </p>
-              ) : (
-                <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 tabular-nums">
-                  Single scheduled shift · {currentRegion.name} · No ongoing minimum
-                </p>
-              )}
-            </motion.div>
-          </AnimatePresence>
+              <p className="text-xs text-[var(--ink-secondary)]">
+                <RollingNumber
+                  value={shiftCost}
+                  prefix="$"
+                  className="font-semibold text-[var(--ink-primary)]"
+                />{" "}
+                per {isLiveIn ? "24h live-in day" : `${currentShift.hours}h shift`} ·{" "}
+                {currentFreq.daysPerWeek} days/wk · {currentRegion.name}
+              </p>
+            </div>
+          </div>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
-            <button
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.97 }}
               onClick={handleOpenAssessment}
-              className="btn-primary group text-sm px-4"
+              className="btn-primary group text-sm px-5 min-h-[44px] sm:flex-1"
             >
               <span>Request RN Assessment</span>
               <ArrowRight
                 className="w-4 h-4 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1"
                 aria-hidden="true"
               />
-            </button>
-            <Link href="/contact" className="btn-secondary text-sm px-3.5">
+            </motion.button>
+            <Link href="/contact" className="btn-secondary text-sm px-4 min-h-[44px]">
               Contact Desk
             </Link>
           </div>
         </div>
 
-        <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-slate-600 dark:text-slate-400">
+        <div className="mt-4 pt-3 border-t border-[var(--border-hairline)] flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-[var(--ink-secondary)]">
           <span className="inline-flex items-center gap-1.5">
-            <CheckCircle2 className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400 shrink-0" aria-hidden="true" />
+            <CheckCircle2
+              className="w-3.5 h-3.5 text-[var(--accent)] shrink-0"
+              aria-hidden="true"
+            />
             Written rate confirmed before shift start
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <CheckCircle2 className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400 shrink-0" aria-hidden="true" />
+            <CheckCircle2
+              className="w-3.5 h-3.5 text-[var(--accent)] shrink-0"
+              aria-hidden="true"
+            />
             24h notice schedule changes
           </span>
         </div>
       </div>
 
-      {/* Accessible Radix Dialog for Assessment Intake */}
+      {/* Accessible Radix Dialog for Assessment Intake (Matte Scrim, Zero backdrop-blur) */}
       <Dialog.Root open={isModalOpen} onOpenChange={setIsModalOpen}>
         <Dialog.Portal>
-          <Dialog.Overlay className="dialog-overlay fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-[2px]" />
-          <Dialog.Content className="dialog-content fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 max-h-[90vh] overflow-y-auto rounded-lg bg-white dark:bg-[#11161d] border border-slate-200 dark:border-slate-800 shadow-lg focus:outline-none">
-            <div className="flex items-start justify-between gap-3 p-5 border-b border-slate-200 dark:border-slate-800">
-              <div className="flex items-start gap-2.5">
-                <ShieldCheck className="w-5 h-5 text-teal-700 dark:text-teal-400 shrink-0 mt-0.5" aria-hidden="true" />
-                <div>
-                  <Dialog.Title className="text-base font-semibold text-slate-900 dark:text-slate-50">
-                    {isSubmitted
-                      ? "Assessment Request Logged"
-                      : "Request Complimentary RN Assessment"}
-                  </Dialog.Title>
-                  <Dialog.Description className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                    {isSubmitted
-                      ? "Your intake summary has been routed to our care coordination desk."
-                      : "No obligation. A Registered Nurse will review your schedule and care plan."}
-                  </Dialog.Description>
+          <Dialog.Overlay className="dialog-overlay fixed inset-0 z-50 bg-[var(--scrim)]" />
+          <Dialog.Content
+            data-lenis-prevent
+            className="dialog-sheet fixed inset-x-0 bottom-0 sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 z-50 w-full sm:w-[calc(100%-2rem)] sm:max-w-lg sm:-translate-x-1/2 sm:-translate-y-1/2 max-h-[88dvh] overflow-y-auto rounded-t-2xl sm:rounded-lg bg-[var(--bg-surface)] border-t sm:border border-[var(--border-hairline)] shadow-[var(--shadow-md)] focus:outline-none"
+          >
+            <div className="sticky top-0 z-10 bg-[var(--bg-surface)] border-b border-[var(--border-hairline)]">
+              <div
+                aria-hidden="true"
+                className="sm:hidden w-10 h-1 rounded-full bg-[var(--border-strong)] mx-auto mt-2.5"
+              />
+              <div className="flex items-start justify-between gap-3 p-5 pt-3 sm:pt-5">
+                <div className="flex items-start gap-2.5">
+                  <ShieldCheck
+                    className="w-5 h-5 text-[var(--accent)] shrink-0 mt-0.5"
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <Dialog.Title className="font-display text-lg font-medium text-[var(--ink-primary)]">
+                      {isSubmitted
+                        ? "Assessment Request Logged"
+                        : "Request Complimentary RN Assessment"}
+                    </Dialog.Title>
+                    <Dialog.Description className="text-xs text-[var(--ink-secondary)] mt-0.5">
+                      {isSubmitted
+                        ? "Your intake summary has been routed to our care coordination desk."
+                        : "No obligation. A Registered Nurse will review your schedule and care plan."}
+                    </Dialog.Description>
+                  </div>
                 </div>
+                <Dialog.Close asChild>
+                  <button
+                    type="button"
+                    aria-label="Close dialog"
+                    className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-md flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                  >
+                    <X className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </Dialog.Close>
               </div>
-              <Dialog.Close asChild>
-                <button
-                  type="button"
-                  aria-label="Close dialog"
-                  className="w-10 h-10 rounded-md flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-[background-color,color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 cursor-pointer"
-                >
-                  <X className="w-4 h-4" aria-hidden="true" />
-                </button>
-              </Dialog.Close>
             </div>
 
             <AnimatePresence mode="wait" initial={false}>
@@ -409,53 +437,59 @@ export default function CareEstimatorWidget({
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                  transition={{ duration: DURATION.fast, ease: EASE_CLINICAL }}
                   className="p-6 space-y-5"
                 >
-                  <div className="flex items-center gap-3 p-4 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900">
-                    <span className="w-8 h-8 rounded-full bg-emerald-700 text-white flex items-center justify-center shrink-0">
+                  <div className="flex items-center gap-3 p-4 rounded-lg bg-[var(--success-bg)] border border-[var(--success-border)]">
+                    <span className="w-8 h-8 rounded-full bg-[var(--success)] text-white flex items-center justify-center shrink-0">
                       <Check className="w-4 h-4" aria-hidden="true" />
                     </span>
                     <div className="text-sm">
-                      <p className="font-semibold text-slate-900 dark:text-slate-100">
-                        Reference: <span className="font-mono">{confirmationCode}</span>
+                      <p className="font-semibold text-[var(--ink-primary)]">
+                        Reference:{" "}
+                        <span className="font-mono tabular-nums">{confirmationCode}</span>
                       </p>
-                      <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+                      <p className="text-xs text-[var(--ink-secondary)] mt-0.5">
                         An RN coordinator will contact {formData.phone} to confirm clinician matching.
                       </p>
                     </div>
                   </div>
 
-                  <dl className="divide-y divide-slate-200 dark:divide-slate-800 text-sm border border-slate-200 dark:border-slate-800 rounded-lg">
+                  <dl className="divide-y divide-[var(--border-hairline)] text-sm border border-[var(--border-hairline)] rounded-lg">
                     <div className="flex justify-between gap-4 px-4 py-2.5">
-                      <dt className="text-slate-500 dark:text-slate-400">Care Recipient</dt>
-                      <dd className="font-medium text-slate-900 dark:text-slate-100">{formData.patientName}</dd>
+                      <dt className="text-[var(--ink-muted)]">Care Recipient</dt>
+                      <dd className="font-medium text-[var(--ink-primary)]">
+                        {formData.patientName}
+                      </dd>
                     </div>
                     <div className="flex justify-between gap-4 px-4 py-2.5">
-                      <dt className="text-slate-500 dark:text-slate-400">Service</dt>
-                      <dd className="font-medium text-slate-900 dark:text-slate-100 text-right">
+                      <dt className="text-[var(--ink-muted)]">Service</dt>
+                      <dd className="font-medium text-[var(--ink-primary)] text-right">
                         {currentService.name}
                       </dd>
                     </div>
                     <div className="flex justify-between gap-4 px-4 py-2.5">
-                      <dt className="text-slate-500 dark:text-slate-400">Location</dt>
-                      <dd className="font-medium text-slate-900 dark:text-slate-100">{currentRegion.name}</dd>
+                      <dt className="text-[var(--ink-muted)]">Location</dt>
+                      <dd className="font-medium text-[var(--ink-primary)]">
+                        {currentRegion.name}
+                      </dd>
                     </div>
                     <div className="flex justify-between gap-4 px-4 py-2.5">
-                      <dt className="text-slate-500 dark:text-slate-400">Estimated Shift Rate</dt>
-                      <dd className="font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
+                      <dt className="text-[var(--ink-muted)]">Estimated Shift Rate</dt>
+                      <dd className="font-semibold font-mono text-[var(--ink-primary)] tabular-nums">
                         ${shiftCost} / {isLiveIn ? "24h" : `${currentShift.hours}h`}
                       </dd>
                     </div>
                   </dl>
 
-                  <button
+                  <motion.button
                     type="button"
+                    whileTap={{ scale: 0.97 }}
                     onClick={() => setIsModalOpen(false)}
-                    className="btn-primary w-full"
+                    className="btn-primary w-full min-h-[44px]"
                   >
                     Done
-                  </button>
+                  </motion.button>
                 </motion.div>
               ) : (
                 <motion.form
@@ -463,7 +497,7 @@ export default function CareEstimatorWidget({
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  transition={{ duration: DURATION.fast, ease: EASE_CLINICAL }}
                   onSubmit={handleFormSubmit}
                   noValidate
                   className="p-5 space-y-4"
@@ -471,7 +505,7 @@ export default function CareEstimatorWidget({
                   <div>
                     <label
                       htmlFor="patient-name-input"
-                      className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                      className="block text-xs font-semibold text-[var(--ink-primary)] mb-1"
                     >
                       Care Recipient Full Name *
                     </label>
@@ -482,10 +516,14 @@ export default function CareEstimatorWidget({
                       value={formData.patientName}
                       onChange={(e) => {
                         setFormData({ ...formData, patientName: e.target.value });
-                        if (errors.patientName) setErrors({ ...errors, patientName: undefined });
+                        if (errors.patientName) {
+                          setErrors({ ...errors, patientName: undefined });
+                        }
                       }}
                       aria-invalid={Boolean(errors.patientName)}
-                      aria-describedby={errors.patientName ? "patient-name-error" : undefined}
+                      aria-describedby={
+                        errors.patientName ? "patient-name-error" : undefined
+                      }
                       className="input"
                     />
                     {errors.patientName && (
@@ -493,8 +531,8 @@ export default function CareEstimatorWidget({
                         id="patient-name-error"
                         initial={{ opacity: 0, y: -4 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                        className="text-xs text-red-700 dark:text-red-400 mt-1"
+                        transition={{ duration: DURATION.fast, ease: EASE_CLINICAL }}
+                        className="text-xs text-[var(--danger)] mt-1"
                       >
                         {errors.patientName}
                       </motion.p>
@@ -505,14 +543,16 @@ export default function CareEstimatorWidget({
                     <div>
                       <label
                         htmlFor="relationship-select"
-                        className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                        className="block text-xs font-semibold text-[var(--ink-primary)] mb-1"
                       >
                         Relationship
                       </label>
                       <select
                         id="relationship-select"
                         value={formData.relationship}
-                        onChange={(e) => setFormData({ ...formData, relationship: e.target.value })}
+                        onChange={(e) =>
+                          setFormData({ ...formData, relationship: e.target.value })
+                        }
                         className="input cursor-pointer"
                       >
                         <option value="Self">Self</option>
@@ -527,7 +567,7 @@ export default function CareEstimatorWidget({
                     <div>
                       <label
                         htmlFor="phone-input"
-                        className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                        className="block text-xs font-semibold text-[var(--ink-primary)] mb-1"
                       >
                         Callback Phone *
                       </label>
@@ -549,8 +589,8 @@ export default function CareEstimatorWidget({
                           id="phone-error"
                           initial={{ opacity: 0, y: -4 }}
                           animate={{ opacity: 1, y: 0 }}
-                          transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                          className="text-xs text-red-700 dark:text-red-400 mt-1"
+                          transition={{ duration: DURATION.fast, ease: EASE_CLINICAL }}
+                          className="text-xs text-[var(--danger)] mt-1"
                         >
                           {errors.phone}
                         </motion.p>
@@ -562,7 +602,7 @@ export default function CareEstimatorWidget({
                     <div>
                       <label
                         htmlFor="email-input"
-                        className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                        className="block text-xs font-semibold text-[var(--ink-primary)] mb-1"
                       >
                         Email (Optional)
                       </label>
@@ -584,8 +624,8 @@ export default function CareEstimatorWidget({
                           id="email-error"
                           initial={{ opacity: 0, y: -4 }}
                           animate={{ opacity: 1, y: 0 }}
-                          transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                          className="text-xs text-red-700 dark:text-red-400 mt-1"
+                          transition={{ duration: DURATION.fast, ease: EASE_CLINICAL }}
+                          className="text-xs text-[var(--danger)] mt-1"
                         >
                           {errors.email}
                         </motion.p>
@@ -595,14 +635,16 @@ export default function CareEstimatorWidget({
                     <div>
                       <label
                         htmlFor="start-date-select"
-                        className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                        className="block text-xs font-semibold text-[var(--ink-primary)] mb-1"
                       >
                         Target Start
                       </label>
                       <select
                         id="start-date-select"
                         value={formData.startDate}
-                        onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
+                        onChange={(e) =>
+                          setFormData({ ...formData, startDate: e.target.value })
+                        }
                         className="input cursor-pointer"
                       >
                         <option value="Urgent (Same Day)">Urgent (Same Day)</option>
@@ -617,7 +659,7 @@ export default function CareEstimatorWidget({
                   <div>
                     <label
                       htmlFor="clinical-notes-input"
-                      className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                      className="block text-xs font-semibold text-[var(--ink-primary)] mb-1"
                     >
                       Clinical Notes (Optional)
                     </label>
@@ -626,29 +668,36 @@ export default function CareEstimatorWidget({
                       rows={2}
                       placeholder="Mobility aids, discharge date, medication schedule, or language preference..."
                       value={formData.notes}
-                      onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({ ...formData, notes: e.target.value })
+                      }
                       className="input py-2 resize-y"
                     />
                   </div>
 
-                  <div className="p-3 rounded-md bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400">
-                    <p className="font-semibold text-slate-900 dark:text-slate-100">
+                  <div className="p-3 rounded-md bg-[var(--bg-subtle)] border border-[var(--border-hairline)] text-xs text-[var(--ink-secondary)]">
+                    <p className="font-semibold text-[var(--ink-primary)]">
                       {currentService.name} — {currentRegion.name}
                     </p>
-                    <p className="mt-0.5 tabular-nums">
-                      Estimated rate: ${shiftCost} per shift ({currentShift.label}, {currentFreq.label}).
+                    <p className="mt-0.5 font-mono tabular-nums">
+                      ${shiftCost} / shift · ${estimatedWeeklyTotal.toLocaleString("en-US")}/wk ({currentShift.label}, {currentFreq.label})
                     </p>
                   </div>
 
                   <div className="flex items-center justify-end gap-2.5 pt-2">
                     <Dialog.Close asChild>
-                      <button type="button" className="btn-secondary">
+                      <button type="button" className="btn-secondary min-h-[44px]">
                         Cancel
                       </button>
                     </Dialog.Close>
-                    <button type="submit" disabled={submitting} className="btn-primary">
+                    <motion.button
+                      type="submit"
+                      whileTap={{ scale: 0.97 }}
+                      disabled={submitting}
+                      className="btn-primary min-h-[44px]"
+                    >
                       {submitting ? "Submitting..." : "Submit Care Request"}
-                    </button>
+                    </motion.button>
                   </div>
                 </motion.form>
               )}

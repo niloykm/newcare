@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Check, ChevronDown, ShieldCheck } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { ArrowRight, Check, ChevronDown } from "lucide-react";
 import api from "@/lib/api";
 import {
   ApiDoctorRecord,
@@ -12,21 +12,20 @@ import {
   normalizeApiDoctor,
   selectFeaturedDoctors,
 } from "@/data/doctorsData";
-import {
-  CARE_SERVICES,
-  CARE_WORKFLOW_STEPS,
-  CLINICAL_FAQS,
-  VETTING_STANDARDS,
-} from "@/lib/careData";
-import DoctorCard from "@/components/DoctorCard";
+import { CLINICAL_FAQS } from "@/lib/careData";
 import CareEstimatorWidget from "@/components/CareEstimatorWidget";
+import CareMatrixSection from "@/components/CareMatrixSection";
+import ClinicalProcessSection from "@/components/ClinicalProcessSection";
+import SpecialistsShowcase from "@/components/SpecialistsShowcase";
+import { CLINICAL_EASE, DURATION, EASE_CLINICAL } from "@/lib/motion";
 import {
-  CLINICAL_EASE,
+  AmbientHeroField,
+  MaskedText,
   RevealSection,
-  RevealStagger,
-} from "@/components/MotionPrimitives";
+} from "@/components/motion";
 
 export default function Home() {
+  const prefersReducedMotion = useReducedMotion();
   const [featuredDoctors, setFeaturedDoctors] = useState<DoctorProfile[]>(
     FALLBACK_DOCTORS.slice(0, 4)
   );
@@ -113,35 +112,42 @@ export default function Home() {
   };
 
   return (
-    <div className="bg-slate-50 dark:bg-[#0b0f14] text-slate-900 dark:text-slate-100">
-      {/* 1. Focused Hero + Streamlined Interactive Care Estimator */}
-      <section className="bg-white dark:bg-[#11161d] border-b border-slate-200 dark:border-slate-800 py-14 md:py-20">
-        <div className="container">
+    <div className="bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
+      {/* 1. Editorial Hero + Living Rolling-Number Care Cost Estimator */}
+      <section className="relative overflow-hidden bg-[var(--bg-canvas)] border-b border-[var(--border-hairline)] py-12 sm:py-16 lg:py-20">
+        <AmbientHeroField />
+        <div className="container relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-            <div className="lg:col-span-5 space-y-6 lg:pt-2">
+            <div className="lg:col-span-5 space-y-6 lg:pt-3">
               <motion.p
-                initial={{ opacity: 0, y: 8 }}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.22, ease: CLINICAL_EASE }}
-                className="text-xs font-semibold uppercase tracking-wider text-teal-700 dark:text-teal-400"
+                transition={{ duration: DURATION.base, ease: CLINICAL_EASE }}
+                className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--accent)]"
               >
                 Greater New York &amp; Tri-State Home Care
               </motion.p>
 
-              <motion.h1
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.24, delay: 0.04, ease: CLINICAL_EASE }}
-                className="text-3xl sm:text-4xl lg:text-[2.65rem] font-semibold tracking-tight text-slate-900 dark:text-slate-50 leading-[1.15]"
-              >
-                In-home nursing and specialist care, coordinated by RNs
-              </motion.h1>
+              <MaskedText
+                as="h1"
+                lines={[
+                  "In-home nursing and",
+                  "specialist care,",
+                  "coordinated by RNs",
+                ]}
+                delay={0.04}
+                className="font-display text-[2.2rem] sm:text-[2.75rem] lg:text-[3.05rem] font-normal tracking-[-0.025em] leading-[1.08] text-[var(--ink-primary)]"
+              />
 
               <motion.p
-                initial={{ opacity: 0, y: 10 }}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.24, delay: 0.08, ease: CLINICAL_EASE }}
-                className="text-base text-slate-600 dark:text-slate-300 leading-relaxed"
+                transition={{
+                  duration: DURATION.base,
+                  delay: 0.16,
+                  ease: CLINICAL_EASE,
+                }}
+                className="text-base text-[var(--ink-secondary)] leading-[1.65] max-w-[46ch]"
               >
                 Licensed nurses, certified caregivers, and board-certified physicians
                 working from one shared care plan. Transparent hourly rates, W-2 vetted
@@ -149,65 +155,104 @@ export default function Home() {
               </motion.p>
 
               <motion.div
-                initial={{ opacity: 0, y: 8 }}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.22, delay: 0.12, ease: CLINICAL_EASE }}
+                transition={{
+                  duration: DURATION.base,
+                  delay: 0.22,
+                  ease: CLINICAL_EASE,
+                }}
                 className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1"
               >
-                <a
+                <motion.a
                   href="#services"
+                  whileTap={{ scale: 0.97 }}
                   onClick={handleViewCareRates}
-                  className="group btn-primary px-5"
+                  className="group btn-primary px-5 min-h-[48px]"
                 >
-                  <span>View Care Rates</span>
+                  <span>Explore Care Plans</span>
                   <ArrowRight
                     className="w-4 h-4 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1"
                     aria-hidden="true"
                   />
-                </a>
-                <Link href="/doctors" className="btn-secondary px-5">
-                  Browse Specialists
-                </Link>
+                </motion.a>
+                <motion.div whileTap={{ scale: 0.97 }}>
+                  <Link
+                    href="/doctors"
+                    className="btn-secondary px-5 min-h-[48px] w-full sm:w-auto"
+                  >
+                    Browse Specialists
+                  </Link>
+                </motion.div>
               </motion.div>
 
               <motion.ul
-                initial={{ opacity: 0, y: 8 }}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.22, delay: 0.16, ease: CLINICAL_EASE }}
-                className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2.5 text-sm text-slate-600 dark:text-slate-300"
+                transition={{
+                  duration: DURATION.base,
+                  delay: 0.28,
+                  ease: CLINICAL_EASE,
+                }}
+                className="pt-5 border-t border-[var(--border-hairline)] space-y-3 text-sm"
               >
                 <li className="flex items-start gap-2.5">
                   <Check
-                    className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0 mt-0.5"
+                    className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5"
                     aria-hidden="true"
                   />
-                  <span>Same-day urgent dispatch in 3–4 hours across Greater NY</span>
+                  <div>
+                    <span className="font-semibold text-[var(--ink-primary)]">
+                      Same-day RN dispatch
+                    </span>
+                    <span className="block text-xs text-[var(--ink-secondary)]">
+                      3–4 hr urgent coverage across Greater NY
+                    </span>
+                  </div>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <Check
-                    className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0 mt-0.5"
+                    className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5"
                     aria-hidden="true"
                   />
-                  <span>NYS primary-source license &amp; federal background screening</span>
+                  <div>
+                    <span className="font-semibold text-[var(--ink-primary)]">
+                      Background-vetted clinicians
+                    </span>
+                    <span className="block text-xs text-[var(--ink-secondary)]">
+                      NYS primary-source license &amp; federal screening
+                    </span>
+                  </div>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <Check
-                    className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0 mt-0.5"
+                    className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5"
                     aria-hidden="true"
                   />
-                  <span>Itemized CMS-1500 invoices for Long-Term Care Insurance</span>
+                  <div>
+                    <span className="font-semibold text-[var(--ink-primary)]">
+                      LTC insurance documentation
+                    </span>
+                    <span className="block text-xs text-[var(--ink-secondary)]">
+                      Itemized CMS-1500 invoices &amp; shift logs
+                    </span>
+                  </div>
                 </li>
               </motion.ul>
             </div>
 
             <motion.div
               id="estimator"
-              initial={{ opacity: 0, y: 12 }}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.26, delay: 0.1, ease: CLINICAL_EASE }}
+              transition={{
+                duration: DURATION.slow,
+                delay: 0.14,
+                ease: CLINICAL_EASE,
+              }}
               className={`lg:col-span-7 scroll-mt-24 rounded-lg transition-shadow duration-200 ${
                 estimatorHighlighted
-                  ? "ring-2 ring-teal-700/40 dark:ring-teal-400/50 ring-offset-2 ring-offset-white dark:ring-offset-[#11161d]"
+                  ? "ring-2 ring-[var(--accent)]/40 ring-offset-2 ring-offset-[var(--bg-canvas)]"
                   : ""
               }`}
             >
@@ -220,315 +265,55 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 2. Core Services & Transparent Pricing */}
+      {/* 2. Interactive Clinical Care Matrix */}
       <section
         id="services"
-        className="py-16 md:py-24 border-b border-slate-200 dark:border-slate-800 scroll-mt-24"
+        className="py-16 md:py-24 bg-[var(--bg-canvas)] border-b border-[var(--border-hairline)] scroll-mt-24"
       >
         <div className="container">
           <RevealSection className="max-w-2xl mb-10">
-            <p className="text-xs font-semibold uppercase tracking-wider text-teal-700 dark:text-teal-400 mb-2">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--accent)] mb-2">
               Services &amp; Pricing
             </p>
-            <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
+            <h2 className="font-display text-2xl sm:text-3xl font-normal tracking-[-0.02em] leading-[1.15] text-[var(--ink-primary)]">
               Transparent hourly care and physician visits
             </h2>
-            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-2">
+            <p className="text-sm sm:text-base text-[var(--ink-secondary)] mt-2 max-w-[58ch]">
               Every in-home plan includes an RN clinical intake, written care schedule,
               and Family Portal shift charting with zero surprise fees.
             </p>
           </RevealSection>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {CARE_SERVICES.map((service, idx) => (
-              <RevealStagger key={service.id} index={idx} className="flex">
-                <div className="card card-interactive p-6 flex flex-col justify-between w-full">
-                  <div>
-                    <div className="flex items-center justify-between gap-2 text-xs mb-3">
-                      <span className="font-semibold text-teal-700 dark:text-teal-400">
-                        {service.category}
-                      </span>
-                      <span className="text-slate-500 dark:text-slate-400">
-                        {service.clinicians}
-                      </span>
-                    </div>
-
-                    <h3 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50 mb-2">
-                      {service.name}
-                    </h3>
-                    <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-5">
-                      {service.description}
-                    </p>
-
-                    <ul className="space-y-2 mb-6 text-xs text-slate-700 dark:text-slate-300">
-                      {service.protocols.map((proto) => (
-                        <li key={proto} className="flex items-start gap-2">
-                          <Check
-                            className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400 shrink-0 mt-0.5"
-                            aria-hidden="true"
-                          />
-                          <span>{proto}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="pt-4 border-t border-slate-200 dark:border-slate-800">
-                    <div className="flex items-baseline justify-between gap-2 mb-4">
-                      <div>
-                        <span className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50 tabular-nums">
-                          ${service.hourlyRate}
-                        </span>
-                        <span className="text-xs text-slate-500 dark:text-slate-400">
-                          {" "}
-                          / hour
-                        </span>
-                      </div>
-                      {service.dailyLiveInRate && (
-                        <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-                          ${service.dailyLiveInRate}/24h live-in
-                        </span>
-                      )}
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => handleSelectServiceForEstimator(service.id)}
-                      className="group btn-secondary w-full text-sm"
-                    >
-                      <span>Estimate This Care</span>
-                      <ArrowRight
-                        className="w-4 h-4 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1"
-                        aria-hidden="true"
-                      />
-                    </button>
-                  </div>
-                </div>
-              </RevealStagger>
-            ))}
-
-            {/* 6th Card: Board-Certified Physician Consultations */}
-            <RevealStagger index={CARE_SERVICES.length} className="flex">
-              <div className="card card-interactive p-6 flex flex-col justify-between w-full">
-                <div>
-                  <div className="flex items-center justify-between gap-2 text-xs mb-3">
-                    <span className="font-semibold text-teal-700 dark:text-teal-400">
-                      Specialist Medicine
-                    </span>
-                    <span className="text-slate-500 dark:text-slate-400">
-                      ABMS Board-Certified MDs &amp; DOs
-                    </span>
-                  </div>
-
-                  <h3 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50 mb-2">
-                    Physician Consults &amp; Telehealth
-                  </h3>
-                  <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-5">
-                    Direct in-clinic or video appointments for diagnosis, discharge
-                    follow-ups, prescriptions, and specialist care plans.
-                  </p>
-
-                  <ul className="space-y-2 mb-6 text-xs text-slate-700 dark:text-slate-300">
-                    <li className="flex items-start gap-2">
-                      <Check
-                        className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400 shrink-0 mt-0.5"
-                        aria-hidden="true"
-                      />
-                      <span>NY State Medical License &amp; ABMS verified</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <Check
-                        className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400 shrink-0 mt-0.5"
-                        aria-hidden="true"
-                      />
-                      <span>Encrypted HD telehealth or Manhattan clinic visit</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <Check
-                        className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400 shrink-0 mt-0.5"
-                        aria-hidden="true"
-                      />
-                      <span>Synchronized with your NewCare Patient Portal</span>
-                    </li>
-                  </ul>
-                </div>
-
-                <div className="pt-4 border-t border-slate-200 dark:border-slate-800">
-                  <div className="flex items-baseline justify-between gap-2 mb-4">
-                    <div>
-                      <span className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50 tabular-nums">
-                        $45–$85
-                      </span>
-                      <span className="text-xs text-slate-500 dark:text-slate-400">
-                        {" "}
-                        / visit
-                      </span>
-                    </div>
-                    <span className="text-xs font-medium text-teal-700 dark:text-teal-400">
-                      Same-day slots
-                    </span>
-                  </div>
-
-                  <Link href="/doctors" className="group btn-primary w-full text-sm">
-                    <span>Browse Specialists</span>
-                    <ArrowRight
-                      className="w-4 h-4 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1"
-                      aria-hidden="true"
-                    />
-                  </Link>
-                </div>
-              </div>
-            </RevealStagger>
-          </div>
+          <CareMatrixSection onLoadIntoEstimator={handleSelectServiceForEstimator} />
         </div>
       </section>
 
-      {/* 3. Consolidated Care Process & Clinical Safety Standards */}
-      <section
-        id="standards"
-        className="bg-white dark:bg-[#11161d] py-16 md:py-24 border-b border-slate-200 dark:border-slate-800 scroll-mt-24"
-      >
-        <div className="container">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-            {/* Left: 3-Step Workflow */}
-            <RevealSection className="lg:col-span-6">
-              <p className="text-xs font-semibold uppercase tracking-wider text-teal-700 dark:text-teal-400 mb-2">
-                How Care Starts
-              </p>
-              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 dark:text-slate-50 mb-8">
-                A clear clinical process from intake to daily oversight
-              </h2>
+      {/* 3. Scroll-Drawn RN Intake Spine & Clinical Governance Ledger */}
+      <ClinicalProcessSection />
 
-              <ol className="divide-y divide-slate-200 dark:divide-slate-800 border-t border-slate-200 dark:border-slate-800">
-                {CARE_WORKFLOW_STEPS.map((item) => (
-                  <li
-                    key={item.step}
-                    className="py-6 px-3 -mx-3 rounded-lg flex items-start gap-4 transition-[transform,translate,background-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-slate-50 dark:hover:bg-slate-900/50 hover:translate-x-1"
-                  >
-                    <span className="font-mono text-sm font-semibold text-teal-700 dark:text-teal-400 tabular-nums pt-0.5 shrink-0">
-                      {item.step}
-                    </span>
-                    <div>
-                      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                        <h3 className="text-base font-semibold text-slate-900 dark:text-slate-50">
-                          {item.title}
-                        </h3>
-                        <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                          {item.timeline}
-                        </span>
-                      </div>
-                      <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mt-1.5">
-                        {item.description}
-                      </p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </RevealSection>
-
-            {/* Right: Clinical Vetting & Safety Ledger */}
-            <RevealSection delay={0.1} className="lg:col-span-6">
-              <div className="card card-interactive rounded-lg bg-slate-50 dark:bg-[#0b0f14] p-6 sm:p-8">
-                <div className="flex items-center gap-2.5 mb-2">
-                  <ShieldCheck
-                    className="w-5 h-5 text-teal-700 dark:text-teal-400 shrink-0"
-                    aria-hidden="true"
-                  />
-                  <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50">
-                    Caregiver Vetting &amp; Clinical Governance
-                  </h2>
-                </div>
-                <p className="text-sm text-slate-600 dark:text-slate-400 mb-6">
-                  Every clinician completes primary-source verification and hands-on skills
-                  review prior to household placement.
-                </p>
-
-                <ul className="divide-y divide-slate-200 dark:divide-slate-800">
-                  {VETTING_STANDARDS.map((item) => (
-                    <li key={item.label} className="py-3.5 first:pt-0 last:pb-0">
-                      <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                        {item.label}
-                      </p>
-                      <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 leading-relaxed">
-                        {item.detail}
-                      </p>
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800">
-                  <Link
-                    href="/about"
-                    className="group inline-flex items-center gap-1.5 text-sm font-semibold text-teal-700 dark:text-teal-400 hover:text-teal-800 dark:hover:text-teal-300 transition-colors duration-200"
-                  >
-                    <span>Read full clinical governance standards</span>
-                    <ArrowRight
-                      className="w-4 h-4 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1"
-                      aria-hidden="true"
-                    />
-                  </Link>
-                </div>
-              </div>
-            </RevealSection>
-          </div>
-        </div>
-      </section>
-
-      {/* 4. Featured Board-Certified Specialists */}
-      <section className="py-16 md:py-24 border-b border-slate-200 dark:border-slate-800">
-        <div className="container">
-          <RevealSection className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-teal-700 dark:text-teal-400 mb-2">
-                Physician Network
-              </p>
-              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
-                Featured Board-Certified Specialists
-              </h2>
-              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-1.5">
-                Book an in-clinic appointment or telehealth consultation directly with NY-licensed physicians.
-              </p>
-            </div>
-
-            <Link
-              href="/doctors"
-              className="group btn-secondary text-sm self-start sm:self-auto shrink-0"
-            >
-              <span className="tabular-nums">View All {totalDoctorsCount} Specialists</span>
-              <ArrowRight
-                className="w-4 h-4 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1"
-                aria-hidden="true"
-              />
-            </Link>
-          </RevealSection>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            {featuredDoctors.map((doctor, idx) => (
-              <RevealStagger key={doctor.id || doctor._id} index={idx}>
-                <DoctorCard doctor={doctor} />
-              </RevealStagger>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* 4. Featured Board-Certified Specialists (2-col grid desktop / Kinetic Filmstrip mobile) */}
+      <SpecialistsShowcase
+        doctors={featuredDoctors}
+        totalDoctorsCount={totalDoctorsCount}
+      />
 
       {/* 5. Clinical FAQ & Direct Intake Link */}
-      <section className="bg-white dark:bg-[#11161d] py-16 md:py-24">
+      <section className="bg-[var(--bg-surface)] py-16 md:py-24">
         <div className="container">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             <RevealSection className="lg:col-span-4 space-y-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-teal-700 dark:text-teal-400">
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--accent)]">
                 Common Questions
               </p>
-              <h2 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
+              <h2 className="font-display text-2xl sm:text-[1.75rem] font-normal tracking-[-0.02em] leading-[1.18] text-[var(--ink-primary)]">
                 Clear answers before care begins
               </h2>
-              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              <p className="text-sm text-[var(--ink-secondary)] leading-[1.62] max-w-[42ch]">
                 Need help planning a hospital discharge or verifying Long-Term Care
                 Insurance paperwork? Reach our RN coordination desk directly.
               </p>
               <div className="pt-1">
-                <Link href="/contact" className="group btn-secondary text-sm">
+                <Link href="/contact" className="group btn-secondary text-sm min-h-[44px]">
                   <span>Contact Care Coordination</span>
                   <ArrowRight
                     className="w-4 h-4 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1"
@@ -538,7 +323,10 @@ export default function Home() {
               </div>
             </RevealSection>
 
-            <RevealSection delay={0.08} className="lg:col-span-8 divide-y divide-slate-200 dark:divide-slate-800 border-y border-slate-200 dark:border-slate-800">
+            <RevealSection
+              delay={0.08}
+              className="lg:col-span-8 divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)]"
+            >
               {CLINICAL_FAQS.map((item) => {
                 const isOpen = openFaqId === item.id;
                 const panelId = `faq-panel-${item.id}`;
@@ -549,12 +337,14 @@ export default function Home() {
                       onClick={() => setOpenFaqId(isOpen ? null : item.id)}
                       aria-expanded={isOpen}
                       aria-controls={panelId}
-                      className="w-full py-5 text-left flex items-center justify-between gap-4 text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-100 hover:text-teal-700 dark:hover:text-teal-400 transition-colors duration-200 cursor-pointer"
+                      className="w-full min-h-[52px] py-5 text-left flex items-center justify-between gap-4 text-sm sm:text-base font-semibold text-[var(--ink-primary)] hover:text-[var(--accent)] transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)]"
                     >
                       <span>{item.question}</span>
                       <ChevronDown
-                        className={`w-4 h-4 shrink-0 text-slate-500 transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                          isOpen ? "rotate-180 text-teal-700 dark:text-teal-400" : ""
+                        className={`w-4 h-4 shrink-0 transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                          isOpen
+                            ? "rotate-180 text-[var(--accent)]"
+                            : "text-[var(--ink-muted)]"
                         }`}
                         aria-hidden="true"
                       />
@@ -564,13 +354,21 @@ export default function Home() {
                         <motion.div
                           key={panelId}
                           id={panelId}
-                          initial={{ height: 0, opacity: 0 }}
+                          initial={prefersReducedMotion ? false : { height: 0, opacity: 0 }}
                           animate={{ height: "auto", opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.25, ease: CLINICAL_EASE }}
+                          exit={
+                            prefersReducedMotion
+                              ? { opacity: 0 }
+                              : { height: 0, opacity: 0 }
+                          }
+                          transition={
+                            prefersReducedMotion
+                              ? { duration: 0 }
+                              : { duration: 0.25, ease: EASE_CLINICAL }
+                          }
                           className="overflow-hidden"
                         >
-                          <div className="pb-5 text-sm text-slate-600 dark:text-slate-400 leading-relaxed pr-8">
+                          <div className="pb-5 text-sm text-[var(--ink-secondary)] leading-[1.65] pr-8 max-w-[65ch]">
                             {item.answer}
                           </div>
                         </motion.div>

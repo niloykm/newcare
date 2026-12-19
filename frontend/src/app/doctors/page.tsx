@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useMemo, useCallback, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   Search,
   X,
@@ -66,6 +66,7 @@ function SearchParamsSync({
 }
 
 export default function DoctorsPage() {
+  const prefersReducedMotion = useReducedMotion();
   const [doctors, setDoctors] = useState<DoctorProfile[]>(FALLBACK_DOCTORS);
   const [search, setSearch] = useState("");
   const [specialty, setSpecialty] = useState("All Specialties");
@@ -152,9 +153,12 @@ export default function DoctorsPage() {
     return filteredDoctors.slice(start, start + PAGE_SIZE);
   }, [filteredDoctors, safePage]);
 
-  useEffect(() => {
+  const filterKey = `${specialty}|${consultType}|${availableTodayOnly}|${search}|${sortBy}`;
+  const [lastFilterKey, setLastFilterKey] = useState(filterKey);
+  if (lastFilterKey !== filterKey) {
+    setLastFilterKey(filterKey);
     setCurrentPage(1);
-  }, [specialty, consultType, availableTodayOnly, search, sortBy]);
+  }
 
   const hasActiveFilters =
     specialty !== "All Specialties" ||
@@ -172,25 +176,25 @@ export default function DoctorsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#0b0f14] text-slate-900 dark:text-slate-100 pb-20">
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)] pb-20">
       <Suspense fallback={null}>
         <SearchParamsSync onParams={handleParamsSync} />
       </Suspense>
 
       {/* Header */}
-      <section className="bg-white dark:bg-[#11161d] border-b border-slate-200 dark:border-slate-800 py-10 md:py-12">
+      <section className="bg-[var(--bg-surface)] border-b border-[var(--border-hairline)] py-10 md:py-12">
         <div className="container">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-teal-700 dark:text-teal-400 mb-2">
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--accent)] mb-2">
                 Physician Network
               </p>
-              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
+              <h1 className="font-display text-2xl sm:text-3xl font-normal tracking-[-0.02em] text-[var(--ink-primary)]">
                 Board-Certified Specialist Directory
               </h1>
-              <p className="text-sm text-slate-600 dark:text-slate-400 mt-1.5">
+              <p className="text-sm text-[var(--ink-secondary)] mt-1.5">
                 Showing{" "}
-                <span className="font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
+                <span className="font-mono font-semibold text-[var(--ink-primary)] tabular-nums">
                   {filteredDoctors.length}
                 </span>{" "}
                 NY-licensed physicians available for in-clinic and telehealth visits.
@@ -200,13 +204,13 @@ export default function DoctorsPage() {
             <div className="w-full md:w-80">
               <label
                 htmlFor="search-clinician"
-                className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
+                className="block text-xs font-semibold text-[var(--ink-primary)] mb-1.5"
               >
                 Search Specialists
               </label>
               <div className="relative flex items-center">
                 <Search
-                  className="w-4 h-4 text-slate-400 absolute left-3 pointer-events-none"
+                  className="w-4 h-4 text-[var(--ink-muted)] absolute left-3 pointer-events-none"
                   aria-hidden="true"
                 />
                 <input
@@ -215,14 +219,14 @@ export default function DoctorsPage() {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Name, specialty, or clinic..."
-                  className="input pl-9 pr-9"
+                  className="input pl-9 pr-11"
                 />
                 {search && (
                   <button
                     type="button"
                     onClick={() => setSearch("")}
                     aria-label="Clear search"
-                    className="absolute right-2.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-1 cursor-pointer"
+                    className="absolute right-0 w-11 h-11 flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink-primary)] cursor-pointer"
                   >
                     <X className="w-4 h-4" aria-hidden="true" />
                   </button>
@@ -234,7 +238,7 @@ export default function DoctorsPage() {
       </section>
 
       {/* Filter Bar */}
-      <div className="bg-white/95 dark:bg-[#11161d]/95 backdrop-blur-sm border-b border-slate-200 dark:border-slate-800 py-3.5 sticky top-16 z-30">
+      <div className="bg-[var(--bg-surface)] border-b border-[var(--border-hairline)] py-3.5 sticky top-16 z-30">
         <div className="container">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5">
@@ -242,7 +246,7 @@ export default function DoctorsPage() {
                 value={specialty}
                 onChange={(e) => setSpecialty(e.target.value)}
                 aria-label="Filter by specialty"
-                className="min-h-[40px] px-3 text-xs font-semibold bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-md text-slate-800 dark:text-slate-200 cursor-pointer"
+                className="min-h-[44px] px-3 text-xs font-semibold bg-[var(--bg-subtle)] border border-[var(--border-hairline)] rounded-md text-[var(--ink-primary)] cursor-pointer"
               >
                 {SPECIALTY_OPTIONS.map((spec) => (
                   <option key={spec} value={spec}>
@@ -254,7 +258,7 @@ export default function DoctorsPage() {
               <div
                 role="group"
                 aria-label="Consultation format"
-                className="inline-flex rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-0.5"
+                className="inline-flex rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-0.5"
               >
                 {(
                   [
@@ -271,17 +275,19 @@ export default function DoctorsPage() {
                       type="button"
                       aria-pressed={active}
                       onClick={() => setConsultType(item.id)}
-                      className={`relative min-h-[36px] inline-flex items-center gap-1.5 px-3 text-xs font-semibold rounded transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer ${
+                      className={`relative min-h-[40px] inline-flex items-center gap-1.5 px-3 text-xs font-semibold rounded transition-colors duration-200 cursor-pointer ${
                         active
-                          ? "text-slate-900 dark:text-slate-50"
-                          : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
+                          ? "text-[var(--accent-foreground)]"
+                          : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
                       }`}
                     >
                       {active && (
                         <motion.span
                           layoutId="consult-format-pill"
-                          transition={SHARED_PILL_SPRING}
-                          className="absolute inset-0 rounded bg-white dark:bg-slate-800 shadow-xs"
+                          transition={
+                            prefersReducedMotion ? { duration: 0 } : SHARED_PILL_SPRING
+                          }
+                          className="absolute inset-0 rounded bg-[var(--accent)]"
                           aria-hidden="true"
                         />
                       )}
@@ -292,34 +298,35 @@ export default function DoctorsPage() {
                 })}
               </div>
 
-              <button
+              <motion.button
                 type="button"
+                whileTap={{ scale: 0.97 }}
                 aria-pressed={availableTodayOnly}
                 onClick={() => setAvailableTodayOnly((prev) => !prev)}
-                className={`min-h-[40px] inline-flex items-center gap-2 px-3 text-xs font-semibold rounded-md border transition-[transform,translate,scale,background-color,border-color,color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] cursor-pointer ${
+                className={`min-h-[44px] inline-flex items-center gap-2 px-3 text-xs font-semibold rounded-md border transition-colors duration-200 cursor-pointer ${
                   availableTodayOnly
-                    ? "bg-teal-50 dark:bg-teal-950/60 border-teal-300 dark:border-teal-800 text-teal-800 dark:text-teal-300"
-                    : "bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                    ? "bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent)]"
+                    : "bg-[var(--bg-subtle)] border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
                 }`}
               >
                 <span
                   className={`w-2 h-2 rounded-full transition-colors duration-200 ${
-                    availableTodayOnly ? "bg-teal-700 dark:bg-teal-400" : "bg-slate-400"
+                    availableTodayOnly ? "bg-[var(--accent)]" : "bg-[var(--ink-muted)]"
                   }`}
                 />
                 <span>Available Today</span>
-              </button>
+              </motion.button>
             </div>
 
             <div className="flex items-center gap-2">
-              <label htmlFor="sort-doctors" className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              <label htmlFor="sort-doctors" className="text-xs font-medium text-[var(--ink-muted)]">
                 Sort:
               </label>
               <select
                 id="sort-doctors"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="min-h-[40px] px-3 text-xs font-semibold bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-md text-slate-800 dark:text-slate-200 cursor-pointer"
+                className="min-h-[44px] px-3 text-xs font-semibold bg-[var(--bg-subtle)] border border-[var(--border-hairline)] rounded-md text-[var(--ink-primary)] cursor-pointer"
               >
                 <option value="rating-desc">Highest Rated</option>
                 <option value="experience-desc">Most Experienced</option>
@@ -328,17 +335,18 @@ export default function DoctorsPage() {
               </select>
 
               {hasActiveFilters && (
-                <button
+                <motion.button
                   type="button"
+                  whileTap={{ scale: 0.97 }}
                   onClick={handleResetFilters}
-                  className="group min-h-[40px] inline-flex items-center gap-1.5 px-3 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-500 rounded-md bg-white dark:bg-slate-900 transition-[transform,translate,scale,border-color,color,background-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] cursor-pointer"
+                  className="group min-h-[44px] inline-flex items-center gap-1.5 px-3 text-xs font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] rounded-md bg-[var(--bg-surface)] transition-colors cursor-pointer"
                 >
                   <RefreshCw
                     className="w-3.5 h-3.5 transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:rotate-90"
                     aria-hidden="true"
                   />
                   <span>Reset</span>
-                </button>
+                </motion.button>
               )}
             </div>
           </div>
@@ -350,23 +358,23 @@ export default function DoctorsPage() {
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={`${consultType}-${specialty}-${availableTodayOnly}-${sortBy}-${safePage}-${search.trim()}`}
-            initial={{ opacity: 0, y: 10 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={TAB_PANEL_TRANSITION}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+            transition={prefersReducedMotion ? { duration: 0 } : TAB_PANEL_TRANSITION}
           >
             {filteredDoctors.length === 0 ? (
               <RevealSection className="card p-10 text-center max-w-lg mx-auto my-10">
-                <div className="w-12 h-12 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 mx-auto mb-4">
+                <div className="w-12 h-12 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-hairline)] flex items-center justify-center text-[var(--ink-muted)] mx-auto mb-4">
                   <Stethoscope className="w-6 h-6" aria-hidden="true" />
                 </div>
-                <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50 mb-1.5">
+                <h2 className="font-display text-xl font-medium text-[var(--ink-primary)] mb-1.5">
                   No specialists match your filters
                 </h2>
-                <p className="text-sm text-slate-600 dark:text-slate-400 mb-6">
+                <p className="text-sm text-[var(--ink-secondary)] mb-6">
                   Try clearing one or more filters to see available board-certified physicians.
                 </p>
-                <button type="button" onClick={handleResetFilters} className="btn-primary">
+                <button type="button" onClick={handleResetFilters} className="btn-primary min-h-[44px]">
                   Clear All Filters
                 </button>
               </RevealSection>
@@ -374,19 +382,19 @@ export default function DoctorsPage() {
               <>
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
                   {paginatedDoctors.map((doctor, idx) => (
-                    <RevealStagger key={doctor.id || doctor._id} index={idx % 6}>
+                    <RevealStagger key={doctor.id || doctor._id} index={idx % 6} className="h-full">
                       <DoctorCard doctor={doctor} />
                     </RevealStagger>
                   ))}
                 </div>
 
                 {totalPages > 1 && (
-                  <RevealSection className="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800">
+                  <RevealSection className="mt-8 pt-6 border-t border-[var(--border-hairline)]">
                     <nav
                       aria-label="Specialist directory pagination"
                       className="flex flex-col sm:flex-row items-center justify-between gap-4"
                     >
-                      <p className="text-xs text-slate-600 dark:text-slate-400 tabular-nums">
+                      <p className="text-xs text-[var(--ink-secondary)] font-mono tabular-nums">
                         Showing {(safePage - 1) * PAGE_SIZE + 1}–
                         {Math.min(safePage * PAGE_SIZE, filteredDoctors.length)} of{" "}
                         {filteredDoctors.length} specialists (Page {safePage} of {totalPages})
@@ -399,7 +407,7 @@ export default function DoctorsPage() {
                             setCurrentPage((p) => Math.max(1, p - 1));
                             window.scrollTo({ top: 0, behavior: "smooth" });
                           }}
-                          className="btn-secondary text-xs px-3.5"
+                          className="btn-secondary text-xs px-3.5 min-h-[44px]"
                         >
                           Previous
                         </button>
@@ -410,7 +418,7 @@ export default function DoctorsPage() {
                             setCurrentPage((p) => Math.min(totalPages, p + 1));
                             window.scrollTo({ top: 0, behavior: "smooth" });
                           }}
-                          className="btn-secondary text-xs px-3.5"
+                          className="btn-secondary text-xs px-3.5 min-h-[44px]"
                         >
                           Next
                         </button>

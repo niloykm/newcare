@@ -1,19 +1,24 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
-import { CLINICAL_EASE } from "@/components/MotionPrimitives";
+import { EASE_CLINICAL } from "@/lib/motion";
 
 export default function Template({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const prefersReducedMotion = useReducedMotion();
 
   return (
     <motion.div
       key={pathname}
-      initial={{ opacity: 0, y: 16 }}
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.32, ease: CLINICAL_EASE }}
+      transition={
+        prefersReducedMotion
+          ? { duration: 0 }
+          : { duration: 0.28, ease: EASE_CLINICAL }
+      }
     >
       {children}
     </motion.div>

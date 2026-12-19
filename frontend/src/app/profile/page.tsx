@@ -76,7 +76,13 @@ export default function ProfilePage() {
   }, []);
 
   useEffect(() => {
-    fetchProfile();
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (!cancelled) void fetchProfile();
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [fetchProfile]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -136,7 +142,7 @@ export default function ProfilePage() {
 
   if (loading) {
     return (
-      <div className="min-h-[60vh] flex items-center justify-center text-sm text-slate-500">
+      <div className="min-h-[60vh] flex items-center justify-center bg-[var(--bg-canvas)] text-sm text-[var(--ink-muted)]">
         Loading profile...
       </div>
     );
@@ -144,24 +150,24 @@ export default function ProfilePage() {
 
   if (!userData) {
     return (
-      <div className="min-h-[65vh] flex items-center justify-center bg-slate-50 dark:bg-[#0b0f14] px-4 py-12">
+      <div className="min-h-[65vh] flex items-center justify-center bg-[var(--bg-canvas)] px-4 py-12">
         <div className="card p-8 max-w-md w-full text-center space-y-4">
-          <div className="w-12 h-12 rounded-lg bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-900 flex items-center justify-center text-teal-700 dark:text-teal-400 mx-auto">
+          <div className="w-12 h-12 rounded-lg bg-[var(--accent-soft)] border border-[var(--accent-border)] flex items-center justify-center text-[var(--accent)] mx-auto">
             <User className="w-6 h-6" aria-hidden="true" />
           </div>
           <div>
-            <h1 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
+            <h1 className="font-display text-2xl font-normal tracking-[-0.02em] text-[var(--ink-primary)]">
               Patient Profile
             </h1>
-            <p className="text-sm text-slate-600 dark:text-slate-400 mt-1.5">
+            <p className="text-sm text-[var(--ink-secondary)] mt-1.5">
               Sign in to view and update your contact details, address, and care coordination preferences.
             </p>
           </div>
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 pt-2">
-            <Link href="/login" className="btn-primary">
+            <Link href="/login" className="btn-primary min-h-[44px]">
               Sign In to Your Account
             </Link>
-            <Link href="/dashboard/patient" className="btn-secondary">
+            <Link href="/dashboard/patient" className="btn-secondary min-h-[44px]">
               Patient Portal
             </Link>
           </div>
@@ -171,11 +177,11 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#0b0f14] text-slate-900 dark:text-slate-100 py-10 pb-20">
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)] py-10 pb-20">
       <div className="container max-w-3xl space-y-6">
         <div className="card p-6 flex flex-col sm:flex-row items-center sm:items-start gap-5">
           <div className="relative shrink-0">
-            <div className="w-20 h-20 rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800 relative bg-slate-100 dark:bg-slate-900">
+            <div className="w-20 h-20 rounded-lg overflow-hidden border border-[var(--border-hairline)] relative bg-[var(--bg-subtle)]">
               <Image
                 src={previewUrl || userData.image || "/assets/profile_pic.png"}
                 alt={userData.name}
@@ -188,7 +194,7 @@ export default function ProfilePage() {
             {isEdit && (
               <label
                 htmlFor="profile-avatar-upload"
-                className="absolute -bottom-1.5 -right-1.5 bg-teal-700 hover:bg-teal-800 text-white w-8 h-8 rounded-md flex items-center justify-center cursor-pointer border-2 border-white dark:border-[#11161d] transition-colors"
+                className="absolute -bottom-1.5 -right-1.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-foreground)] w-9 h-9 rounded-md flex items-center justify-center cursor-pointer border-2 border-[var(--bg-surface)] transition-colors"
                 title="Upload profile photo"
               >
                 <UploadCloud className="w-4 h-4" aria-hidden="true" />
@@ -204,13 +210,13 @@ export default function ProfilePage() {
           </div>
 
           <div className="flex-1 text-center sm:text-left min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-wider text-teal-700 dark:text-teal-400">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--accent)]">
               Patient Profile
             </p>
-            <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50 truncate mt-0.5">
+            <h1 className="font-display text-2xl sm:text-3xl font-normal tracking-[-0.02em] text-[var(--ink-primary)] truncate mt-0.5">
               {userData.name}
             </h1>
-            <p className="text-sm text-slate-600 dark:text-slate-400 mt-0.5">
+            <p className="text-sm text-[var(--ink-secondary)] mt-0.5">
               Personal contact details used for appointments and in-home care coordination.
             </p>
           </div>
@@ -223,7 +229,7 @@ export default function ProfilePage() {
                 <div>
                   <label
                     htmlFor="profile-name"
-                    className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                    className="block text-xs font-semibold text-[var(--ink-primary)] mb-1"
                   >
                     Full Name
                   </label>
@@ -238,7 +244,7 @@ export default function ProfilePage() {
                 <div>
                   <label
                     htmlFor="profile-phone"
-                    className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                    className="block text-xs font-semibold text-[var(--ink-primary)] mb-1"
                   >
                     Phone Number
                   </label>
@@ -254,7 +260,7 @@ export default function ProfilePage() {
                 <div>
                   <label
                     htmlFor="profile-gender"
-                    className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                    className="block text-xs font-semibold text-[var(--ink-primary)] mb-1"
                   >
                     Gender
                   </label>
@@ -272,7 +278,7 @@ export default function ProfilePage() {
                 <div>
                   <label
                     htmlFor="profile-dob"
-                    className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                    className="block text-xs font-semibold text-[var(--ink-primary)] mb-1"
                   >
                     Date of Birth
                   </label>
@@ -281,7 +287,7 @@ export default function ProfilePage() {
                     type="date"
                     value={userData.dob || ""}
                     onChange={(e) => setUserData({ ...userData, dob: e.target.value })}
-                    className="input"
+                    className="input font-mono"
                   />
                 </div>
               </div>
@@ -290,7 +296,7 @@ export default function ProfilePage() {
                 <div>
                   <label
                     htmlFor="profile-line1"
-                    className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                    className="block text-xs font-semibold text-[var(--ink-primary)] mb-1"
                   >
                     Street Address
                   </label>
@@ -311,7 +317,7 @@ export default function ProfilePage() {
                 <div>
                   <label
                     htmlFor="profile-line2"
-                    className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                    className="block text-xs font-semibold text-[var(--ink-primary)] mb-1"
                   >
                     Apartment / City / ZIP
                   </label>
@@ -331,7 +337,7 @@ export default function ProfilePage() {
                 </div>
               </div>
 
-              <div className="flex justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+              <div className="flex justify-end gap-3 pt-4 border-t border-[var(--border-hairline)]">
                 <button
                   type="button"
                   onClick={() => {
@@ -339,7 +345,7 @@ export default function ProfilePage() {
                     setSelectedFile(null);
                     setPreviewUrl(null);
                   }}
-                  className="btn-secondary"
+                  className="btn-secondary min-h-[44px]"
                   disabled={saving}
                 >
                   Cancel
@@ -347,7 +353,7 @@ export default function ProfilePage() {
                 <button
                   type="button"
                   onClick={handleSave}
-                  className="btn-primary"
+                  className="btn-primary min-h-[44px]"
                   disabled={saving}
                 >
                   <Save className="w-4 h-4" aria-hidden="true" />
@@ -359,31 +365,31 @@ export default function ProfilePage() {
             <div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
                 <div>
-                  <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100 pb-2 mb-4 border-b border-slate-200 dark:border-slate-800">
+                  <h2 className="font-display text-base font-medium text-[var(--ink-primary)] pb-2 mb-4 border-b border-[var(--border-hairline)]">
                     Contact Details
                   </h2>
                   <dl className="space-y-4 text-sm">
                     <div className="flex items-start gap-3">
-                      <Mail className="w-4 h-4 text-teal-700 dark:text-teal-400 mt-0.5 shrink-0" aria-hidden="true" />
+                      <Mail className="w-4 h-4 text-[var(--accent)] mt-0.5 shrink-0" aria-hidden="true" />
                       <div>
-                        <dt className="text-xs text-slate-500 dark:text-slate-400">Email</dt>
-                        <dd className="font-medium text-slate-900 dark:text-slate-100">{userData.email}</dd>
+                        <dt className="text-xs text-[var(--ink-muted)]">Email</dt>
+                        <dd className="font-medium text-[var(--ink-primary)]">{userData.email}</dd>
                       </div>
                     </div>
                     <div className="flex items-start gap-3">
-                      <Phone className="w-4 h-4 text-teal-700 dark:text-teal-400 mt-0.5 shrink-0" aria-hidden="true" />
+                      <Phone className="w-4 h-4 text-[var(--accent)] mt-0.5 shrink-0" aria-hidden="true" />
                       <div>
-                        <dt className="text-xs text-slate-500 dark:text-slate-400">Phone</dt>
-                        <dd className="font-medium text-slate-900 dark:text-slate-100 tabular-nums">
+                        <dt className="text-xs text-[var(--ink-muted)]">Phone</dt>
+                        <dd className="font-mono font-medium text-[var(--ink-primary)] tabular-nums">
                           {userData.phone || "Not provided"}
                         </dd>
                       </div>
                     </div>
                     <div className="flex items-start gap-3">
-                      <MapPin className="w-4 h-4 text-teal-700 dark:text-teal-400 mt-0.5 shrink-0" aria-hidden="true" />
+                      <MapPin className="w-4 h-4 text-[var(--accent)] mt-0.5 shrink-0" aria-hidden="true" />
                       <div>
-                        <dt className="text-xs text-slate-500 dark:text-slate-400">Address</dt>
-                        <dd className="font-medium text-slate-900 dark:text-slate-100">
+                        <dt className="text-xs text-[var(--ink-muted)]">Address</dt>
+                        <dd className="font-medium text-[var(--ink-primary)]">
                           {userData.address.line1 ? (
                             <>
                               {userData.address.line1}
@@ -401,24 +407,24 @@ export default function ProfilePage() {
                 </div>
 
                 <div>
-                  <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100 pb-2 mb-4 border-b border-slate-200 dark:border-slate-800">
+                  <h2 className="font-display text-base font-medium text-[var(--ink-primary)] pb-2 mb-4 border-b border-[var(--border-hairline)]">
                     Personal Information
                   </h2>
                   <dl className="space-y-4 text-sm">
                     <div className="flex items-start gap-3">
-                      <User className="w-4 h-4 text-teal-700 dark:text-teal-400 mt-0.5 shrink-0" aria-hidden="true" />
+                      <User className="w-4 h-4 text-[var(--accent)] mt-0.5 shrink-0" aria-hidden="true" />
                       <div>
-                        <dt className="text-xs text-slate-500 dark:text-slate-400">Gender</dt>
-                        <dd className="font-medium text-slate-900 dark:text-slate-100">
+                        <dt className="text-xs text-[var(--ink-muted)]">Gender</dt>
+                        <dd className="font-medium text-[var(--ink-primary)]">
                           {userData.gender || "Not specified"}
                         </dd>
                       </div>
                     </div>
                     <div className="flex items-start gap-3">
-                      <Calendar className="w-4 h-4 text-teal-700 dark:text-teal-400 mt-0.5 shrink-0" aria-hidden="true" />
+                      <Calendar className="w-4 h-4 text-[var(--accent)] mt-0.5 shrink-0" aria-hidden="true" />
                       <div>
-                        <dt className="text-xs text-slate-500 dark:text-slate-400">Date of Birth</dt>
-                        <dd className="font-medium text-slate-900 dark:text-slate-100 tabular-nums">
+                        <dt className="text-xs text-[var(--ink-muted)]">Date of Birth</dt>
+                        <dd className="font-mono font-medium text-[var(--ink-primary)] tabular-nums">
                           {userData.dob || "Not provided"}
                         </dd>
                       </div>
@@ -427,8 +433,8 @@ export default function ProfilePage() {
                 </div>
               </div>
 
-              <div className="flex justify-end mt-6 pt-5 border-t border-slate-200 dark:border-slate-800">
-                <button type="button" onClick={() => setIsEdit(true)} className="btn-primary">
+              <div className="flex justify-end mt-6 pt-5 border-t border-[var(--border-hairline)]">
+                <button type="button" onClick={() => setIsEdit(true)} className="btn-primary min-h-[44px]">
                   <Edit3 className="w-4 h-4" aria-hidden="true" />
                   <span>Edit Profile</span>
                 </button>

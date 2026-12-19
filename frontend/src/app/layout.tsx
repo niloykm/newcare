@@ -1,15 +1,22 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Fraunces, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { Toaster } from "react-hot-toast";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import ScrollProgressBar from "@/components/ScrollProgressBar";
 
-const inter = Inter({
+const fraunces = Fraunces({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-display",
+  axes: ["opsz"],
+  adjustFontFallback: true,
+  display: "swap",
+});
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-sans",
   display: "swap",
 });
 
@@ -18,6 +25,18 @@ const jetbrainsMono = JetBrains_Mono({
   variable: "--font-mono",
   display: "swap",
 });
+
+const themeInitScript = `
+(function () {
+  try {
+    var stored = localStorage.getItem("newcare-theme");
+    var theme = stored === "dark" || stored === "light" ? stored : "light";
+    document.documentElement.setAttribute("data-theme", theme);
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "light");
+  }
+})();
+`;
 
 export const metadata: Metadata = {
   title: "NewCare | In-Home Nursing, Caregiving & Specialist Care",
@@ -35,12 +54,14 @@ export default function RootLayout({
       lang="en"
       data-theme="light"
       data-scroll-behavior="smooth"
-      className={`${inter.variable} ${jetbrainsMono.variable}`}
+      className={`${fraunces.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body className="antialiased" suppressHydrationWarning>
         <ThemeProvider>
-          <ScrollProgressBar />
           <a
             href="#main-content"
             className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] btn-primary"
@@ -58,8 +79,8 @@ export default function RootLayout({
                 fontSize: "0.875rem",
                 fontWeight: "500",
                 background: "var(--bg-surface)",
-                color: "var(--text)",
-                border: "1px solid var(--border)",
+                color: "var(--ink-primary)",
+                border: "1px solid var(--border-hairline)",
               },
             }}
           />
