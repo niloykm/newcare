@@ -11,6 +11,7 @@ import {
   Clock, CheckCircle, XCircle, ChevronRight, Star
 } from "lucide-react";
 import axios from "axios";
+import { NewCareAdminLogo } from "@/components/NewCareAdminLogo";
 
 const API = process.env.NEXT_PUBLIC_API_URL || "https://newcarebackend.vercel.app";
 
@@ -80,37 +81,11 @@ function Sidebar({ activeTab, onTab, collapsed }: { activeTab: string; onTab: (t
     }}>
       {/* Logo */}
       <div style={{ padding: "1.5rem 1.25rem", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: collapsed ? "center" : "flex-start" }}>
           {collapsed ? (
-            <div style={{
-              width: 32, height: 32, borderRadius: "8px",
-              background: "#0284c7",
-              display: "flex", alignItems: "center", justifyContent: "center",
-              flexShrink: 0, color: "white", fontWeight: "bold", fontSize: "0.8rem"
-            }}>
-              NC
-            </div>
+            <NewCareAdminLogo showWordmark={false} markSize={28} surface="dark" />
           ) : (
-            <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-              <Image
-                src="https://res.cloudinary.com/dg5gwims9/image/upload/v1783617203/newcare_assets/newCare.png"
-                alt="NewCare Logo"
-                width={120}
-                height={30}
-                style={{ objectFit: "contain", height: "30px", width: "auto" }}
-                unoptimized
-              />
-              <span style={{
-                background: "rgba(99,102,241,0.15)",
-                color: "#818cf8",
-                padding: "2px 8px",
-                borderRadius: "20px",
-                fontSize: "0.7rem",
-                fontWeight: 700
-              }}>
-                Admin
-              </span>
-            </div>
+            <NewCareAdminLogo size="md" surface="dark" />
           )}
         </div>
       </div>

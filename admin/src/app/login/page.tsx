@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
 import toast from "react-hot-toast";
 import { Eye, EyeOff, Mail, Lock, ShieldCheck } from "lucide-react";
 import axios from "axios";
+import { NewCareAdminLogo } from "@/components/NewCareAdminLogo";
 
 const API = process.env.NEXT_PUBLIC_API_URL || "https://newcarebackend.vercel.app";
 
@@ -44,15 +44,8 @@ export default function AdminLogin() {
       <div className="w-full max-w-sm">
         {/* Logo & Header */}
         <div className="text-center mb-6">
-          <div className="mb-3">
-            <Image
-              src="https://res.cloudinary.com/dg5gwims9/image/upload/v1783617203/newcare_assets/newCare.png"
-              alt="NewCare Logo"
-              width={140}
-              height={36}
-              style={{ objectFit: "contain", height: "36px", width: "auto", margin: "0 auto", filter: "brightness(0) invert(1)" }}
-              unoptimized
-            />
+          <div className="mb-3 flex justify-center">
+            <NewCareAdminLogo size="lg" surface="dark" />
           </div>
           <h1 className="text-xl font-semibold tracking-tight text-white">
             Clinic Administration Console

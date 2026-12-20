@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" fill="none">
+  <style>
+    .nc-primary { fill: #0369A1; }
+    .nc-secondary { fill: #0284C7; }
+    .nc-ink { fill: #09090B; }
+    @media (prefers-color-scheme: dark) {
+      .nc-primary { fill: #0284C7; }
+      .nc-secondary { fill: #38BDF8; }
+      .nc-ink { fill: #FAFAFA; }
+    }
+  </style>
+  <path class="nc-primary" d="M 3 13.5 V 12 C 3 7.029 7.029 3 12 3 H 16 V 6.75 C 14.481 6.75 13.25 7.981 13.25 9.5 V 13.5 H 3 Z" />
+  <path class="nc-secondary" d="M 16 3 H 24.5 C 26.985 3 29 5.015 29 7.5 V 13.5 H 18.75 V 9.5 C 18.75 7.981 17.519 6.75 16 6.75 V 3 Z" />
+  <path class="nc-ink" d="M 29 18.5 V 20 C 29 24.971 24.971 29 20 29 H 7.5 C 5.015 29 3 26.985 3 24.5 V 18.5 H 13.25 V 22.5 C 13.25 24.019 14.481 25.25 16 25.25 C 17.519 25.25 18.75 24.019 18.75 22.5 V 18.5 H 29 Z" />
+</svg>
