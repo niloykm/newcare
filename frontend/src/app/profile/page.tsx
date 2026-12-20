@@ -5,16 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import axios from "axios";
 import toast from "react-hot-toast";
-import {
-  User,
-  Phone,
-  MapPin,
-  Mail,
-  Calendar,
-  UploadCloud,
-  Edit3,
-  Save,
-} from "lucide-react";
+import { UploadCloud } from "lucide-react";
 import api from "@/lib/api";
 
 interface UserData {
@@ -39,7 +30,8 @@ export default function ProfilePage() {
   const [saving, setSaving] = useState(false);
 
   const fetchProfile = useCallback(async () => {
-    const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
+    const token =
+      typeof window !== "undefined" ? localStorage.getItem("token") : null;
     if (!token) {
       setUserData(null);
       setLoading(false);
@@ -54,7 +46,10 @@ export default function ProfilePage() {
           u.address = { line1: "", line2: "" };
         } else if (typeof u.address === "string") {
           try {
-            u.address = JSON.parse(u.address) as { line1: string; line2: string };
+            u.address = JSON.parse(u.address) as {
+              line1: string;
+              line2: string;
+            };
           } catch {
             u.address = { line1: String(u.address), line2: "" };
           }
@@ -142,33 +137,32 @@ export default function ProfilePage() {
 
   if (loading) {
     return (
-      <div className="min-h-[60vh] flex items-center justify-center bg-[var(--bg-canvas)] text-sm text-[var(--ink-muted)]">
-        Loading profile...
+      <div className="min-h-[60vh] flex items-center justify-center bg-[var(--color-paper)] text-sm text-[var(--color-muted)]">
+        Loading profile…
       </div>
     );
   }
 
   if (!userData) {
     return (
-      <div className="min-h-[65vh] flex items-center justify-center bg-[var(--bg-canvas)] px-4 py-12">
-        <div className="card p-8 max-w-md w-full text-center space-y-4">
-          <div className="w-12 h-12 rounded-lg bg-[var(--accent-soft)] border border-[var(--accent-border)] flex items-center justify-center text-[var(--accent)] mx-auto">
-            <User className="w-6 h-6" aria-hidden="true" />
-          </div>
-          <div>
-            <h1 className="font-display text-2xl font-normal tracking-[-0.02em] text-[var(--ink-primary)]">
-              Patient Profile
-            </h1>
-            <p className="text-sm text-[var(--ink-secondary)] mt-1.5">
-              Sign in to view and update your contact details, address, and care coordination preferences.
-            </p>
-          </div>
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 pt-2">
-            <Link href="/login" className="btn-primary min-h-[44px]">
-              Sign In to Your Account
+      <div className="min-h-[65vh] flex items-center justify-center bg-[var(--color-paper)] px-4 py-14">
+        <div className="max-w-md w-full border-t-2 border-[var(--color-rule-ink)] pt-8 space-y-5">
+          <h1 className="font-display text-[2.25rem] font-normal leading-[1.06] text-[var(--color-ink)]">
+            Patient profile
+          </h1>
+          <p className="text-base text-[var(--color-ink-2)] leading-[1.55]">
+            Sign in to view and update your contact details, address, and care
+            coordination preferences.
+          </p>
+          <div className="flex flex-wrap items-center gap-4 pt-2">
+            <Link href="/login" className="btn-primary">
+              Sign in to your account
             </Link>
-            <Link href="/dashboard/patient" className="btn-secondary min-h-[44px]">
-              Patient Portal
+            <Link
+              href="/dashboard/patient"
+              className="loom-link text-sm text-[var(--color-ink)]"
+            >
+              Patient portal
             </Link>
           </div>
         </div>
@@ -177,15 +171,16 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)] py-10 pb-20">
-      <div className="container max-w-3xl space-y-6">
-        <div className="card p-6 flex flex-col sm:flex-row items-center sm:items-start gap-5">
+    <div className="min-h-screen bg-[var(--color-paper)] text-[var(--color-ink)] py-12 pb-20">
+      <div className="container max-w-3xl">
+        <div className="pb-8 border-b-2 border-[var(--color-rule-ink)] flex flex-col sm:flex-row items-start gap-5">
           <div className="relative shrink-0">
-            <div className="w-20 h-20 rounded-lg overflow-hidden border border-[var(--border-hairline)] relative bg-[var(--bg-subtle)]">
+            <div className="loom-photo w-20 h-20 overflow-hidden relative bg-[var(--color-paper-2)]">
               <Image
                 src={previewUrl || userData.image || "/assets/profile_pic.png"}
                 alt={userData.name}
                 fill
+                loading="eager"
                 sizes="80px"
                 className="object-cover object-top"
                 unoptimized
@@ -194,7 +189,7 @@ export default function ProfilePage() {
             {isEdit && (
               <label
                 htmlFor="profile-avatar-upload"
-                className="absolute -bottom-1.5 -right-1.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-foreground)] w-9 h-9 rounded-md flex items-center justify-center cursor-pointer border-2 border-[var(--bg-surface)] transition-colors"
+                className="absolute -bottom-2 -right-2 bg-[var(--color-accent)] hover:bg-[var(--color-accent-2)] text-[var(--color-accent-ink)] w-9 h-9 flex items-center justify-center cursor-pointer border border-[var(--color-paper)] transition-colors"
                 title="Upload profile photo"
               >
                 <UploadCloud className="w-4 h-4" aria-hidden="true" />
@@ -209,50 +204,52 @@ export default function ProfilePage() {
             )}
           </div>
 
-          <div className="flex-1 text-center sm:text-left min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--accent)]">
-              Patient Profile
-            </p>
-            <h1 className="font-display text-2xl sm:text-3xl font-normal tracking-[-0.02em] text-[var(--ink-primary)] truncate mt-0.5">
+          <div className="min-w-0">
+            <h1 className="font-display text-[2.25rem] sm:text-[2.75rem] font-normal leading-[1.06] text-[var(--color-ink)] truncate">
               {userData.name}
             </h1>
-            <p className="text-sm text-[var(--ink-secondary)] mt-0.5">
-              Personal contact details used for appointments and in-home care coordination.
+            <p className="text-sm text-[var(--color-muted)] mt-1.5">
+              Personal contact details used for appointments and in-home care
+              coordination.
             </p>
           </div>
         </div>
 
-        <div className="card p-6 sm:p-7">
+        <div className="pt-8">
           {isEdit ? (
             <div className="space-y-5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
                   <label
                     htmlFor="profile-name"
-                    className="block text-xs font-semibold text-[var(--ink-primary)] mb-1"
+                    className="block text-sm font-medium text-[var(--color-ink)] mb-1.5"
                   >
-                    Full Name
+                    Full name
                   </label>
                   <input
                     id="profile-name"
                     type="text"
                     value={userData.name}
-                    onChange={(e) => setUserData({ ...userData, name: e.target.value })}
+                    onChange={(e) =>
+                      setUserData({ ...userData, name: e.target.value })
+                    }
                     className="input"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="profile-phone"
-                    className="block text-xs font-semibold text-[var(--ink-primary)] mb-1"
+                    className="block text-sm font-medium text-[var(--color-ink)] mb-1.5"
                   >
-                    Phone Number
+                    Phone number
                   </label>
                   <input
                     id="profile-phone"
                     type="tel"
                     value={userData.phone || ""}
-                    onChange={(e) => setUserData({ ...userData, phone: e.target.value })}
+                    onChange={(e) =>
+                      setUserData({ ...userData, phone: e.target.value })
+                    }
                     className="input"
                     placeholder="(212) 480-0192"
                   />
@@ -260,14 +257,16 @@ export default function ProfilePage() {
                 <div>
                   <label
                     htmlFor="profile-gender"
-                    className="block text-xs font-semibold text-[var(--ink-primary)] mb-1"
+                    className="block text-sm font-medium text-[var(--color-ink)] mb-1.5"
                   >
                     Gender
                   </label>
                   <select
                     id="profile-gender"
                     value={userData.gender || "Female"}
-                    onChange={(e) => setUserData({ ...userData, gender: e.target.value })}
+                    onChange={(e) =>
+                      setUserData({ ...userData, gender: e.target.value })
+                    }
                     className="input cursor-pointer"
                   >
                     <option value="Female">Female</option>
@@ -278,27 +277,29 @@ export default function ProfilePage() {
                 <div>
                   <label
                     htmlFor="profile-dob"
-                    className="block text-xs font-semibold text-[var(--ink-primary)] mb-1"
+                    className="block text-sm font-medium text-[var(--color-ink)] mb-1.5"
                   >
-                    Date of Birth
+                    Date of birth
                   </label>
                   <input
                     id="profile-dob"
                     type="date"
                     value={userData.dob || ""}
-                    onChange={(e) => setUserData({ ...userData, dob: e.target.value })}
-                    className="input font-mono"
+                    onChange={(e) =>
+                      setUserData({ ...userData, dob: e.target.value })
+                    }
+                    className="input font-mono tabular-nums"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
                   <label
                     htmlFor="profile-line1"
-                    className="block text-xs font-semibold text-[var(--ink-primary)] mb-1"
+                    className="block text-sm font-medium text-[var(--color-ink)] mb-1.5"
                   >
-                    Street Address
+                    Street address
                   </label>
                   <input
                     id="profile-line1"
@@ -317,9 +318,9 @@ export default function ProfilePage() {
                 <div>
                   <label
                     htmlFor="profile-line2"
-                    className="block text-xs font-semibold text-[var(--ink-primary)] mb-1"
+                    className="block text-sm font-medium text-[var(--color-ink)] mb-1.5"
                   >
-                    Apartment / City / ZIP
+                    Apartment, city, ZIP
                   </label>
                   <input
                     id="profile-line2"
@@ -337,7 +338,7 @@ export default function ProfilePage() {
                 </div>
               </div>
 
-              <div className="flex justify-end gap-3 pt-4 border-t border-[var(--border-hairline)]">
+              <div className="flex justify-end gap-3 pt-6 border-t border-[var(--color-rule)]">
                 <button
                   type="button"
                   onClick={() => {
@@ -345,7 +346,7 @@ export default function ProfilePage() {
                     setSelectedFile(null);
                     setPreviewUrl(null);
                   }}
-                  className="btn-secondary min-h-[44px]"
+                  className="btn-secondary"
                   disabled={saving}
                 >
                   Cancel
@@ -353,90 +354,91 @@ export default function ProfilePage() {
                 <button
                   type="button"
                   onClick={handleSave}
-                  className="btn-primary min-h-[44px]"
+                  className="btn-primary"
                   disabled={saving}
                 >
-                  <Save className="w-4 h-4" aria-hidden="true" />
-                  <span>{saving ? "Saving..." : "Save Changes"}</span>
+                  {saving ? "Saving..." : "Save changes"}
                 </button>
               </div>
             </div>
           ) : (
             <div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-10">
                 <div>
-                  <h2 className="font-display text-base font-medium text-[var(--ink-primary)] pb-2 mb-4 border-b border-[var(--border-hairline)]">
-                    Contact Details
+                  <h2 className="font-display text-[1.5rem] font-normal text-[var(--color-ink)] pb-2 mb-4 border-b border-[var(--color-rule)]">
+                    Contact details
                   </h2>
-                  <dl className="space-y-4 text-sm">
-                    <div className="flex items-start gap-3">
-                      <Mail className="w-4 h-4 text-[var(--accent)] mt-0.5 shrink-0" aria-hidden="true" />
-                      <div>
-                        <dt className="text-xs text-[var(--ink-muted)]">Email</dt>
-                        <dd className="font-medium text-[var(--ink-primary)]">{userData.email}</dd>
-                      </div>
+                  <dl className="divide-y divide-[var(--color-rule)] text-sm">
+                    <div className="py-3">
+                      <dt className="text-xs text-[var(--color-muted)]">
+                        Email
+                      </dt>
+                      <dd className="font-medium text-[var(--color-ink)] mt-0.5">
+                        {userData.email}
+                      </dd>
                     </div>
-                    <div className="flex items-start gap-3">
-                      <Phone className="w-4 h-4 text-[var(--accent)] mt-0.5 shrink-0" aria-hidden="true" />
-                      <div>
-                        <dt className="text-xs text-[var(--ink-muted)]">Phone</dt>
-                        <dd className="font-mono font-medium text-[var(--ink-primary)] tabular-nums">
-                          {userData.phone || "Not provided"}
-                        </dd>
-                      </div>
+                    <div className="py-3">
+                      <dt className="text-xs text-[var(--color-muted)]">
+                        Phone
+                      </dt>
+                      <dd className="font-mono text-[var(--color-ink)] tabular-nums mt-0.5">
+                        {userData.phone || "Not provided"}
+                      </dd>
                     </div>
-                    <div className="flex items-start gap-3">
-                      <MapPin className="w-4 h-4 text-[var(--accent)] mt-0.5 shrink-0" aria-hidden="true" />
-                      <div>
-                        <dt className="text-xs text-[var(--ink-muted)]">Address</dt>
-                        <dd className="font-medium text-[var(--ink-primary)]">
-                          {userData.address.line1 ? (
-                            <>
-                              {userData.address.line1}
-                              {userData.address.line2 && (
-                                <span className="block">{userData.address.line2}</span>
-                              )}
-                            </>
-                          ) : (
-                            "Not provided"
-                          )}
-                        </dd>
-                      </div>
+                    <div className="py-3">
+                      <dt className="text-xs text-[var(--color-muted)]">
+                        Address
+                      </dt>
+                      <dd className="text-[var(--color-ink)] mt-0.5">
+                        {userData.address.line1 ? (
+                          <>
+                            {userData.address.line1}
+                            {userData.address.line2 && (
+                              <span className="block">
+                                {userData.address.line2}
+                              </span>
+                            )}
+                          </>
+                        ) : (
+                          "Not provided"
+                        )}
+                      </dd>
                     </div>
                   </dl>
                 </div>
 
                 <div>
-                  <h2 className="font-display text-base font-medium text-[var(--ink-primary)] pb-2 mb-4 border-b border-[var(--border-hairline)]">
-                    Personal Information
+                  <h2 className="font-display text-[1.5rem] font-normal text-[var(--color-ink)] pb-2 mb-4 border-b border-[var(--color-rule)]">
+                    Personal information
                   </h2>
-                  <dl className="space-y-4 text-sm">
-                    <div className="flex items-start gap-3">
-                      <User className="w-4 h-4 text-[var(--accent)] mt-0.5 shrink-0" aria-hidden="true" />
-                      <div>
-                        <dt className="text-xs text-[var(--ink-muted)]">Gender</dt>
-                        <dd className="font-medium text-[var(--ink-primary)]">
-                          {userData.gender || "Not specified"}
-                        </dd>
-                      </div>
+                  <dl className="divide-y divide-[var(--color-rule)] text-sm">
+                    <div className="py-3">
+                      <dt className="text-xs text-[var(--color-muted)]">
+                        Gender
+                      </dt>
+                      <dd className="text-[var(--color-ink)] mt-0.5">
+                        {userData.gender || "Not specified"}
+                      </dd>
                     </div>
-                    <div className="flex items-start gap-3">
-                      <Calendar className="w-4 h-4 text-[var(--accent)] mt-0.5 shrink-0" aria-hidden="true" />
-                      <div>
-                        <dt className="text-xs text-[var(--ink-muted)]">Date of Birth</dt>
-                        <dd className="font-mono font-medium text-[var(--ink-primary)] tabular-nums">
-                          {userData.dob || "Not provided"}
-                        </dd>
-                      </div>
+                    <div className="py-3">
+                      <dt className="text-xs text-[var(--color-muted)]">
+                        Date of birth
+                      </dt>
+                      <dd className="font-mono text-[var(--color-ink)] tabular-nums mt-0.5">
+                        {userData.dob || "Not provided"}
+                      </dd>
                     </div>
                   </dl>
                 </div>
               </div>
 
-              <div className="flex justify-end mt-6 pt-5 border-t border-[var(--border-hairline)]">
-                <button type="button" onClick={() => setIsEdit(true)} className="btn-primary min-h-[44px]">
-                  <Edit3 className="w-4 h-4" aria-hidden="true" />
-                  <span>Edit Profile</span>
+              <div className="flex justify-end mt-8 pt-6 border-t border-[var(--color-rule)]">
+                <button
+                  type="button"
+                  onClick={() => setIsEdit(true)}
+                  className="btn-primary"
+                >
+                  Edit profile
                 </button>
               </div>
             </div>

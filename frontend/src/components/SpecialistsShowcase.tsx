@@ -1,150 +1,139 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
-import { ArrowRight } from "lucide-react";
+import Image from "next/image";
 import { DoctorProfile } from "@/data/doctorsData";
-import DoctorCard from "@/components/DoctorCard";
-import { EASE_CLINICAL } from "@/lib/motion";
-import { RevealSection, RevealStagger } from "@/components/motion";
 
 interface SpecialistsShowcaseProps {
   doctors: DoctorProfile[];
   totalDoctorsCount: number;
 }
 
+function getInitials(name: string): string {
+  const cleaned = name.replace(/^dr\.?\s+/i, "").trim();
+  if (!cleaned) return "MD";
+  const parts = cleaned.split(/\s+/).filter(Boolean);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
 export default function SpecialistsShowcase({
   doctors,
   totalDoctorsCount,
 }: SpecialistsShowcaseProps) {
-  const prefersReducedMotion = useReducedMotion();
-  const scrollerRef = useRef<HTMLDivElement>(null);
-  const [activeSlide, setActiveSlide] = useState(0);
-
-  const count = Math.max(1, doctors.length);
-  const { scrollXProgress } = useScroll({
-    container: scrollerRef,
-    axis: "x",
-  });
-  const smoothScrollX = useSpring(scrollXProgress, {
-    stiffness: 220,
-    damping: 30,
-    restDelta: 0.001,
-  });
-  const progressScaleX = useTransform(smoothScrollX, [0, 1], [1 / count, 1]);
-
-  const handleFilmstripScroll = () => {
-    const container = scrollerRef.current;
-    if (!container) return;
-    const containerRect = container.getBoundingClientRect();
-    const containerCenter = containerRect.left + containerRect.width / 2;
-    const slides = Array.from(container.children) as HTMLElement[];
-
-    let nearestIdx = 0;
-    let nearestDist = Number.POSITIVE_INFINITY;
-    slides.forEach((slide, idx) => {
-      const rect = slide.getBoundingClientRect();
-      const center = rect.left + rect.width / 2;
-      const dist = Math.abs(center - containerCenter);
-      if (dist < nearestDist) {
-        nearestDist = dist;
-        nearestIdx = idx;
-      }
-    });
-    setActiveSlide((prev) => (prev === nearestIdx ? prev : nearestIdx));
-  };
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
 
   return (
-    <section className="py-16 md:py-24 bg-[var(--bg-canvas)] border-b border-[var(--border-hairline)]">
+    <section className="bg-[var(--color-paper)] py-16 md:py-24">
       <div className="container">
-        <RevealSection className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--accent)] mb-2">
-              Physician Network
-            </p>
-            <h2 className="font-display text-2xl sm:text-3xl font-normal tracking-[-0.02em] leading-[1.15] text-[var(--ink-primary)]">
-              Featured Board-Certified Specialists
+            <h2 className="font-display text-[2.25rem] sm:text-[2.75rem] font-normal leading-[1.04] text-[var(--color-ink)]">
+              Board-certified specialists
             </h2>
-            <p className="text-sm sm:text-base text-[var(--ink-secondary)] mt-1.5 max-w-[58ch]">
-              Book an in-clinic appointment or telehealth consultation directly with NY-licensed physicians.
+            <p className="text-base text-[var(--color-muted)] mt-2 max-w-[48ch]">
+              Direct in-clinic and telehealth appointments with NY-licensed
+              physicians.
             </p>
           </div>
 
           <Link
             href="/doctors"
-            className="group btn-secondary text-sm min-h-[44px] self-start sm:self-auto shrink-0"
+            className="loom-link text-[15px] text-[var(--color-ink)] shrink-0 tabular-nums"
           >
-            <span className="tabular-nums">View All {totalDoctorsCount} Specialists</span>
-            <ArrowRight
-              className="w-4 h-4 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1"
-              aria-hidden="true"
-            />
+            View all {totalDoctorsCount} specialists
           </Link>
-        </RevealSection>
-
-        {/* Desktop (>= 1024px): Clean 2-column grid */}
-        <div className="hidden lg:grid lg:grid-cols-2 gap-5">
-          {doctors.map((doctor, idx) => (
-            <RevealStagger key={doctor.id || doctor._id} index={idx} className="h-full">
-              <DoctorCard doctor={doctor} />
-            </RevealStagger>
-          ))}
         </div>
 
-        {/* Mobile (< 1024px): Horizontal snap-scroll kinetic filmstrip */}
-        <div className="lg:hidden">
-          <div
-            ref={scrollerRef}
-            onScroll={handleFilmstripScroll}
-            data-lenis-prevent
-            aria-label="Featured specialists carousel"
-            className="w-full overflow-x-auto snap-x snap-mandatory flex gap-3.5 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          >
-            {doctors.map((doctor, idx) => {
-              const isActive = idx === activeSlide;
-              return (
-                <div
-                  key={doctor.id || doctor._id}
-                  className="w-[90%] sm:w-[70%] shrink-0 snap-center"
-                >
-                  <motion.div
-                    animate={
-                      prefersReducedMotion
-                        ? { scale: 1 }
-                        : { scale: isActive ? 1 : 0.94 }
-                    }
-                    transition={
-                      prefersReducedMotion
-                        ? { duration: 0 }
-                        : { duration: 0.28, ease: EASE_CLINICAL }
-                    }
-                    className="h-full origin-center"
-                  >
-                    <DoctorCard doctor={doctor} />
-                  </motion.div>
-                </div>
-              );
-            })}
-          </div>
+        {/* Ruled 2-column directory sheet (zero bordered cards) */}
+        <div className="border-t-2 border-[var(--color-rule-ink)] grid grid-cols-1 lg:grid-cols-2 lg:gap-x-12">
+          {doctors.map((doctor) => {
+            const id = doctor.id || doctor._id || doctor.name;
+            const rawAvatarUrl = doctor.avatarUrl || doctor.image || "";
+            const showMonogram = !rawAvatarUrl || Boolean(failedImages[id]);
+            const slots = doctor.availableSlots?.length
+              ? doctor.availableSlots.slice(0, 3)
+              : ["10:00 AM", "02:00 PM", "04:30 PM"];
 
-          <div className="mt-4 flex items-center justify-between gap-4">
-            <div className="flex-1 h-[3px] rounded-full bg-[var(--border-hairline)] overflow-hidden">
-              <motion.div
-                data-testid="specialists-filmstrip-progress"
-                style={{
-                  scaleX: prefersReducedMotion ? (activeSlide + 1) / count : progressScaleX,
-                }}
-                className="h-full w-full origin-left rounded-full bg-[var(--accent)]"
-              />
-            </div>
-            <span className="font-mono text-xs tabular-nums text-[var(--ink-muted)] shrink-0">
-              {String(activeSlide + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
-            </span>
-          </div>
-          <p className="text-[11px] text-[var(--ink-muted)] mt-1.5">
-            Swipe to browse specialists
-          </p>
+            return (
+              <article
+                key={id}
+                className="py-7 border-b border-[var(--color-rule)] flex flex-col justify-between gap-5 min-w-0"
+              >
+                <div className="flex items-start gap-4">
+                  <div className="loom-photo relative w-[60px] h-[60px] sm:w-[76px] sm:h-[76px] shrink-0 overflow-hidden bg-[var(--color-paper-2)]">
+                    {showMonogram ? (
+                      <div
+                        aria-label={doctor.name}
+                        className="w-full h-full flex items-center justify-center bg-[var(--color-paper-3)] text-[var(--color-ink)] font-display text-xl sm:text-2xl select-none border border-[var(--color-rule)]"
+                      >
+                        {getInitials(doctor.name)}
+                      </div>
+                    ) : (
+                      <Image
+                        src={rawAvatarUrl}
+                        alt={doctor.name}
+                        fill
+                        loading="eager"
+                        sizes="(max-width: 640px) 60px, 76px"
+                        className="object-cover object-top"
+                        onError={() =>
+                          setFailedImages((prev) => ({ ...prev, [id]: true }))
+                        }
+                        unoptimized
+                      />
+                    )}
+                  </div>
+
+                  <div className="min-w-0 flex-1">
+                    <Link
+                      href={`/doctors/${id}`}
+                      className="font-display text-[1.5rem] leading-[1.12] text-[var(--color-ink)] hover:text-[var(--color-accent-link)] transition-colors block"
+                    >
+                      {doctor.name}
+                    </Link>
+                    <p className="text-sm font-medium text-[var(--color-ink-2)] mt-1">
+                      {doctor.specialty}
+                    </p>
+                    <p className="text-sm text-[var(--color-muted)] mt-0.5">
+                      {doctor.degree}, {doctor.experienceYears} years experience
+                    </p>
+                    <p className="text-sm text-[var(--color-muted)]">
+                      {doctor.hospitalName}
+                    </p>
+                  </div>
+
+                  <div className="text-right shrink-0">
+                    <span className="font-mono text-lg font-medium text-[var(--color-ink)] tabular-nums">
+                      ${doctor.consultationFee}
+                    </span>
+                    <span className="block text-xs text-[var(--color-muted)] mt-0.5">
+                      per visit
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-[var(--color-rule)]">
+                  {slots.map((slot) => (
+                    <Link
+                      key={slot}
+                      href={`/doctors/${id}?slot=${encodeURIComponent(slot)}`}
+                      className="inline-flex items-center justify-center min-h-[44px] px-3 border border-[var(--color-field-edge)] bg-[var(--color-paper)] font-mono text-xs font-medium tabular-nums text-[var(--color-ink)] hover:border-[var(--color-accent-link)] hover:text-[var(--color-accent-link)] transition-colors whitespace-nowrap"
+                    >
+                      {slot}
+                    </Link>
+                  ))}
+                  <Link
+                    href={`/doctors/${id}`}
+                    className="loom-link text-sm text-[var(--color-ink)] ml-auto"
+                  >
+                    Book visit
+                  </Link>
+                </div>
+              </article>
+            );
+          })}
         </div>
       </div>
     </section>

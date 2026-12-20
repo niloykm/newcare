@@ -2,10 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react";
-import { ArrowRight, ArrowUp, Check, Plus } from "lucide-react";
+import { Check, Plus } from "lucide-react";
 import { CARE_SERVICES } from "@/lib/careData";
-import { EASE_CLINICAL, SHARED_PILL_SPRING } from "@/lib/motion";
 
 interface CareMatrixItem {
   id: string;
@@ -39,9 +37,11 @@ const CARE_MATRIX_ITEMS: CareMatrixItem[] = [
     category: service.category,
     clinicians: service.clinicians,
     rateDisplay: `$${service.hourlyRate}`,
-    rateUnit: "/ hour",
+    rateUnit: "per hour",
     rateShort: `$${service.hourlyRate}/hr`,
-    liveInNote: service.dailyLiveInRate ? `$${service.dailyLiveInRate}/24h live-in` : undefined,
+    liveInNote: service.dailyLiveInRate
+      ? `$${service.dailyLiveInRate}/24h live-in`
+      : undefined,
     minShift: MIN_SHIFT_BY_ID[service.id] ?? "4-hour minimum shift",
     description: service.description,
     protocols: service.protocols,
@@ -53,9 +53,9 @@ const CARE_MATRIX_ITEMS: CareMatrixItem[] = [
     name: "Physician Consults & Telehealth",
     category: "Specialist Medicine",
     clinicians: "ABMS Board-Certified MDs & DOs",
-    rateDisplay: "$45–$85",
-    rateUnit: "/ visit",
-    rateShort: "$45–$85",
+    rateDisplay: "$45 to $85",
+    rateUnit: "per visit",
+    rateShort: "$45 to $85",
     liveInNote: "Same-day slots",
     minShift: "Same-day in-clinic or HD video",
     description:
@@ -73,219 +73,153 @@ interface CareMatrixSectionProps {
   onLoadIntoEstimator: (serviceId: string) => void;
 }
 
-export default function CareMatrixSection({ onLoadIntoEstimator }: CareMatrixSectionProps) {
-  const prefersReducedMotion = useReducedMotion();
+export default function CareMatrixSection({
+  onLoadIntoEstimator,
+}: CareMatrixSectionProps) {
   const [activeId, setActiveId] = useState<string>(CARE_MATRIX_ITEMS[0].id);
-  const [openMobileId, setOpenMobileId] = useState<string | null>(CARE_MATRIX_ITEMS[0].id);
+  const [openMobileId, setOpenMobileId] = useState<string | null>(
+    CARE_MATRIX_ITEMS[0].id
+  );
 
   const activeItem =
-    CARE_MATRIX_ITEMS.find((item) => item.id === activeId) ?? CARE_MATRIX_ITEMS[0];
+    CARE_MATRIX_ITEMS.find((item) => item.id === activeId) ??
+    CARE_MATRIX_ITEMS[0];
 
   return (
     <>
-      {/* Desktop (>= 1024px): 5/7 Interactive Split Matrix */}
-      <div className="hidden lg:grid lg:grid-cols-12 gap-8 items-stretch">
-        <LayoutGroup id="care-matrix">
-          <div
-            role="tablist"
-            aria-label="Clinical care services"
-            className="lg:col-span-5 border-y border-[var(--border-hairline)] divide-y divide-[var(--border-hairline)] flex flex-col justify-between"
-          >
-            {CARE_MATRIX_ITEMS.map((item) => {
-              const isActive = item.id === activeItem.id;
-              return (
-                <button
-                  key={item.id}
-                  id={`care-matrix-tab-${item.id}`}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  aria-controls={`care-matrix-panel-${item.id}`}
-                  onClick={() => setActiveId(item.id)}
-                  className="relative flex-1 min-h-[64px] w-full text-left py-4 px-4 flex items-center justify-between gap-3 cursor-pointer transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)]"
-                >
-                  {isActive && (
-                    <>
-                      <motion.span
-                        layoutId="care-matrix-active-bg"
-                        transition={
-                          prefersReducedMotion ? { duration: 0 } : SHARED_PILL_SPRING
-                        }
-                        className="absolute inset-0 bg-[var(--bg-surface)]"
-                        aria-hidden="true"
-                      />
-                      <motion.span
-                        layoutId="care-matrix-active-bar"
-                        transition={
-                          prefersReducedMotion ? { duration: 0 } : SHARED_PILL_SPRING
-                        }
-                        className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-full bg-[var(--accent)]"
-                        aria-hidden="true"
-                      />
-                    </>
-                  )}
-                  <div className="relative z-10 flex items-baseline gap-3 min-w-0">
-                    <span
-                      className={`font-mono text-xs tabular-nums shrink-0 transition-colors duration-200 ${
-                        isActive
-                          ? "text-[var(--accent)] font-semibold"
-                          : "text-[var(--ink-muted)] font-medium"
-                      }`}
-                    >
-                      {item.index}
-                    </span>
-                    <span
-                      className={`text-sm font-semibold truncate transition-colors duration-200 ${
-                        isActive
-                          ? "text-[var(--ink-primary)]"
-                          : "text-[var(--ink-secondary)]"
-                      }`}
-                    >
-                      {item.name}
-                    </span>
-                  </div>
-                  <span
-                    className={`relative z-10 font-mono text-xs tabular-nums shrink-0 transition-colors duration-200 ${
-                      isActive
-                        ? "text-[var(--accent)] font-semibold"
-                        : "text-[var(--ink-muted)]"
-                    }`}
-                  >
-                    {item.rateShort}
+      {/* Desktop (>= 1024px): Two-column ink-ruled specification schedule */}
+      <div className="hidden lg:grid lg:grid-cols-12 border-t-2 border-[var(--color-rule-ink)] items-start">
+        <div
+          role="tablist"
+          aria-label="Clinical care services"
+          className="lg:col-span-5 divide-y divide-[var(--color-rule)] border-b border-[var(--color-rule)]"
+        >
+          {CARE_MATRIX_ITEMS.map((item) => {
+            const isActive = item.id === activeItem.id;
+            return (
+              <button
+                key={item.id}
+                id={`care-matrix-tab-${item.id}`}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                aria-controls={`care-matrix-panel-${item.id}`}
+                onClick={() => setActiveId(item.id)}
+                className={`min-h-[68px] w-full text-left py-4 px-4 flex items-center justify-between gap-4 cursor-pointer transition-colors border-l-2 ${
+                  isActive
+                    ? "bg-[var(--color-paper-2)] border-[var(--color-accent-link)] text-[var(--color-ink)]"
+                    : "bg-transparent border-transparent text-[var(--color-ink-2)] hover:bg-[var(--color-paper-2)] hover:text-[var(--color-ink)]"
+                }`}
+              >
+                <div className="flex items-baseline gap-3.5 min-w-0">
+                  <span className="font-mono text-xs tabular-nums text-[var(--color-muted)] shrink-0">
+                    {item.index}
                   </span>
-                </button>
-              );
-            })}
-          </div>
-        </LayoutGroup>
+                  <span className="text-[15px] font-medium truncate">
+                    {item.name}
+                  </span>
+                </div>
+                <span className="font-mono text-sm tabular-nums text-[var(--color-ink)] shrink-0">
+                  {item.rateShort}
+                </span>
+              </button>
+            );
+          })}
+        </div>
 
         <div
           id={`care-matrix-panel-${activeItem.id}`}
           role="tabpanel"
           aria-labelledby={`care-matrix-tab-${activeItem.id}`}
-          className="lg:col-span-7 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-[var(--shadow-xs)] p-7 xl:p-8 flex flex-col justify-between"
+          className="lg:col-span-7 lg:pl-10 lg:border-l lg:border-[var(--color-rule)] pt-8 pb-4 min-w-0"
         >
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={activeItem.id}
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
-              transition={
-                prefersReducedMotion
-                  ? { duration: 0 }
-                  : { duration: 0.24, ease: EASE_CLINICAL }
-              }
-              className="flex flex-col justify-between h-full"
-            >
-              <div>
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                  <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.1em] text-[var(--accent)]">
-                    <span className="font-mono tabular-nums">{activeItem.index}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{activeItem.category}</span>
-                  </span>
-                  <span className="text-xs text-[var(--ink-muted)]">
-                    {activeItem.clinicians}
-                  </span>
-                </div>
+          <div className="flex flex-wrap items-baseline justify-between gap-3 text-sm text-[var(--color-muted)]">
+            <span className="font-medium text-[var(--color-ink-2)]">
+              {activeItem.category}
+            </span>
+            <span>{activeItem.clinicians}</span>
+          </div>
 
-                <h3 className="font-display text-2xl xl:text-[1.75rem] font-normal tracking-[-0.02em] leading-[1.18] text-[var(--ink-primary)]">
-                  {activeItem.name}
-                </h3>
-                <p className="text-sm sm:text-[15px] text-[var(--ink-secondary)] leading-[1.6] mt-2.5 max-w-[58ch]">
-                  {activeItem.description}
-                </p>
+          <h3 className="font-display text-[2.125rem] font-normal leading-[1.08] tracking-[-0.015em] text-[var(--color-ink)] mt-2.5">
+            {activeItem.name}
+          </h3>
+          <p className="text-base text-[var(--color-ink-2)] leading-[1.55] mt-3 max-w-[56ch]">
+            {activeItem.description}
+          </p>
 
-                <div className="border-y border-[var(--border-hairline)] py-4 my-6 grid grid-cols-2 gap-4 items-center">
-                  <div>
-                    <span className="block text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)] mb-1">
-                      Transparent Rate
-                    </span>
-                    <div className="flex flex-wrap items-baseline gap-x-2">
-                      <span className="font-mono text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--ink-primary)] tabular-nums">
-                        {activeItem.rateDisplay}
-                      </span>
-                      <span className="text-xs text-[var(--ink-secondary)]">
-                        {activeItem.rateUnit}
-                      </span>
-                    </div>
-                    {activeItem.liveInNote && (
-                      <span className="block text-xs font-mono text-[var(--ink-muted)] tabular-nums mt-0.5">
-                        {activeItem.liveInNote}
-                      </span>
-                    )}
-                  </div>
-                  <div className="pl-4 border-l border-[var(--border-hairline)]">
-                    <span className="block text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)] mb-1">
-                      Scheduling &amp; Minimum
-                    </span>
-                    <p className="text-sm font-medium text-[var(--ink-primary)]">
-                      {activeItem.minShift}
-                    </p>
-                    <p className="text-xs text-[var(--ink-muted)] mt-0.5">
-                      Written rate confirmed prior to start
-                    </p>
-                  </div>
-                </div>
-
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)] mb-3">
-                    Clinical Inclusions
-                  </p>
-                  <ul className="space-y-2.5">
-                    {activeItem.protocols.map((proto) => (
-                      <li
-                        key={proto}
-                        className="flex items-start gap-2.5 text-sm text-[var(--ink-primary)]"
-                      >
-                        <Check
-                          className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5"
-                          aria-hidden="true"
-                        />
-                        <span>{proto}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-
-              <div className="pt-6 mt-6 border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-4">
-                <span className="text-xs text-[var(--ink-muted)]">
-                  No multi-month contracts · 24h schedule notice
+          <div className="my-7 py-5 border-y border-[var(--color-rule)] grid grid-cols-2 gap-6 items-start">
+            <div>
+              <p className="text-sm text-[var(--color-muted)] mb-1.5">Rate</p>
+              <div className="flex flex-wrap items-baseline gap-x-2">
+                <span className="font-display text-[2.25rem] font-normal leading-none text-[var(--color-ink)] tabular-nums">
+                  {activeItem.rateDisplay}
                 </span>
-                {activeItem.isPhysicianConsult ? (
-                  <motion.div whileTap={{ scale: 0.97 }} className="inline-flex">
-                    <Link href="/doctors" className="group btn-primary min-h-[48px] px-5">
-                      <span>Browse Specialists</span>
-                      <ArrowRight
-                        className="w-4 h-4 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1"
-                        aria-hidden="true"
-                      />
-                    </Link>
-                  </motion.div>
-                ) : (
-                  <motion.button
-                    type="button"
-                    whileTap={{ scale: 0.97 }}
-                    onClick={() => onLoadIntoEstimator(activeItem.id)}
-                    className="group btn-primary min-h-[48px] px-5"
-                  >
-                    <span>Load into Care Estimator</span>
-                    <ArrowUp
-                      className="w-4 h-4 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-0.5"
-                      aria-hidden="true"
-                    />
-                  </motion.button>
-                )}
+                <span className="text-sm text-[var(--color-muted)]">
+                  {activeItem.rateUnit}
+                </span>
               </div>
-            </motion.div>
-          </AnimatePresence>
+              {activeItem.liveInNote && (
+                <p className="font-mono text-xs tabular-nums text-[var(--color-muted)] mt-1.5">
+                  {activeItem.liveInNote}
+                </p>
+              )}
+            </div>
+            <div className="pl-6 border-l border-[var(--color-rule)]">
+              <p className="text-sm text-[var(--color-muted)] mb-1.5">
+                Minimum shift
+              </p>
+              <p className="text-base font-medium text-[var(--color-ink)]">
+                {activeItem.minShift}
+              </p>
+              <p className="text-sm text-[var(--color-muted)] mt-1">
+                Written rate confirmed prior to start
+              </p>
+            </div>
+          </div>
+
+          <div>
+            <p className="text-sm font-medium text-[var(--color-muted)] mb-3">
+              Included in every plan
+            </p>
+            <ul className="border-t border-[var(--color-rule)] divide-y divide-[var(--color-rule)]">
+              {activeItem.protocols.map((proto) => (
+                <li
+                  key={proto}
+                  className="py-3 flex items-start gap-3 text-[15px] text-[var(--color-ink)]"
+                >
+                  <Check
+                    className="w-4 h-4 text-[var(--color-accent-link)] shrink-0 mt-1"
+                    aria-hidden="true"
+                  />
+                  <span>{proto}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="mt-7 pt-6 border-t border-[var(--color-rule)] flex flex-wrap items-center justify-between gap-4">
+            <span className="text-sm text-[var(--color-muted)]">
+              No multi-month contracts, 24h schedule notice.
+            </span>
+            {activeItem.isPhysicianConsult ? (
+              <Link href="/doctors" className="btn-primary">
+                Browse specialists
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={() => onLoadIntoEstimator(activeItem.id)}
+                className="btn-primary"
+              >
+                Load into estimator
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
-      {/* Mobile (< 1024px): Clean 1px-ruled Expanding Accordion */}
-      <div className="lg:hidden border-y border-[var(--border-hairline)] divide-y divide-[var(--border-hairline)]">
+      {/* Mobile (< 1024px): Clean ink-ruled disclosure list */}
+      <div className="lg:hidden border-t-2 border-[var(--color-rule-ink)] divide-y divide-[var(--color-rule)] border-b border-[var(--color-rule)]">
         {CARE_MATRIX_ITEMS.map((item) => {
           const isOpen = openMobileId === item.id;
           const panelId = `care-matrix-mobile-panel-${item.id}`;
@@ -296,145 +230,93 @@ export default function CareMatrixSection({ onLoadIntoEstimator }: CareMatrixSec
                 aria-expanded={isOpen}
                 aria-controls={panelId}
                 onClick={() => setOpenMobileId(isOpen ? null : item.id)}
-                className="min-h-[56px] w-full py-4 px-1 flex items-center justify-between gap-3 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)]"
+                className="min-h-[60px] w-full py-4 flex items-center justify-between gap-3 text-left cursor-pointer"
               >
                 <div className="flex items-baseline gap-2.5 min-w-0 flex-1">
-                  <span
-                    className={`font-mono text-xs tabular-nums shrink-0 ${
-                      isOpen
-                        ? "text-[var(--accent)] font-semibold"
-                        : "text-[var(--ink-muted)]"
-                    }`}
-                  >
+                  <span className="font-mono text-xs tabular-nums text-[var(--color-muted)] shrink-0">
                     {item.index}
                   </span>
-                  <span
-                    className={`text-sm font-semibold leading-snug ${
-                      isOpen ? "text-[var(--ink-primary)]" : "text-[var(--ink-secondary)]"
-                    }`}
-                  >
+                  <span className="text-[15px] font-medium leading-snug text-[var(--color-ink)]">
                     {item.name}
                   </span>
                 </div>
-                <div className="flex items-center gap-2.5 shrink-0">
-                  <span className="font-mono text-xs font-medium tabular-nums text-[var(--ink-secondary)]">
+                <div className="flex items-center gap-3 shrink-0">
+                  <span className="font-mono text-sm tabular-nums text-[var(--color-ink)]">
                     {item.rateShort}
                   </span>
                   <Plus
-                    className={`w-4 h-4 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                      isOpen
-                        ? "rotate-45 text-[var(--accent)]"
-                        : "rotate-0 text-[var(--ink-muted)]"
+                    className={`w-4 h-4 shrink-0 text-[var(--color-muted)] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      isOpen ? "rotate-45 text-[var(--color-accent-link)]" : ""
                     }`}
                     aria-hidden="true"
                   />
                 </div>
               </button>
 
-              <AnimatePresence initial={false}>
-                {isOpen && (
-                  <motion.div
-                    key={panelId}
-                    id={panelId}
-                    initial={prefersReducedMotion ? false : { height: 0, opacity: 0 }}
-                    animate={{ height: "auto", opacity: 1 }}
-                    exit={
-                      prefersReducedMotion
-                        ? { opacity: 0 }
-                        : { height: 0, opacity: 0 }
-                    }
-                    transition={
-                      prefersReducedMotion
-                        ? { duration: 0 }
-                        : { duration: 0.26, ease: EASE_CLINICAL }
-                    }
-                    className="overflow-hidden"
-                  >
-                    <div className="pb-5 pt-1 px-1 space-y-4">
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                        <span className="font-semibold text-[var(--accent)]">
-                          {item.category}
+              {isOpen && (
+                <div id={panelId} className="pb-6 pt-1 space-y-4">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
+                    <span className="font-medium text-[var(--color-ink-2)]">
+                      {item.category}
+                    </span>
+                    <span className="text-[var(--color-muted)]">
+                      {item.clinicians}
+                    </span>
+                  </div>
+
+                  <p className="text-[15px] text-[var(--color-ink-2)] leading-[1.55]">
+                    {item.description}
+                  </p>
+
+                  <div className="bg-[var(--color-paper-2)] border-t-2 border-[var(--color-rule-ink)] p-4 flex flex-wrap items-baseline justify-between gap-2">
+                    <div>
+                      <span className="font-display text-[1.75rem] leading-none text-[var(--color-ink)] tabular-nums">
+                        {item.rateDisplay}
+                      </span>
+                      <span className="text-sm text-[var(--color-muted)] ml-1.5">
+                        {item.rateUnit}
+                      </span>
+                      {item.liveInNote && (
+                        <span className="block font-mono text-xs text-[var(--color-muted)] tabular-nums mt-1">
+                          {item.liveInNote}
                         </span>
-                        <span className="text-[var(--ink-muted)]">{item.clinicians}</span>
-                      </div>
-
-                      <p className="text-sm text-[var(--ink-secondary)] leading-relaxed">
-                        {item.description}
-                      </p>
-
-                      <div className="rounded-md bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-3.5 flex flex-wrap items-baseline justify-between gap-2">
-                        <div>
-                          <span className="font-mono text-xl font-semibold text-[var(--ink-primary)] tabular-nums">
-                            {item.rateDisplay}
-                          </span>
-                          <span className="text-xs text-[var(--ink-secondary)] ml-1">
-                            {item.rateUnit}
-                          </span>
-                          {item.liveInNote && (
-                            <span className="block text-xs font-mono text-[var(--ink-muted)] tabular-nums mt-0.5">
-                              {item.liveInNote}
-                            </span>
-                          )}
-                        </div>
-                        <span className="text-xs font-medium text-[var(--ink-secondary)]">
-                          {item.minShift}
-                        </span>
-                      </div>
-
-                      <ul className="space-y-2">
-                        {item.protocols.map((proto, idx) => (
-                          <motion.li
-                            key={proto}
-                            initial={prefersReducedMotion ? false : { opacity: 0, x: -6 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            transition={
-                              prefersReducedMotion
-                                ? { duration: 0 }
-                                : {
-                                    duration: 0.22,
-                                    delay: idx * 0.04,
-                                    ease: EASE_CLINICAL,
-                                  }
-                            }
-                            className="flex items-start gap-2 text-xs text-[var(--ink-primary)]"
-                          >
-                            <Check
-                              className="w-3.5 h-3.5 text-[var(--accent)] shrink-0 mt-0.5"
-                              aria-hidden="true"
-                            />
-                            <span>{proto}</span>
-                          </motion.li>
-                        ))}
-                      </ul>
-
-                      {item.isPhysicianConsult ? (
-                        <motion.div whileTap={{ scale: 0.97 }} className="w-full">
-                          <Link
-                            href="/doctors"
-                            className="group btn-primary w-full min-h-[48px] text-sm"
-                          >
-                            <span>Browse Specialists</span>
-                            <ArrowRight
-                              className="w-4 h-4 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1"
-                              aria-hidden="true"
-                            />
-                          </Link>
-                        </motion.div>
-                      ) : (
-                        <motion.button
-                          type="button"
-                          whileTap={{ scale: 0.97 }}
-                          onClick={() => onLoadIntoEstimator(item.id)}
-                          className="group btn-primary w-full min-h-[48px] text-sm"
-                        >
-                          <span>Load into Care Estimator</span>
-                          <ArrowUp className="w-4 h-4" aria-hidden="true" />
-                        </motion.button>
                       )}
                     </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+                    <span className="text-sm text-[var(--color-ink-2)]">
+                      {item.minShift}
+                    </span>
+                  </div>
+
+                  <ul className="space-y-2">
+                    {item.protocols.map((proto) => (
+                      <li
+                        key={proto}
+                        className="flex items-start gap-2.5 text-sm text-[var(--color-ink)]"
+                      >
+                        <Check
+                          className="w-4 h-4 text-[var(--color-accent-link)] shrink-0 mt-0.5"
+                          aria-hidden="true"
+                        />
+                        <span>{proto}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  {item.isPhysicianConsult ? (
+                    <Link href="/doctors" className="btn-primary w-full">
+                      Browse specialists
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => onLoadIntoEstimator(item.id)}
+                      className="btn-primary w-full"
+                    >
+                      Load into estimator
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
           );
         })}

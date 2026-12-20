@@ -1,27 +1,29 @@
 import type { Metadata } from "next";
-import { Newsreader, DM_Sans, IBM_Plex_Mono } from "next/font/google";
+import { Libre_Caslon_Display, Hanken_Grotesk, DM_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { Toaster } from "react-hot-toast";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
-const newsreader = Newsreader({
+const libreCaslonDisplay = Libre_Caslon_Display({
   subsets: ["latin"],
-  variable: "--font-display",
+  weight: ["400"],
+  variable: "--font-display-face",
   display: "swap",
 });
 
-const dMSans = DM_Sans({
+const hankenGrotesk = Hanken_Grotesk({
   subsets: ["latin"],
-  variable: "--font-sans",
+  weight: ["400", "500"],
+  variable: "--font-body-face",
   display: "swap",
 });
 
-const ibmPlexMono = IBM_Plex_Mono({
+const dmMono = DM_Mono({
   subsets: ["latin"],
-  variable: "--font-mono",
-  weight: ["100", "200", "300", "400", "500", "600", "700"],
+  weight: ["400", "500"],
+  variable: "--font-mono-face",
   display: "swap",
 });
 
@@ -38,7 +40,7 @@ const themeInitScript = `
 `;
 
 export const metadata: Metadata = {
-  title: "NewCare | In-Home Nursing, Caregiving & Specialist Care",
+  title: "NewCare | In-Home Nursing, Caregiving and Specialist Care",
   description:
     "RN-supervised in-home nursing, dementia and post-surgical care, and board-certified physician consultations across Greater New York and the Tri-State area.",
 };
@@ -53,7 +55,7 @@ export default function RootLayout({
       lang="en"
       data-theme="light"
       data-scroll-behavior="smooth"
-      className={`${newsreader.variable} ${dMSans.variable} ${ibmPlexMono.variable}`}
+      className={`${libreCaslonDisplay.variable} ${hankenGrotesk.variable} ${dmMono.variable}`}
       suppressHydrationWarning
     >
       <head>
@@ -69,17 +71,18 @@ export default function RootLayout({
           </a>
           <Toaster
             position="top-right"
-            containerStyle={{ top: 76, right: 16 }}
+            containerStyle={{ top: 84, right: 16 }}
             toastOptions={{
               duration: 4000,
               style: {
-                borderRadius: "6px",
+                borderRadius: "0px",
+                boxShadow: "none",
                 padding: "12px 16px",
                 fontSize: "0.875rem",
                 fontWeight: "500",
-                background: "var(--bg-surface)",
-                color: "var(--ink-primary)",
-                border: "1px solid var(--border-hairline)",
+                background: "var(--color-paper)",
+                color: "var(--color-ink)",
+                border: "1px solid var(--color-rule-ink)",
               },
             }}
           />

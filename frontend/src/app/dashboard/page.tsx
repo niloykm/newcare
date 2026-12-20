@@ -2,16 +2,10 @@
 
 import { useState, useEffect, useCallback, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { User, Stethoscope, ShieldCheck } from "lucide-react";
 import { useStore, RoleType } from "@/store/useStore";
 import PatientDashboardView from "@/components/dashboard/PatientDashboardView";
 import DoctorDashboardView from "@/components/dashboard/DoctorDashboardView";
 import AdminDashboardView from "@/components/dashboard/AdminDashboardView";
-import {
-  SHARED_PILL_SPRING,
-  TAB_PANEL_TRANSITION,
-} from "@/components/MotionPrimitives";
 
 function TabParamSync({ onTab }: { onTab: (tab: RoleType) => void }) {
   const searchParams = useSearchParams();
@@ -24,9 +18,14 @@ function TabParamSync({ onTab }: { onTab: (tab: RoleType) => void }) {
   return null;
 }
 
+const PORTAL_TABS: Array<{ id: RoleType; label: string }> = [
+  { id: "patient", label: "Patient portal" },
+  { id: "doctor", label: "Physician desk" },
+  { id: "admin", label: "Clinic administration" },
+];
+
 export default function DashboardPage() {
   const router = useRouter();
-  const prefersReducedMotion = useReducedMotion();
   const { setCurrentRole } = useStore();
   const [activeTab, setActiveTab] = useState<RoleType>("patient");
 
@@ -45,80 +44,51 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)] py-8 pb-20">
+    <div className="min-h-screen bg-[var(--color-paper)] text-[var(--color-ink)] py-10 pb-20">
       <Suspense fallback={null}>
         <TabParamSync onTab={handleTabSync} />
       </Suspense>
 
       <div className="container">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 pb-5 border-b border-[var(--border-hairline)]">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--accent)] mb-1.5">
-              Clinical Operations
-            </p>
-            <h1 className="font-display text-2xl sm:text-3xl font-normal tracking-[-0.02em] text-[var(--ink-primary)]">
-              NewCare Portals
-            </h1>
-            <p className="text-sm text-[var(--ink-secondary)] mt-1">
-              Switch between Patient Portal, Physician Desk, and Clinic Administration views.
-            </p>
-          </div>
-
-          <div
-            role="tablist"
-            aria-label="Portal views"
-            className="inline-flex flex-wrap rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-1 self-start md:self-auto"
-          >
-            {[
-              { id: "patient" as RoleType, label: "Patient Portal", icon: User },
-              { id: "doctor" as RoleType, label: "Physician Desk", icon: Stethoscope },
-              { id: "admin" as RoleType, label: "Clinic Admin", icon: ShieldCheck },
-            ].map(({ id, label, icon: Icon }) => {
-              const isActive = activeTab === id;
-              return (
-                <button
-                  key={id}
-                  role="tab"
-                  aria-selected={isActive}
-                  type="button"
-                  onClick={() => handleTabSwitch(id)}
-                  className={`relative min-h-[44px] inline-flex items-center gap-2 px-3.5 text-xs font-semibold rounded transition-colors duration-200 cursor-pointer ${
-                    isActive
-                      ? "text-[var(--accent-foreground)]"
-                      : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
-                  }`}
-                >
-                  {isActive && (
-                    <motion.span
-                      layoutId="portal-tab-pill"
-                      transition={
-                        prefersReducedMotion ? { duration: 0 } : SHARED_PILL_SPRING
-                      }
-                      className="absolute inset-0 rounded bg-[var(--accent)]"
-                      aria-hidden="true"
-                    />
-                  )}
-                  <Icon className="relative z-10 w-3.5 h-3.5" aria-hidden="true" />
-                  <span className="relative z-10">{label}</span>
-                </button>
-              );
-            })}
-          </div>
+        <div className="pb-6">
+          <h1 className="font-display text-[2.25rem] sm:text-[2.75rem] font-normal leading-[1.04] text-[var(--color-ink)]">
+            Clinical portals
+          </h1>
+          <p className="text-base text-[var(--color-muted)] mt-2 max-w-[54ch]">
+            Switch between the patient portal, physician clinical desk, and clinic administration ledger.
+          </p>
         </div>
 
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={activeTab}
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
-            transition={prefersReducedMotion ? { duration: 0 } : TAB_PANEL_TRANSITION}
-          >
-            {activeTab === "patient" && <PatientDashboardView />}
-            {activeTab === "doctor" && <DoctorDashboardView />}
-            {activeTab === "admin" && <AdminDashboardView />}
-          </motion.div>
-        </AnimatePresence>
+        {/* Flat ink-ruled portal tab strip */}
+        <div
+          role="tablist"
+          aria-label="Portal views"
+          className="border-b-2 border-[var(--color-rule-ink)] flex flex-nowrap overflow-x-auto gap-5 sm:gap-7 mb-10 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {PORTAL_TABS.map(({ id, label }) => {
+            const isActive = activeTab === id;
+            return (
+              <button
+                key={id}
+                role="tab"
+                aria-selected={isActive}
+                type="button"
+                onClick={() => handleTabSwitch(id)}
+                className={`shrink-0 min-h-[48px] pb-3 -mb-[2px] border-b-2 text-sm sm:text-[15px] font-medium whitespace-nowrap cursor-pointer transition-colors ${
+                  isActive
+                    ? "border-[var(--color-accent-link)] text-[var(--color-ink)]"
+                    : "border-transparent text-[var(--color-muted)] hover:text-[var(--color-ink)]"
+                }`}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+
+        {activeTab === "patient" && <PatientDashboardView />}
+        {activeTab === "doctor" && <DoctorDashboardView />}
+        {activeTab === "admin" && <AdminDashboardView />}
       </div>
     </div>
   );

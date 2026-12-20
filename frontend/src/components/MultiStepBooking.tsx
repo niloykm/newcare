@@ -1,22 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import {
-  Star,
-  ShieldCheck,
-  MapPin,
-  Calendar,
-  Clock,
-  Video,
-  CheckCircle2,
-  ArrowRight,
-  ArrowLeft,
-  Download,
-} from "lucide-react";
+import { Check, MapPin, Video, Download, Calendar } from "lucide-react";
 import toast from "react-hot-toast";
 import { DoctorProfile } from "@/data/doctorsData";
 import { useStore, ConsultationType, StoredAppointment } from "@/store/useStore";
@@ -26,7 +14,6 @@ import {
   validatePhone,
   validateRequiredText,
 } from "@/lib/validation";
-import { EASE_CLINICAL, SHARED_PILL_SPRING } from "@/lib/motion";
 
 interface MultiStepBookingProps {
   doctor: DoctorProfile;
@@ -35,15 +22,33 @@ interface MultiStepBookingProps {
 type IntakeField = "patientName" | "patientEmail" | "patientPhone";
 
 const COMMON_SYMPTOMS = [
-  "Blood Pressure Review",
-  "Preventive Annual Visit",
-  "Medication Review",
-  "Post-Op Follow-up",
-  "Persistent Fatigue",
-  "Skin Irritation",
-  "Joint / Mobility Pain",
-  "Headache / Migraine",
+  "Blood pressure review",
+  "Preventive annual visit",
+  "Medication review",
+  "Post-op follow-up",
+  "Persistent fatigue",
+  "Skin irritation",
+  "Joint or mobility pain",
+  "Headache or migraine",
 ];
+
+const DEFAULT_TIME_SLOTS = [
+  "09:30 AM",
+  "10:30 AM",
+  "11:30 AM",
+  "02:00 PM",
+  "03:30 PM",
+  "04:30 PM",
+  "05:15 PM",
+];
+
+function getInitials(name: string): string {
+  const cleaned = name.replace(/^dr\.?\s+/i, "").trim();
+  if (!cleaned) return "MD";
+  const parts = cleaned.split(/\s+/).filter(Boolean);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
 
 function getUpcomingDays(count = 7) {
   const days = [];
@@ -74,21 +79,29 @@ function getUpcomingDays(count = 7) {
 
 export default function MultiStepBooking({ doctor }: MultiStepBookingProps) {
   const searchParams = useSearchParams();
-  const prefersReducedMotion = useReducedMotion();
   const { addAppointment } = useStore();
 
-  const days = getUpcomingDays(7);
-  const initialSlot = searchParams?.get("slot") || doctor.availableSlots[0] || "10:30 AM";
+  const days = useMemo(() => getUpcomingDays(7), []);
+  const urlSlot = searchParams?.get("slot") || "";
+  const initialSlot = urlSlot || doctor.availableSlots[0] || "10:30 AM";
   const initialTypeParam = searchParams?.get("type");
   const initialType: ConsultationType =
     initialTypeParam === "HD Video Consultation"
       ? "HD Video Consultation"
       : "In-Clinic Visit";
 
+  const [imgError, setImgError] = useState(false);
   const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [consultationType, setConsultationType] = useState<ConsultationType>(initialType);
+  const [consultationType, setConsultationType] =
+    useState<ConsultationType>(initialType);
   const [selectedDayIndex, setSelectedDayIndex] = useState(0);
   const [selectedSlot, setSelectedSlot] = useState(initialSlot);
+  const [lastUrlSlot, setLastUrlSlot] = useState(urlSlot);
+
+  if (urlSlot && urlSlot !== lastUrlSlot) {
+    setLastUrlSlot(urlSlot);
+    setSelectedSlot(urlSlot);
+  }
 
   const [patientName, setPatientName] = useState("Hannah Morales");
   const [patientEmail, setPatientEmail] = useState("hannah.morales@example.com");
@@ -113,24 +126,28 @@ export default function MultiStepBooking({ doctor }: MultiStepBookingProps) {
       cancelled = true;
     };
   }, []);
+
   const [patientAge, setPatientAge] = useState("38");
   const [patientGender, setPatientGender] = useState("Female");
   const [reason, setReason] = useState(
     "Preventive consultation and care-plan review"
   );
-  const [symptoms, setSymptoms] = useState<string[]>(["Preventive Annual Visit"]);
+  const [symptoms, setSymptoms] = useState<string[]>([
+    "Preventive annual visit",
+  ]);
   const [errors, setErrors] = useState<FieldErrors<IntakeField>>({});
-  const [confirmedBooking, setConfirmedBooking] = useState<StoredAppointment | null>(null);
+  const [confirmedBooking, setConfirmedBooking] =
+    useState<StoredAppointment | null>(null);
 
-  const availableTimeSlots = [
-    "09:30 AM",
-    "10:30 AM",
-    "11:30 AM",
-    "02:00 PM",
-    "03:30 PM",
-    "04:30 PM",
-    "05:15 PM",
-  ];
+  // Merge URL slot + doctor's own slots + default slots, preserving order & uniqueness
+  const availableTimeSlots = useMemo(() => {
+    const merged = [
+      ...(urlSlot ? [urlSlot] : []),
+      ...(doctor.availableSlots || []),
+      ...DEFAULT_TIME_SLOTS,
+    ];
+    return Array.from(new Set(merged.filter(Boolean)));
+  }, [urlSlot, doctor.availableSlots]);
 
   const toggleSymptom = (item: string) => {
     setSymptoms((prev) =>
@@ -212,14 +229,16 @@ export default function MultiStepBooking({ doctor }: MultiStepBookingProps) {
       "PRODID:-//NewCare Health//Appointments//EN",
       "BEGIN:VEVENT",
       `SUMMARY:Appointment with ${doctor.name} (${confirmedBooking.consultationType})`,
-      `DESCRIPTION:Booking ${confirmedBooking.bookingId} — ${confirmedBooking.reason}`,
+      `DESCRIPTION:Booking ${confirmedBooking.bookingId}, ${confirmedBooking.reason}`,
       `LOCATION:${doctor.hospitalName}`,
       "STATUS:CONFIRMED",
       "END:VEVENT",
       "END:VCALENDAR",
     ].join("\r\n");
 
-    const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
+    const blob = new Blob([icsContent], {
+      type: "text/calendar;charset=utf-8",
+    });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
@@ -231,141 +250,159 @@ export default function MultiStepBooking({ doctor }: MultiStepBookingProps) {
     toast.success("Calendar invite (.ics) downloaded.");
   };
 
+  const rawAvatarUrl = doctor.avatarUrl || doctor.image || "";
+  const showMonogram = !rawAvatarUrl || imgError;
+
   return (
-    <div className="max-w-3xl mx-auto">
-      {/* Clinician Summary */}
-      <div className="card p-5 mb-6 flex flex-col sm:flex-row items-start sm:items-center gap-4">
-        <div className="relative w-18 h-18 rounded-lg overflow-hidden border border-[var(--border-hairline)] bg-[var(--bg-subtle)] shrink-0">
-          <Image
-            src={doctor.avatarUrl || doctor.image}
-            alt={doctor.name}
-            fill
-            sizes="72px"
-            className="object-cover object-top"
-            unoptimized
-          />
-        </div>
-
-        <div className="flex-1 min-w-0">
-          <div className="flex flex-wrap items-center gap-2 mb-1">
-            <span className="text-xs font-semibold text-[var(--accent)]">
-              {doctor.specialty}
-            </span>
-            <span className="text-[var(--border-strong)]">·</span>
-            <span className="inline-flex items-center gap-1 text-xs font-mono font-medium text-[var(--success)]">
-              <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-              {doctor.license}
-            </span>
-          </div>
-
-          <h1 className="font-display text-2xl font-normal tracking-[-0.02em] text-[var(--ink-primary)]">
-            {doctor.name}
-          </h1>
-          <p className="text-xs text-[var(--ink-secondary)] mt-0.5">
-            {doctor.degree} · {doctor.hospitalName}
-          </p>
-
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs text-[var(--ink-secondary)]">
-            <span className="inline-flex items-center gap-1">
-              <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" aria-hidden="true" />
-              <strong className="font-mono text-[var(--ink-primary)] tabular-nums">
-                {doctor.rating.toFixed(1)}
-              </strong>
-              <span className="font-mono tabular-nums">({doctor.reviewsCount} reviews)</span>
-            </span>
-            <span className="font-mono tabular-nums">{doctor.experienceYears} yrs experience</span>
-            <span className="font-mono font-semibold text-[var(--ink-primary)] tabular-nums">
-              ${doctor.consultationFee} / visit
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* 3-Step Indicator */}
-      <ol className="grid grid-cols-3 gap-2 sm:gap-2.5 mb-6">
-        {[
-          { num: 1, label: "Schedule", sub: "Format & time" },
-          { num: 2, label: "Intake", sub: "Patient info" },
-          { num: 3, label: "Confirm", sub: "Digital pass" },
-        ].map((s) => {
-          const isActive = step === s.num;
-          const isDone = step > s.num;
-          return (
-            <li
-              key={s.num}
-              className={`p-2.5 sm:p-3 rounded-lg border flex flex-col sm:flex-row items-center text-center sm:text-left gap-1.5 sm:gap-2.5 transition-colors ${
-                isActive
-                  ? "bg-[var(--bg-surface)] border-[var(--accent)]"
-                  : isDone
-                    ? "bg-[var(--success-bg)] border-[var(--success-border)]"
-                    : "bg-[var(--bg-subtle)] border-[var(--border-hairline)]"
-              }`}
+    <div className="border-t-2 border-[var(--color-rule-ink)] pt-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-0 items-start">
+      {/* Left: Clinician Dossier & Ruled Credentials Ledger */}
+      <aside className="lg:col-span-4 lg:pr-10 min-w-0">
+        <div className="loom-photo relative w-[104px] h-[104px] overflow-hidden bg-[var(--color-paper-2)] mb-5">
+          {showMonogram ? (
+            <div
+              aria-label={doctor.name}
+              className="w-full h-full flex items-center justify-center bg-[var(--color-paper-3)] text-[var(--color-ink)] font-display text-3xl select-none border border-[var(--color-rule)]"
             >
-              <span
-                className={`w-6 h-6 rounded-full flex items-center justify-center font-mono text-xs font-semibold shrink-0 tabular-nums ${
-                  isDone
-                    ? "bg-[var(--success)] text-white"
-                    : isActive
-                      ? "bg-[var(--accent)] text-[var(--accent-foreground)]"
-                      : "bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--ink-muted)]"
+              {getInitials(doctor.name)}
+            </div>
+          ) : (
+            <Image
+              src={rawAvatarUrl}
+              alt={doctor.name}
+              fill
+              sizes="104px"
+              loading="eager"
+              className="object-cover object-top"
+              onError={() => setImgError(true)}
+              unoptimized
+            />
+          )}
+        </div>
+
+        <h1 className="font-display text-[2rem] sm:text-[2.375rem] font-normal leading-[1.06] text-[var(--color-ink)]">
+          {doctor.name}
+        </h1>
+        <p className="text-base font-medium text-[var(--color-ink-2)] mt-1.5">
+          {doctor.specialty}
+        </p>
+
+        {doctor.about && (
+          <p className="text-sm text-[var(--color-ink-2)] leading-[1.6] mt-4 max-w-[44ch]">
+            {doctor.about}
+          </p>
+        )}
+
+        <dl className="mt-6 border-t-2 border-[var(--color-rule-ink)] divide-y divide-[var(--color-rule)] border-b border-[var(--color-rule)] text-sm">
+          <div className="py-3 flex justify-between gap-4">
+            <dt className="text-[var(--color-muted)]">License</dt>
+            <dd className="font-mono text-[var(--color-ink)] tabular-nums text-right">
+              {doctor.license}
+            </dd>
+          </div>
+          <div className="py-3 flex justify-between gap-4">
+            <dt className="text-[var(--color-muted)]">Credentials</dt>
+            <dd className="text-[var(--color-ink)] text-right">{doctor.degree}</dd>
+          </div>
+          <div className="py-3 flex justify-between gap-4">
+            <dt className="text-[var(--color-muted)]">Practice</dt>
+            <dd className="text-[var(--color-ink)] text-right">
+              {doctor.hospitalName}
+            </dd>
+          </div>
+          <div className="py-3 flex justify-between gap-4">
+            <dt className="text-[var(--color-muted)]">Experience</dt>
+            <dd className="text-[var(--color-ink)] text-right">
+              <span className="font-mono tabular-nums">
+                {doctor.experienceYears}
+              </span>{" "}
+              years
+            </dd>
+          </div>
+          <div className="py-3 flex justify-between gap-4">
+            <dt className="text-[var(--color-muted)]">Rating</dt>
+            <dd className="text-[var(--color-ink)] text-right">
+              <span className="font-mono tabular-nums">
+                {doctor.rating.toFixed(1)}
+              </span>{" "}
+              ({doctor.reviewsCount} reviews)
+            </dd>
+          </div>
+          <div className="py-3 flex justify-between gap-4">
+            <dt className="text-[var(--color-muted)]">Consultation fee</dt>
+            <dd className="font-mono font-medium text-[var(--color-ink)] tabular-nums text-right">
+              ${doctor.consultationFee}
+            </dd>
+          </div>
+        </dl>
+      </aside>
+
+      {/* Right: Flat Stepped Booking Sheet */}
+      <div className="lg:col-span-8 lg:pl-10 lg:border-l-2 lg:border-[var(--color-rule-ink)] min-w-0">
+        {/* Flat 3-column horizontal step bar */}
+        <ol className="border-b border-[var(--color-rule)] grid grid-cols-3 mb-8">
+          {[
+            { num: 1, index: "01", label: "Schedule" },
+            { num: 2, index: "02", label: "Patient intake" },
+            { num: 3, index: "03", label: "Confirmation" },
+          ].map((s) => {
+            const isActive = step === s.num;
+            const isDone = step > s.num;
+            return (
+              <li
+                key={s.num}
+                className={`pb-3 pr-2 border-b-2 -mb-[1px] flex items-center gap-2 text-sm ${
+                  isActive
+                    ? "border-[var(--color-accent-link)] text-[var(--color-ink)] font-medium"
+                    : isDone
+                      ? "border-[var(--color-ok)] text-[var(--color-ink)]"
+                      : "border-transparent text-[var(--color-muted)]"
                 }`}
               >
-                {isDone ? <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" /> : s.num}
-              </span>
-              <div className="min-w-0">
-                <p className="text-xs font-semibold text-[var(--ink-primary)]">
-                  {s.label}
-                </p>
-                <p className="text-[11px] text-[var(--ink-muted)] hidden sm:block truncate">
-                  {s.sub}
-                </p>
-              </div>
-            </li>
-          );
-        })}
-      </ol>
+                {isDone ? (
+                  <Check
+                    className="w-4 h-4 text-[var(--color-ok)] shrink-0"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <span className="font-mono text-xs tabular-nums shrink-0">
+                    {s.index}
+                  </span>
+                )}
+                <span className="truncate">{s.label}</span>
+              </li>
+            );
+          })}
+        </ol>
 
-      {/* Multi-Step Panel */}
-      <AnimatePresence mode="wait" initial={false}>
         {/* Step 1: Modality, Date & Time */}
         {step === 1 && (
-          <motion.div
-            key="step-1"
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
-            transition={
-              prefersReducedMotion
-                ? { duration: 0 }
-                : { duration: 0.22, ease: EASE_CLINICAL }
-            }
-            className="card p-5 sm:p-6 space-y-6"
-          >
+          <div className="space-y-8">
             <div>
-              <h2 className="font-display text-xl font-medium tracking-[-0.015em] text-[var(--ink-primary)]">
-                Select Visit Format &amp; Time
+              <h2 className="font-display text-[1.75rem] sm:text-[2rem] font-normal leading-[1.08] text-[var(--color-ink)]">
+                Select visit format and time
               </h2>
-              <p className="text-xs text-[var(--ink-secondary)] mt-1">
-                Choose an in-clinic visit or encrypted video consultation with {doctor.name}.
+              <p className="text-sm text-[var(--color-ink-2)] mt-1.5">
+                Choose an in-clinic visit or encrypted video consultation with{" "}
+                {doctor.name}.
               </p>
             </div>
 
             <fieldset>
-              <legend className="block text-xs font-semibold text-[var(--ink-primary)] mb-2">
-                Consultation Format
+              <legend className="block text-sm font-medium text-[var(--color-ink)] mb-2.5">
+                Consultation format
               </legend>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 border border-[var(--color-field-edge)] divide-y sm:divide-y-0 sm:divide-x divide-[var(--color-field-edge)]">
                 {(
                   [
                     {
                       type: "In-Clinic Visit" as ConsultationType,
-                      title: "In-Clinic Visit",
+                      title: "In-clinic visit",
                       desc: doctor.hospitalName,
                       icon: MapPin,
                     },
                     {
                       type: "HD Video Consultation" as ConsultationType,
-                      title: "Telehealth Video",
+                      title: "Telehealth video",
                       desc: "Encrypted browser video room",
                       icon: Video,
                     },
@@ -373,175 +410,146 @@ export default function MultiStepBooking({ doctor }: MultiStepBookingProps) {
                 ).map(({ type, title, desc, icon: Icon }) => {
                   const selected = consultationType === type;
                   return (
-                    <motion.button
+                    <button
                       key={type}
                       type="button"
-                      whileTap={{ scale: 0.98 }}
                       aria-pressed={selected}
                       onClick={() => setConsultationType(type)}
-                      className={`p-4 min-h-[64px] rounded-lg border text-left transition-colors duration-200 flex items-start gap-3 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
+                      className={`p-4 min-h-[72px] text-left flex items-start gap-3 cursor-pointer transition-colors ${
                         selected
-                          ? "border-[var(--accent)] bg-[var(--accent-soft)]"
-                          : "border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:border-[var(--accent-border)]"
+                          ? "bg-[var(--color-accent)] text-[var(--color-accent-ink)]"
+                          : "bg-[var(--color-paper)] text-[var(--color-ink)] hover:bg-[var(--color-paper-2)]"
                       }`}
                     >
-                      <Icon
-                        className={`w-5 h-5 shrink-0 mt-0.5 transition-colors duration-200 ${
-                          selected ? "text-[var(--accent)]" : "text-[var(--ink-muted)]"
-                        }`}
-                        aria-hidden="true"
-                      />
+                      <Icon className="w-4 h-4 shrink-0 mt-1" aria-hidden="true" />
                       <div>
-                        <p className="text-sm font-semibold text-[var(--ink-primary)]">
-                          {title}
-                        </p>
-                        <p className="text-xs text-[var(--ink-secondary)] mt-0.5">
+                        <p className="text-sm font-medium">{title}</p>
+                        <p
+                          className={`text-xs mt-0.5 ${
+                            selected
+                              ? "text-[var(--color-accent-ink)] opacity-85"
+                              : "text-[var(--color-muted)]"
+                          }`}
+                        >
                           {desc}
                         </p>
                       </div>
-                    </motion.button>
+                    </button>
                   );
                 })}
               </div>
             </fieldset>
 
             <fieldset>
-              <legend className="block text-xs font-semibold text-[var(--ink-primary)] mb-2">
-                Select Date
+              <legend className="block text-sm font-medium text-[var(--color-ink)] mb-2.5">
+                Select date
               </legend>
-              <div className="grid grid-cols-4 sm:grid-cols-7 gap-2">
+              <div className="grid grid-cols-4 sm:grid-cols-7 border-t border-l border-[var(--color-field-edge)]">
                 {days.map((d, index) => {
                   const isSelected = selectedDayIndex === index;
                   return (
-                    <motion.button
+                    <button
                       key={d.label}
                       type="button"
-                      whileTap={{ scale: 0.97 }}
                       aria-pressed={isSelected}
                       onClick={() => setSelectedDayIndex(index)}
-                      className={`relative overflow-hidden min-h-[64px] py-2 px-1.5 rounded-md border text-center transition-colors duration-200 flex flex-col items-center justify-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
+                      className={`min-h-[68px] py-2 px-1 text-center flex flex-col items-center justify-center border-r border-b border-[var(--color-field-edge)] cursor-pointer transition-colors ${
                         isSelected
-                          ? "border-[var(--accent)] text-[var(--accent-foreground)]"
-                          : "bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:border-[var(--accent-border)]"
+                          ? "bg-[var(--color-accent)] text-[var(--color-accent-ink)]"
+                          : "bg-[var(--color-paper)] text-[var(--color-ink)] hover:bg-[var(--color-paper-2)]"
                       }`}
                     >
-                      {isSelected && (
-                        <motion.span
-                          layoutId="booking-date-pill"
-                          transition={
-                            prefersReducedMotion ? { duration: 0 } : SHARED_PILL_SPRING
-                          }
-                          className="absolute inset-0 bg-[var(--accent)]"
-                          aria-hidden="true"
-                        />
-                      )}
-                      <span className="relative z-10 text-[11px] font-medium opacity-85">
+                      <span
+                        className={`text-xs ${
+                          isSelected
+                            ? "text-[var(--color-accent-ink)] opacity-85"
+                            : "text-[var(--color-muted)]"
+                        }`}
+                      >
                         {d.dayName}
                       </span>
-                      <span className="relative z-10 font-mono text-base font-semibold tabular-nums">
+                      <span className="font-mono text-base font-medium tabular-nums">
                         {d.dayNumber}
                       </span>
-                      <span className="relative z-10 text-[10px] opacity-85">
+                      <span
+                        className={`text-xs ${
+                          isSelected
+                            ? "text-[var(--color-accent-ink)] opacity-85"
+                            : "text-[var(--color-muted)]"
+                        }`}
+                      >
                         {d.month}
                       </span>
-                    </motion.button>
+                    </button>
                   );
                 })}
               </div>
             </fieldset>
 
             <fieldset>
-              <legend className="block text-xs font-semibold text-[var(--ink-primary)] mb-2">
-                Available Times ({days[selectedDayIndex].label})
+              <legend className="block text-sm font-medium text-[var(--color-ink)] mb-2.5">
+                Available times ({days[selectedDayIndex].label})
               </legend>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {availableTimeSlots.map((slot) => {
                   const isSelected = selectedSlot === slot;
                   return (
-                    <motion.button
+                    <button
                       key={slot}
                       type="button"
-                      whileTap={{ scale: 0.97 }}
                       aria-pressed={isSelected}
                       onClick={() => setSelectedSlot(slot)}
-                      className={`relative overflow-hidden min-h-[44px] px-3 rounded-full border font-mono text-xs font-semibold tabular-nums transition-colors duration-200 flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
+                      className={`min-h-[48px] px-3 border font-mono text-sm font-medium tabular-nums transition-colors flex items-center justify-center cursor-pointer whitespace-nowrap ${
                         isSelected
-                          ? "border-[var(--accent)] text-[var(--accent-foreground)]"
-                          : "bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--ink-primary)] hover:border-[var(--accent-border)]"
+                          ? "bg-[var(--color-accent)] border-[var(--color-accent)] text-[var(--color-accent-ink)]"
+                          : "bg-[var(--color-paper)] border-[var(--color-field-edge)] text-[var(--color-ink)] hover:border-[var(--color-accent-link)] hover:text-[var(--color-accent-link)]"
                       }`}
                     >
-                      {isSelected && (
-                        <motion.span
-                          layoutId="booking-slot-pill"
-                          transition={
-                            prefersReducedMotion ? { duration: 0 } : SHARED_PILL_SPRING
-                          }
-                          className="absolute inset-0 bg-[var(--accent)]"
-                          aria-hidden="true"
-                        />
-                      )}
-                      <Clock className="relative z-10 w-3.5 h-3.5 opacity-80" aria-hidden="true" />
-                      <span className="relative z-10">{slot}</span>
-                    </motion.button>
+                      {slot}
+                    </button>
                   );
                 })}
               </div>
             </fieldset>
 
-            <div className="pt-4 border-t border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <p className="text-xs text-[var(--ink-secondary)]">
-                Fee:{" "}
-                <strong className="font-mono text-[var(--ink-primary)] tabular-nums">
+            <div className="pt-6 border-t border-[var(--color-rule)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <p className="text-sm text-[var(--color-ink-2)]">
+                Fee{" "}
+                <strong className="font-mono font-medium text-[var(--color-ink)] tabular-nums">
                   ${doctor.consultationFee}
-                </strong>{" "}
-                · Free reschedule up to 24h prior
+                </strong>
+                , free reschedule up to 24h prior.
               </p>
-              <motion.button
+              <button
                 type="button"
-                whileTap={{ scale: 0.97 }}
                 onClick={() => setStep(2)}
-                className="btn-primary group px-5 min-h-[44px]"
+                className="btn-primary whitespace-nowrap"
               >
-                <span>Continue to Patient Info</span>
-                <ArrowRight
-                  className="w-4 h-4 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1"
-                  aria-hidden="true"
-                />
-              </motion.button>
+                Continue to intake
+              </button>
             </div>
-          </motion.div>
+          </div>
         )}
 
         {/* Step 2: Patient Intake */}
         {step === 2 && (
-          <motion.div
-            key="step-2"
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
-            transition={
-              prefersReducedMotion
-                ? { duration: 0 }
-                : { duration: 0.22, ease: EASE_CLINICAL }
-            }
-            className="card p-5 sm:p-6 space-y-5"
-          >
+          <div className="space-y-6">
             <div>
-              <h2 className="font-display text-xl font-medium tracking-[-0.015em] text-[var(--ink-primary)]">
-                Patient Intake Details
+              <h2 className="font-display text-[1.75rem] sm:text-[2rem] font-normal leading-[1.08] text-[var(--color-ink)]">
+                Patient intake details
               </h2>
-              <p className="text-xs text-[var(--ink-secondary)] mt-1">
+              <p className="text-sm text-[var(--color-ink-2)] mt-1.5">
                 Confirm contact information and visit objective for {doctor.name}.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div>
                 <label
                   htmlFor="patient-name"
-                  className="block text-xs font-semibold text-[var(--ink-primary)] mb-1"
+                  className="block text-sm font-medium text-[var(--color-ink)] mb-1.5"
                 >
-                  Patient Full Name *
+                  Patient full name
                 </label>
                 <input
                   id="patient-name"
@@ -549,16 +557,19 @@ export default function MultiStepBooking({ doctor }: MultiStepBookingProps) {
                   value={patientName}
                   onChange={(e) => {
                     setPatientName(e.target.value);
-                    if (errors.patientName) setErrors({ ...errors, patientName: undefined });
+                    if (errors.patientName)
+                      setErrors({ ...errors, patientName: undefined });
                   }}
                   aria-invalid={Boolean(errors.patientName)}
-                  aria-describedby={errors.patientName ? "booking-name-error" : undefined}
+                  aria-describedby={
+                    errors.patientName ? "booking-name-error" : undefined
+                  }
                   className="input"
                 />
                 {errors.patientName && (
                   <p
                     id="booking-name-error"
-                    className="text-xs text-[var(--danger)] mt-1"
+                    className="text-sm text-[var(--color-error)] mt-1"
                   >
                     {errors.patientName}
                   </p>
@@ -568,9 +579,9 @@ export default function MultiStepBooking({ doctor }: MultiStepBookingProps) {
               <div>
                 <label
                   htmlFor="patient-email"
-                  className="block text-xs font-semibold text-[var(--ink-primary)] mb-1"
+                  className="block text-sm font-medium text-[var(--color-ink)] mb-1.5"
                 >
-                  Email Address *
+                  Email address
                 </label>
                 <input
                   id="patient-email"
@@ -578,16 +589,19 @@ export default function MultiStepBooking({ doctor }: MultiStepBookingProps) {
                   value={patientEmail}
                   onChange={(e) => {
                     setPatientEmail(e.target.value);
-                    if (errors.patientEmail) setErrors({ ...errors, patientEmail: undefined });
+                    if (errors.patientEmail)
+                      setErrors({ ...errors, patientEmail: undefined });
                   }}
                   aria-invalid={Boolean(errors.patientEmail)}
-                  aria-describedby={errors.patientEmail ? "booking-email-error" : undefined}
+                  aria-describedby={
+                    errors.patientEmail ? "booking-email-error" : undefined
+                  }
                   className="input"
                 />
                 {errors.patientEmail && (
                   <p
                     id="booking-email-error"
-                    className="text-xs text-[var(--danger)] mt-1"
+                    className="text-sm text-[var(--color-error)] mt-1"
                   >
                     {errors.patientEmail}
                   </p>
@@ -597,9 +611,9 @@ export default function MultiStepBooking({ doctor }: MultiStepBookingProps) {
               <div>
                 <label
                   htmlFor="patient-phone"
-                  className="block text-xs font-semibold text-[var(--ink-primary)] mb-1"
+                  className="block text-sm font-medium text-[var(--color-ink)] mb-1.5"
                 >
-                  Phone Number *
+                  Phone number
                 </label>
                 <input
                   id="patient-phone"
@@ -607,27 +621,30 @@ export default function MultiStepBooking({ doctor }: MultiStepBookingProps) {
                   value={patientPhone}
                   onChange={(e) => {
                     setPatientPhone(e.target.value);
-                    if (errors.patientPhone) setErrors({ ...errors, patientPhone: undefined });
+                    if (errors.patientPhone)
+                      setErrors({ ...errors, patientPhone: undefined });
                   }}
                   aria-invalid={Boolean(errors.patientPhone)}
-                  aria-describedby={errors.patientPhone ? "booking-phone-error" : undefined}
+                  aria-describedby={
+                    errors.patientPhone ? "booking-phone-error" : undefined
+                  }
                   className="input"
                 />
                 {errors.patientPhone && (
                   <p
                     id="booking-phone-error"
-                    className="text-xs text-[var(--danger)] mt-1"
+                    className="text-sm text-[var(--color-error)] mt-1"
                   >
                     {errors.patientPhone}
                   </p>
                 )}
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label
                     htmlFor="patient-age"
-                    className="block text-xs font-semibold text-[var(--ink-primary)] mb-1"
+                    className="block text-sm font-medium text-[var(--color-ink)] mb-1.5"
                   >
                     Age
                   </label>
@@ -644,7 +661,7 @@ export default function MultiStepBooking({ doctor }: MultiStepBookingProps) {
                 <div>
                   <label
                     htmlFor="patient-gender"
-                    className="block text-xs font-semibold text-[var(--ink-primary)] mb-1"
+                    className="block text-sm font-medium text-[var(--color-ink)] mb-1.5"
                   >
                     Gender
                   </label>
@@ -665,170 +682,149 @@ export default function MultiStepBooking({ doctor }: MultiStepBookingProps) {
             <div>
               <label
                 htmlFor="visit-reason"
-                className="block text-xs font-semibold text-[var(--ink-primary)] mb-1"
+                className="block text-sm font-medium text-[var(--color-ink)] mb-1.5"
               >
-                Reason for Visit
+                Reason for visit
               </label>
               <textarea
                 id="visit-reason"
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 rows={3}
-                className="input py-2 resize-y"
+                className="input py-2.5 resize-y"
               />
             </div>
 
             <div>
-              <span className="block text-xs font-semibold text-[var(--ink-primary)] mb-2">
-                Relevant Topics (Optional)
+              <span className="block text-sm font-medium text-[var(--color-ink)] mb-2.5">
+                Relevant topics (optional)
               </span>
               <div className="flex flex-wrap gap-2">
                 {COMMON_SYMPTOMS.map((item) => {
                   const active = symptoms.includes(item);
                   return (
-                    <motion.button
+                    <button
                       key={item}
                       type="button"
-                      whileTap={{ scale: 0.97 }}
                       aria-pressed={active}
                       onClick={() => toggleSymptom(item)}
-                      className={`min-h-[44px] px-3.5 py-2 rounded-full text-xs font-medium border transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
+                      className={`min-h-[44px] px-3.5 text-sm font-medium border transition-colors cursor-pointer ${
                         active
-                          ? "bg-[var(--accent)] text-[var(--accent-foreground)] border-[var(--accent)]"
-                          : "bg-[var(--bg-subtle)] text-[var(--ink-secondary)] border-[var(--border-hairline)] hover:border-[var(--accent-border)] hover:text-[var(--ink-primary)]"
+                          ? "bg-[var(--color-accent)] text-[var(--color-accent-ink)] border-[var(--color-accent)]"
+                          : "bg-[var(--color-paper)] text-[var(--color-ink-2)] border-[var(--color-field-edge)] hover:border-[var(--color-ink)] hover:text-[var(--color-ink)]"
                       }`}
                     >
                       {item}
-                    </motion.button>
+                    </button>
                   );
                 })}
               </div>
             </div>
 
-            <div className="pt-4 border-t border-[var(--border-hairline)] flex items-center justify-between gap-3">
-              <motion.button
+            <div className="pt-6 border-t border-[var(--color-rule)] flex flex-wrap items-center justify-between gap-3">
+              <button
                 type="button"
-                whileTap={{ scale: 0.97 }}
                 onClick={() => setStep(1)}
-                className="btn-secondary group min-h-[44px]"
+                className="btn-secondary"
               >
-                <ArrowLeft
-                  className="w-4 h-4 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-x-1"
-                  aria-hidden="true"
-                />
-                <span>Back</span>
-              </motion.button>
-              <motion.button
+                Back
+              </button>
+              <button
                 type="button"
-                whileTap={{ scale: 0.97 }}
                 onClick={handleConfirmBooking}
-                className="btn-primary group px-5 min-h-[44px]"
+                className="btn-primary"
               >
-                <span>Confirm Appointment</span>
-                <ArrowRight
-                  className="w-4 h-4 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1"
-                  aria-hidden="true"
-                />
-              </motion.button>
+                Confirm appointment
+              </button>
             </div>
-          </motion.div>
+          </div>
         )}
 
-        {/* Step 3: Confirmation Pass */}
+        {/* Step 3: Confirmation Folio */}
         {step === 3 && confirmedBooking && (
-          <motion.div
-            key="step-3"
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
-            transition={
-              prefersReducedMotion
-                ? { duration: 0 }
-                : { duration: 0.24, ease: EASE_CLINICAL }
-            }
-            className="card p-5 sm:p-6 space-y-6"
-          >
-            <div className="flex items-start gap-3">
-              <span className="w-10 h-10 rounded-lg bg-[var(--success-bg)] border border-[var(--success-border)] text-[var(--success)] flex items-center justify-center shrink-0">
-                <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
+          <div className="space-y-6">
+            <div className="flex items-start gap-4 p-5 bg-[var(--color-ok-bg)] border border-[var(--color-ok-border)]">
+              <span className="w-8 h-8 bg-[var(--color-ok)] text-[var(--color-paper)] flex items-center justify-center shrink-0">
+                <Check className="w-4 h-4" aria-hidden="true" />
               </span>
               <div>
-                <h2 className="font-display text-xl font-medium text-[var(--ink-primary)]">
-                  Appointment Confirmed
+                <h2 className="font-display text-[1.75rem] font-normal leading-[1.08] text-[var(--color-ink)]">
+                  Appointment confirmed
                 </h2>
-                <p className="text-xs text-[var(--ink-secondary)] mt-0.5">
+                <p className="text-sm text-[var(--color-ink-2)] mt-1">
                   Confirmation ID{" "}
-                  <strong className="font-mono tabular-nums text-[var(--ink-primary)]">
+                  <strong className="font-mono font-medium tabular-nums text-[var(--color-ink)]">
                     {confirmedBooking.bookingId}
                   </strong>{" "}
-                  has been saved to your Patient Portal.
+                  has been saved to your patient portal.
                 </p>
               </div>
             </div>
 
-            <dl className="divide-y divide-[var(--border-hairline)] border border-[var(--border-hairline)] rounded-lg text-sm">
-              <div className="flex justify-between gap-4 px-4 py-3">
-                <dt className="text-[var(--ink-muted)]">Physician</dt>
-                <dd className="font-semibold text-[var(--ink-primary)] text-right">
+            <dl className="border-t-2 border-[var(--color-rule-ink)] divide-y divide-[var(--color-rule)] border-b border-[var(--color-rule)] text-sm">
+              <div className="flex justify-between gap-4 py-3.5">
+                <dt className="text-[var(--color-muted)]">Physician</dt>
+                <dd className="font-medium text-[var(--color-ink)] text-right">
                   {doctor.name} ({doctor.specialty})
                 </dd>
               </div>
-              <div className="flex justify-between gap-4 px-4 py-3">
-                <dt className="text-[var(--ink-muted)]">Schedule</dt>
-                <dd className="font-mono font-semibold text-[var(--accent)] tabular-nums text-right">
-                  {confirmedBooking.slotDate} at {confirmedBooking.slotTime}
+              <div className="flex justify-between gap-4 py-3.5">
+                <dt className="text-[var(--color-muted)]">Schedule</dt>
+                <dd className="font-mono font-medium text-[var(--color-accent-link)] tabular-nums text-right">
+                  {confirmedBooking.slotDate}, {confirmedBooking.slotTime}
                 </dd>
               </div>
-              <div className="flex justify-between gap-4 px-4 py-3">
-                <dt className="text-[var(--ink-muted)]">Format</dt>
-                <dd className="text-[var(--ink-primary)] text-right">
+              <div className="flex justify-between gap-4 py-3.5">
+                <dt className="text-[var(--color-muted)]">Format</dt>
+                <dd className="text-[var(--color-ink)] text-right">
                   {confirmedBooking.consultationType}
                 </dd>
               </div>
-              <div className="flex justify-between gap-4 px-4 py-3">
-                <dt className="text-[var(--ink-muted)]">Patient</dt>
-                <dd className="text-[var(--ink-primary)] text-right">
-                  {confirmedBooking.patientName} (Age {confirmedBooking.patientAge})
+              <div className="flex justify-between gap-4 py-3.5">
+                <dt className="text-[var(--color-muted)]">Patient</dt>
+                <dd className="text-[var(--color-ink)] text-right">
+                  {confirmedBooking.patientName} (age{" "}
+                  <span className="font-mono tabular-nums">
+                    {confirmedBooking.patientAge}
+                  </span>
+                  )
                 </dd>
               </div>
-              <div className="flex justify-between gap-4 px-4 py-3">
-                <dt className="text-[var(--ink-muted)]">Consultation Fee</dt>
-                <dd className="font-mono font-semibold text-[var(--ink-primary)] tabular-nums text-right">
+              <div className="flex justify-between gap-4 py-3.5">
+                <dt className="text-[var(--color-muted)]">Consultation fee</dt>
+                <dd className="font-mono font-medium text-[var(--color-ink)] tabular-nums text-right">
                   ${confirmedBooking.amount}
                 </dd>
               </div>
             </dl>
 
-            <div className="flex flex-wrap items-center justify-end gap-2.5">
-              <motion.button
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <button
                 type="button"
-                whileTap={{ scale: 0.97 }}
                 onClick={handleDownloadSlip}
-                className="btn-secondary text-xs min-h-[44px]"
+                className="btn-secondary text-sm"
               >
                 <Download className="w-4 h-4" aria-hidden="true" />
-                <span>Download Slip</span>
-              </motion.button>
-              <motion.button
+                <span>Download slip</span>
+              </button>
+              <button
                 type="button"
-                whileTap={{ scale: 0.97 }}
                 onClick={handleExportICS}
-                className="btn-secondary text-xs min-h-[44px]"
+                className="btn-secondary text-sm"
               >
                 <Calendar className="w-4 h-4" aria-hidden="true" />
-                <span>Add to Calendar (.ics)</span>
-              </motion.button>
-              <Link href="/dashboard/patient" className="btn-primary group text-xs px-4 min-h-[44px]">
-                <span>View in Patient Portal</span>
-                <ArrowRight
-                  className="w-4 h-4 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1"
-                  aria-hidden="true"
-                />
+                <span>Add to calendar (.ics)</span>
+              </button>
+              <Link
+                href="/dashboard/patient"
+                className="btn-primary text-sm ml-auto"
+              >
+                View in patient portal
               </Link>
             </div>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
+      </div>
     </div>
   );
 }

@@ -2,133 +2,122 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight } from "lucide-react";
-import { RevealSection, RevealStagger } from "@/components/MotionPrimitives";
+
+const PRINCIPLES = [
+  {
+    number: "01",
+    title: "Primary-source credential verification",
+    description:
+      "Every nurse, home health aide, and attending physician is verified directly against New York State licensing registries and ABMS board records prior to scheduling.",
+  },
+  {
+    number: "02",
+    title: "Transparent rates and shared charting",
+    description:
+      "Families receive written hourly or live-in pricing upfront with zero multi-month contracts, plus electronic shift notes and vitals inside the patient portal.",
+  },
+  {
+    number: "03",
+    title: "Continuous RN supervision",
+    description:
+      "In-home care plans are authored and periodically audited by supervisory Registered Nurses with clear escalation pathways to board-certified physicians.",
+  },
+];
 
 export default function AboutPage() {
-  const principles = [
-    {
-      number: "01",
-      title: "Primary-Source Credential Verification",
-      description:
-        "Every nurse, home health aide, and attending physician is verified directly against New York State licensing registries and ABMS board records prior to scheduling.",
-    },
-    {
-      number: "02",
-      title: "Transparent Rates & Shared Charting",
-      description:
-        "Families receive written hourly or live-in pricing upfront with zero multi-month contracts, plus electronic shift notes and vitals inside the Patient Portal.",
-    },
-    {
-      number: "03",
-      title: "Continuous RN Supervision",
-      description:
-        "In-home care plans are authored and periodically audited by supervisory Registered Nurses with clear escalation pathways to board-certified physicians.",
-    },
-  ];
-
   return (
-    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)] pb-20">
-      {/* Header */}
-      <section className="bg-[var(--bg-surface)] border-b border-[var(--border-hairline)]">
-        <div className="max-w-7xl mx-auto px-6 pt-12 pb-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--accent)] mb-3">
-            About NewCare
+    <div className="min-h-screen bg-[var(--color-paper)] text-[var(--color-ink)]">
+      {/* Masthead directly on canvas (no header slab) */}
+      <section className="container pt-12 pb-10 border-b-2 border-[var(--color-rule-ink)]">
+        <h1 className="font-display text-[2.5rem] sm:text-[3.5rem] font-normal leading-[1.03] text-[var(--color-ink)] max-w-[18ch]">
+          Clinical governance for home care and specialist medicine.
+        </h1>
+        <p className="text-base sm:text-[1.0625rem] text-[var(--color-ink-2)] leading-[1.55] max-w-[56ch] mt-5">
+          NewCare coordinates RN-supervised in-home nursing, dementia and
+          post-surgical caregiving, and board-certified physician consultations
+          across Greater New York and the Tri-State area.
+        </p>
+      </section>
+
+      {/* Asymmetric essay + framed photography */}
+      <section className="container py-12 md:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+        <div className="lg:col-span-7 min-w-0">
+          <figure className="loom-photo loom-scene m-0">
+            <div className="relative w-full aspect-[16/10] overflow-hidden bg-[var(--color-paper-2)]">
+              <Image
+                src="/images/governance-team.webp"
+                alt="NewCare clinical director and attending physician reviewing a written patient care plan"
+                fill
+                loading="eager"
+                sizes="(max-width: 1024px) 100vw, 58vw"
+                className="object-cover object-center"
+              />
+            </div>
+            <figcaption className="mt-3 text-sm font-medium text-[var(--color-muted)]">
+              Clinical leadership reviewing RN care plans and New York State
+              registry verification records.
+            </figcaption>
+          </figure>
+        </div>
+
+        <div className="lg:col-span-5 min-w-0 max-w-[65ch]">
+          <h2 className="font-display text-[1.875rem] sm:text-[2.25rem] font-normal leading-[1.08] text-[var(--color-ink)]">
+            Built for families managing real transitions of care
+          </h2>
+          <p className="text-base text-[var(--color-ink-2)] leading-[1.6] mt-4">
+            Arranging safe home support after an orthopedic surgery,
+            hospitalization, or memory-care diagnosis should not require
+            navigating unvetted marketplaces or opaque agency contracts.
           </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-normal tracking-[-0.025em] text-[var(--ink-primary)] leading-[1.12] mb-4">
-            Clinical governance for in-home care and specialist medicine
-          </h1>
-          <p className="text-base text-[var(--ink-secondary)] leading-[1.65] max-w-[60ch]">
-            NewCare coordinates RN-supervised in-home nursing, dementia and post-surgical
-            caregiving, and board-certified physician consultations across Greater New York
-            and the Tri-State area.
+          <p className="text-base text-[var(--color-ink-2)] leading-[1.6] mt-4">
+            Every NewCare clinician is W-2 employed, bonded, background-screened,
+            and connected to our supervisory nursing desk so your household and
+            your doctors always share an accurate care record.
           </p>
+
+          <div className="mt-8 pt-6 border-t border-[var(--color-rule)]">
+            <h3 className="text-base font-medium text-[var(--color-ink)] mb-2">
+              RN-supervision model
+            </h3>
+            <p className="text-base text-[var(--color-ink-2)] leading-[1.6]">
+              Every in-home care plan is authored and periodically audited by a
+              supervisory Registered Nurse, with clear escalation pathways to our
+              board-certified physicians.
+            </p>
+            <div className="flex flex-wrap items-center gap-6 mt-6">
+              <Link href="/#services" className="btn-primary text-sm">
+                View care services
+              </Link>
+              <Link
+                href="/contact"
+                className="loom-link text-sm text-[var(--color-ink)]"
+              >
+                Contact intake desk
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Main Content */}
-      <section className="max-w-7xl mx-auto px-6 pt-12 space-y-14">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          {/* Left: editorial copy + RN-supervision model + actions */}
-          <RevealSection className="lg:col-span-6 space-y-6">
-            <h2 className="font-display text-2xl font-normal tracking-[-0.02em] text-[var(--ink-primary)]">
-              Built for families managing real transitions of care
-            </h2>
-            <p className="text-sm text-[var(--ink-secondary)] leading-[1.65]">
-              Arranging safe home support after an orthopedic surgery, hospitalization, or
-              memory-care diagnosis should not require navigating unvetted marketplaces or
-              opaque agency contracts.
-            </p>
-            <p className="text-sm text-[var(--ink-secondary)] leading-[1.65]">
-              Every NewCare clinician is W-2 employed, bonded, background-screened, and
-              connected to our supervisory nursing desk so your household and your doctors
-              always share an accurate care record.
-            </p>
-
-            {/* RN-Supervision Model */}
-            <div className="pt-6 border-t border-[var(--border-hairline)]">
-              <h3 className="font-display text-lg font-medium text-[var(--ink-primary)] mb-3">
-                RN-Supervision Model
-              </h3>
-              <p className="text-sm text-[var(--ink-secondary)] leading-[1.65] mb-4">
-                Every in-home care plan is authored and periodically audited by a
-                supervisory Registered Nurse, with clear escalation pathways to our
-                board-certified physicians. Your household and your doctors always share
-                an accurate, up-to-date care record.
-              </p>
-              <div className="flex flex-wrap gap-3 pt-2">
-                <Link href="/#services" className="btn-primary group text-sm min-h-[44px]">
-                  <span>View Care Services</span>
-                  <ArrowRight
-                    className="w-4 h-4 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1"
-                    aria-hidden="true"
-                  />
-                </Link>
-                <Link href="/contact" className="btn-secondary text-sm min-h-[44px]">
-                  Contact Intake Desk
-                </Link>
+      {/* Operating principles register */}
+      <section className="bg-[var(--color-paper-2)] border-t border-[var(--color-rule)] py-16 md:py-20">
+        <div className="container">
+          <h2 className="font-display text-[2rem] sm:text-[2.5rem] font-normal leading-[1.06] text-[var(--color-ink)] mb-8">
+            Operating principles
+          </h2>
+          <div className="border-t-2 border-[var(--color-rule-ink)] pt-8 grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-10">
+            {PRINCIPLES.map((p) => (
+              <div key={p.number} className="space-y-2.5 min-w-0">
+                <span className="font-mono text-sm tabular-nums text-[var(--color-accent-link)] block">
+                  {p.number}
+                </span>
+                <h3 className="text-lg font-medium text-[var(--color-ink)] leading-snug">
+                  {p.title}
+                </h3>
+                <p className="text-[15px] text-[var(--color-ink-2)] leading-[1.6]">
+                  {p.description}
+                </p>
               </div>
-            </div>
-          </RevealSection>
-
-          {/* Right: governance team portrait (16:10, framed cleanly) */}
-          <RevealSection delay={0.1} className="lg:col-span-6">
-            <div className="relative w-full aspect-[16/10] overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] shadow-[var(--shadow-xs)]">
-              <Image
-                src="/images/governance-team.webp"
-                alt="NewCare governance team"
-                fill
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-cover"
-              />
-            </div>
-          </RevealSection>
-        </div>
-
-        {/* Operating Principles */}
-        <div className="pt-10 border-t border-[var(--border-hairline)]">
-          <RevealSection>
-            <h2 className="font-display text-2xl font-normal tracking-[-0.02em] text-[var(--ink-primary)] mb-6">
-              Operating Principles
-            </h2>
-          </RevealSection>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {principles.map((p, idx) => (
-              <RevealStagger key={p.title} index={idx} className="flex">
-                <div className="flex flex-col gap-2">
-                  <span
-                    className="font-mono text-[var(--accent)] font-semibold text-xl tabular-nums leading-none"
-                  >
-                    {p.number}
-                  </span>
-                  <h3 className="font-display text-lg font-medium text-[var(--ink-primary)] mb-2">
-                    {p.title}
-                  </h3>
-                  <p className="text-sm text-[var(--ink-secondary)] leading-[1.6]">
-                    {p.description}
-                  </p>
-                </div>
-              </RevealStagger>
             ))}
           </div>
         </div>

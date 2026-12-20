@@ -1,42 +1,36 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, User, Stethoscope } from "lucide-react";
 import AdminDashboardView from "@/components/dashboard/AdminDashboardView";
 
 export default function AdminDashboardPage() {
   return (
-    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)] py-8 pb-20">
+    <div className="min-h-screen bg-[var(--color-paper)] text-[var(--color-ink)] py-10 pb-20">
       <div className="container">
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-[var(--border-hairline)] text-xs">
-          <Link
-            href="/dashboard"
-            className="text-[var(--ink-secondary)] hover:text-[var(--accent)] inline-flex items-center min-h-[44px] gap-1.5 font-medium transition-colors"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>All Portals</span>
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b-2 border-[var(--color-rule-ink)] mb-8 text-sm">
+          <Link href="/dashboard" className="loom-link text-[var(--color-ink)]">
+            All portals
           </Link>
 
-          <div className="flex items-center gap-2">
-            <Link href="/dashboard/patient" className="btn-secondary min-h-[44px] text-xs px-3 py-1.5">
-              <User className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Patient Portal</span>
+          <div className="flex flex-wrap items-center gap-6">
+            <Link
+              href="/dashboard/patient"
+              className="text-[var(--color-ink-2)] hover:text-[var(--color-accent-link)] min-h-[44px] inline-flex items-center transition-colors"
+            >
+              Patient portal
             </Link>
-            <Link href="/dashboard/doctor" className="btn-secondary min-h-[44px] text-xs px-3 py-1.5">
-              <Stethoscope className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Physician Desk</span>
+            <Link
+              href="/dashboard/doctor"
+              className="text-[var(--color-ink-2)] hover:text-[var(--color-accent-link)] min-h-[44px] inline-flex items-center transition-colors"
+            >
+              Physician desk
             </Link>
           </div>
         </div>
 
-        <div className="mb-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--accent)]">
-            Clinical Operations
-          </p>
-          <h1 className="font-display text-2xl sm:text-3xl font-normal tracking-[-0.02em] text-[var(--ink-primary)] mt-1">
-            Clinic Administration
-          </h1>
-        </div>
+        <h1 className="font-display text-[2.25rem] sm:text-[2.75rem] font-normal leading-[1.04] text-[var(--color-ink)] mb-8">
+          Clinic administration
+        </h1>
 
         <AdminDashboardView />
       </div>

@@ -1,0 +1,27 @@
+[
+ {
+  "date": "2026-12-20",
+  "mode": "redesign",
+  "depth": "full",
+  "theme": "Loom",
+  "axes": "light/roman-serif/cool",
+  "shape": "Pattern Book Ledger",
+  "hero": "Editorial Asymmetric",
+  "nav": "edge-aligned ruled",
+  "footer": "colophon ruled",
+  "imagery": "existing user photography (hero-care, home-support, governance-team, doc1-doc15) with Loom natural sat=-12 con=-4 and dark-mode scene dimming",
+  "entry": "frontend/src/app/globals.css",
+  "fingerprint": "Libre Caslon Display + Hanken Grotesk + DM Mono; ecru paper (oklch 95.5% 0.014 85) + deep indigo-slate dark mode; dyed-yarn indigo accent; 0px corners; 1px/2px ink rules; zero shadows",
+  "sections": [
+   "Hero",
+   "CareEstimator",
+   "CareMatrix",
+   "ClinicalProcess",
+   "SpecialistsShowcase",
+   "FAQ",
+   "Footer"
+  ],
+  "signature": "Ruled weekly care ledger in Libre Caslon Display beside tabular DM Mono shift rows",
+  "prompt": "Full Hallmark v2.0.0 Loom redesign of NewCare clinical in-home nursing, caregiving, and specialist consultation platform"
+ }
+]

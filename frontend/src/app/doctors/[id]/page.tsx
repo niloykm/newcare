@@ -2,7 +2,6 @@
 
 import { use, useEffect, useState, Suspense } from "react";
 import Link from "next/link";
-import { ChevronLeft, ArrowRight } from "lucide-react";
 import {
   ApiDoctorRecord,
   DoctorProfile,
@@ -93,30 +92,29 @@ export default function DoctorDetailPage({
   }, [docId]);
 
   return (
-    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)] py-8 pb-20">
+    <div className="min-h-screen bg-[var(--color-paper)] text-[var(--color-ink)] py-8 pb-20">
       <div className="container">
         <nav
           aria-label="Breadcrumb"
-          className="flex flex-wrap items-center gap-2 mb-6 text-xs font-medium text-[var(--ink-muted)]"
+          className="flex flex-wrap items-center gap-x-2.5 gap-y-1 mb-6 text-sm text-[var(--color-muted)]"
         >
           <Link
             href="/doctors"
-            className="hover:text-[var(--accent)] inline-flex items-center min-h-[44px] sm:min-h-0 gap-1 transition-colors"
+            className="text-[var(--color-ink)] border-b border-current hover:text-[var(--color-accent-link)] hover:border-[var(--color-accent-link)] transition-colors inline-flex items-center min-h-[44px] sm:min-h-0"
           >
-            <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Specialists</span>
+            Specialists
           </Link>
           <span aria-hidden="true">/</span>
           <span>{doctor.specialty}</span>
           <span aria-hidden="true">/</span>
-          <span className="font-semibold text-[var(--ink-primary)]">
+          <span className="font-medium text-[var(--color-ink)]">
             {doctor.name}
           </span>
         </nav>
 
         <Suspense
           fallback={
-            <div className="max-w-3xl mx-auto card p-8 text-sm text-[var(--ink-muted)]">
+            <div className="border-t-2 border-[var(--color-rule-ink)] pt-8 text-sm text-[var(--color-muted)]">
               Loading schedule...
             </div>
           }
@@ -125,26 +123,25 @@ export default function DoctorDetailPage({
         </Suspense>
 
         {relatedDoctors.length > 0 && (
-          <section className="mt-14 pt-10 border-t border-[var(--border-hairline)]">
-            <div className="flex flex-wrap items-end justify-between gap-3 mb-6">
+          <section className="mt-16 pt-12 border-t border-[var(--color-rule)]">
+            <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
               <div>
-                <h2 className="font-display text-xl font-medium tracking-[-0.015em] text-[var(--ink-primary)]">
-                  Other {doctor.specialty} Specialists
+                <h2 className="font-display text-[1.875rem] sm:text-[2.25rem] font-normal leading-[1.06] text-[var(--color-ink)]">
+                  Other {doctor.specialty} specialists
                 </h2>
-                <p className="text-xs text-[var(--ink-secondary)] mt-0.5">
-                  Board-certified physicians in the same specialty
+                <p className="text-sm text-[var(--color-muted)] mt-1">
+                  Board-certified physicians in the same specialty.
                 </p>
               </div>
               <Link
                 href={`/doctors?specialty=${encodeURIComponent(doctor.specialty)}`}
-                className="text-sm font-semibold text-[var(--accent)] hover:text-[var(--accent-hover)] inline-flex items-center min-h-[44px] gap-1"
+                className="loom-link text-sm text-[var(--color-ink)]"
               >
-                <span>View specialty</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                View specialty
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div className="border-t-2 border-[var(--color-rule-ink)]">
               {relatedDoctors.map((relDoc) => (
                 <DoctorCard key={relDoc.id} doctor={relDoc} />
               ))}

@@ -329,7 +329,7 @@ export const FALLBACK_DOCTORS: DoctorProfile[] = [
     nextAvailableSlot: "Today, 4:30 PM",
     about:
       "Dr. Sarah Jenkins is an ABMS board-certified cardiologist specializing in preventive cardiology, non-invasive cardiac imaging, and hypertension management with 14 years of clinical practice in New York.",
-    license: "NY License #284910 • ABMS Board Certified",
+    license: "NY License #284910, ABMS Board Certified",
     verified: true,
     consultationTypes: ["In-Clinic Visit", "HD Video Consultation"],
     availableSlots: ["10:30 AM", "02:00 PM", "04:30 PM", "06:00 PM"],
