@@ -163,7 +163,7 @@ function sanitizeUSDegree(rawDegree?: string, specialty?: string): string {
 
 function sanitizeUSLicense(rawLicense?: string, fallback?: string): string {
   if (!rawLicense || /BMDC/i.test(rawLicense)) {
-    return fallback || "NY License Verified • ABMS Board Certified";
+    return fallback || "NY License Verified, ABMS Board Certified";
   }
   return rawLicense;
 }
@@ -370,7 +370,7 @@ export const FALLBACK_DOCTORS: DoctorProfile[] = [
     nextAvailableSlot: "Today, 2:00 PM",
     about:
       "Dr. Marcus Vance practices adult internal medicine with a focus on chronic disease management (diabetes, hypertension), post-hospital discharge coordination, and preventive annual evaluations.",
-    license: "NY License #263920 • ABMS Board Certified",
+    license: "NY License #263920, ABMS Board Certified",
     verified: true,
     consultationTypes: ["In-Clinic Visit", "HD Video Consultation"],
     availableSlots: ["09:00 AM", "11:30 AM", "02:00 PM", "05:00 PM"],
@@ -411,7 +411,7 @@ export const FALLBACK_DOCTORS: DoctorProfile[] = [
     nextAvailableSlot: "Today, 5:15 PM",
     about:
       "Dr. Elena Rostova is a board-certified dermatologist treating complex medical skin conditions including eczema, contact dermatitis, psoriasis, and skin cancer screenings.",
-    license: "NY License #291024 • ABMS Board Certified",
+    license: "NY License #291024, ABMS Board Certified",
     verified: true,
     consultationTypes: ["In-Clinic Visit", "HD Video Consultation"],
     availableSlots: ["11:00 AM", "01:30 PM", "03:45 PM", "05:15 PM"],
@@ -452,7 +452,7 @@ export const FALLBACK_DOCTORS: DoctorProfile[] = [
     nextAvailableSlot: "Today, 3:30 PM",
     about:
       "Dr. David Chen provides pediatric care from newborn wellness checks through adolescence, coordinating home-nursing plans for medically complex children and routine immunizations.",
-    license: "NY License #254219 • ABMS Board Certified",
+    license: "NY License #254219, ABMS Board Certified",
     verified: true,
     consultationTypes: ["In-Clinic Visit", "HD Video Consultation"],
     availableSlots: ["10:00 AM", "01:00 PM", "03:30 PM", "05:00 PM"],
@@ -493,7 +493,7 @@ export const FALLBACK_DOCTORS: DoctorProfile[] = [
     nextAvailableSlot: "Today, 6:00 PM",
     about:
       "Dr. Robert Sterling is a clinical neurologist focusing on memory disorders, dementia care coordination, migraine management, and peripheral neuropathy.",
-    license: "NY License #233812 • ABMS Board Certified",
+    license: "NY License #233812, ABMS Board Certified",
     verified: true,
     consultationTypes: ["In-Clinic Visit", "HD Video Consultation"],
     availableSlots: ["11:30 AM", "02:30 PM", "04:00 PM", "06:00 PM"],
@@ -534,7 +534,7 @@ export const FALLBACK_DOCTORS: DoctorProfile[] = [
     nextAvailableSlot: "Today, 1:45 PM",
     about:
       "Dr. Priya Patel provides comprehensive obstetric and gynecologic care, postpartum recovery planning, and minimally invasive surgical follow-up.",
-    license: "NY License #277291 • ABMS Board Certified",
+    license: "NY License #277291, ABMS Board Certified",
     verified: true,
     consultationTypes: ["In-Clinic Visit", "HD Video Consultation"],
     availableSlots: ["09:30 AM", "11:45 AM", "01:45 PM", "04:15 PM"],
@@ -575,7 +575,7 @@ export const FALLBACK_DOCTORS: DoctorProfile[] = [
     nextAvailableSlot: "Today, 3:00 PM",
     about:
       "Dr. James Thornton specializes in joint reconstruction, sports medicine, and post-operative orthopedic rehabilitation plans coordinated with in-home nursing teams.",
-    license: "NY License #245610 • ABMS Board Certified",
+    license: "NY License #245610, ABMS Board Certified",
     verified: true,
     consultationTypes: ["In-Clinic Visit", "HD Video Consultation"],
     availableSlots: ["10:00 AM", "12:30 PM", "03:00 PM", "05:30 PM"],
@@ -616,7 +616,7 @@ export const FALLBACK_DOCTORS: DoctorProfile[] = [
     nextAvailableSlot: "Today, 4:00 PM",
     about:
       "Dr. Aisha Khan specializes in chronic sinus disorders, pediatric ENT conditions, hearing diagnostics, and post-operative airway and voice recovery.",
-    license: "NY License #266419 • ABMS Board Certified",
+    license: "NY License #266419, ABMS Board Certified",
     verified: true,
     consultationTypes: ["In-Clinic Visit", "HD Video Consultation"],
     availableSlots: ["10:15 AM", "01:15 PM", "04:00 PM", "05:45 PM"],
@@ -657,7 +657,7 @@ export const FALLBACK_DOCTORS: DoctorProfile[] = [
     nextAvailableSlot: "Today, 11:00 AM",
     about:
       "Dr. Michael Brooks is a family medicine physician dedicated to geriatric wellness, preventive checkups, medication reconciliation, and home-care medical clearance.",
-    license: "NY License #238194 • ABMS Board Certified",
+    license: "NY License #238194, ABMS Board Certified",
     verified: true,
     consultationTypes: ["In-Clinic Visit", "HD Video Consultation"],
     availableSlots: ["09:00 AM", "11:00 AM", "02:00 PM", "04:30 PM"],
@@ -698,7 +698,7 @@ export const FALLBACK_DOCTORS: DoctorProfile[] = [
     nextAvailableSlot: "Today, 5:30 PM",
     about:
       "Dr. Amara Okonjo focuses on lipid management, hypertensive heart disease, post-catheterization recovery, and long-term cardiac wellness plans.",
-    license: "NY License #259832 • ABMS Board Certified",
+    license: "NY License #259832, ABMS Board Certified",
     verified: true,
     consultationTypes: ["In-Clinic Visit", "HD Video Consultation"],
     availableSlots: ["10:30 AM", "01:00 PM", "03:30 PM", "05:30 PM"],
@@ -739,7 +739,7 @@ export const FALLBACK_DOCTORS: DoctorProfile[] = [
     nextAvailableSlot: "Today, 2:00 PM",
     about:
       "Dr. Lucas Meyer provides diagnostic skin screenings, wound-healing dermatology consults, and evidence-based treatment for chronic inflammatory skin conditions.",
-    license: "NY License #284012 • ABMS Board Certified",
+    license: "NY License #284012, ABMS Board Certified",
     verified: true,
     consultationTypes: ["In-Clinic Visit", "HD Video Consultation"],
     availableSlots: ["10:00 AM", "11:30 AM", "02:00 PM", "04:00 PM"],
@@ -780,7 +780,7 @@ export const FALLBACK_DOCTORS: DoctorProfile[] = [
     nextAvailableSlot: "Today, 10:30 AM",
     about:
       "Dr. Maya Lin provides family-centered pediatric care, childhood asthma management, developmental milestone tracking, and preventive immunizations.",
-    license: "NY License #262198 • ABMS Board Certified",
+    license: "NY License #262198, ABMS Board Certified",
     verified: true,
     consultationTypes: ["In-Clinic Visit", "HD Video Consultation"],
     availableSlots: ["10:30 AM", "01:00 PM", "03:00 PM", "05:00 PM"],
