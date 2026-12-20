@@ -14,7 +14,13 @@ interface DoctorCardProps {
   preSelectSlot?: string;
 }
 
-const FALLBACK_AVATAR = "/assets/doc6.png";
+function getInitials(name: string): string {
+  const cleaned = name.replace(/^dr\.?\s+/i, "").trim();
+  if (!cleaned) return "MD";
+  const parts = cleaned.split(/\s+/).filter(Boolean);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
 
 export default function DoctorCard({
   doctor,
@@ -27,9 +33,8 @@ export default function DoctorCard({
   );
 
   const id = doctor.id || doctor._id;
-  const avatarUrl = imgError
-    ? FALLBACK_AVATAR
-    : doctor.avatarUrl || doctor.image || FALLBACK_AVATAR;
+  const rawAvatarUrl = doctor.avatarUrl || doctor.image || "";
+  const showMonogram = !rawAvatarUrl || imgError;
   const slots = doctor.availableSlots?.length
     ? doctor.availableSlots.slice(0, 3)
     : ["10:00 AM", "02:00 PM", "04:30 PM"];
@@ -51,16 +56,25 @@ export default function DoctorCard({
         {/* Clinician Portrait (rounded-square editorial frame, object-top) */}
         <div className="relative shrink-0">
           <div className="relative w-14 h-14 sm:w-20 sm:h-20 rounded-lg overflow-hidden border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
-            <Image
-              src={avatarUrl}
-              alt={doctor.name}
-              fill
-              sizes="80px"
-              loading="eager"
-              className="object-cover object-top transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/card:scale-[1.04]"
-              onError={() => setImgError(true)}
-              unoptimized
-            />
+            {showMonogram ? (
+              <div
+                aria-label={doctor.name}
+                className="w-full h-full flex items-center justify-center bg-[var(--accent-soft)] text-[var(--accent)] font-display font-semibold text-base sm:text-lg tracking-tight select-none"
+              >
+                {getInitials(doctor.name)}
+              </div>
+            ) : (
+              <Image
+                src={rawAvatarUrl}
+                alt={doctor.name}
+                fill
+                sizes="80px"
+                loading="eager"
+                className="object-cover object-top transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/card:scale-[1.04]"
+                onError={() => setImgError(true)}
+                unoptimized
+              />
+            )}
           </div>
           {doctor.verified && (
             <span

@@ -174,9 +174,6 @@ export default function PatientDashboardView() {
     .filter((a) => a.status !== "Cancelled")
     .reduce((sum, a) => sum + (a.amount || 0), 0);
 
-  // Next up: earliest confirmed upcoming appointment (e.g. Today · 04:30 PM)
-  const nextUp = upcomingAppointments.length > 0 ? upcomingAppointments[0] : null;
-
   const handleDownloadSlip = (appt: StoredAppointment) => {
     const slipText = [
       "NEWCARE APPOINTMENT CONFIRMATION",
@@ -270,42 +267,6 @@ export default function PatientDashboardView() {
         </div>
       </div>
 
-      {/* Active "Next Up" Banner */}
-      {nextUp && (
-        <RevealSection className="mb-5">
-          <div
-            className="card p-4 sm:p-5 rounded-lg border border-[var(--accent-border)] border-l-4 border-[var(--accent)] bg-[var(--accent-soft)]"
-          >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <p className="text-[10px] font-semibold text-[var(--accent)] uppercase tracking-[0.12em] mb-1">
-                  Next Up
-                </p>
-                <p className="font-display text-base font-medium text-[var(--ink-primary)] mb-1">
-                  {nextUp.doctorName}
-                </p>
-                <p className="text-xs text-[var(--ink-secondary)] flex items-center gap-1.5">
-                  <Clock
-                    className="w-3.5 h-3.5 text-[var(--ink-muted)]"
-                    aria-hidden="true"
-                  />
-                  <span className="font-mono tabular-nums">{nextUp.slotDate}</span>{" · "}
-                  <span className="font-mono tabular-nums">{nextUp.slotTime}</span>
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedPass(nextUp)}
-                className="btn-primary text-xs px-4 min-h-[44px]"
-              >
-                <QrCode className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Digital Pass</span>
-              </button>
-            </div>
-          </div>
-        </RevealSection>
-      )}
-
       {/* Upcoming Visits */}
       <RevealSection>
         <h3 className="font-display text-lg font-medium text-[var(--ink-primary)] mb-3">
@@ -327,12 +288,16 @@ export default function PatientDashboardView() {
           </div>
         ) : (
           <div className="space-y-3">
-            {upcomingAppointments.map((appt) => {
+            {upcomingAppointments.map((appt, idx) => {
               const isConfirming = confirmCancelId === appt.id;
               return (
                 <div
                   key={appt.id}
-                  className="card card-interactive p-5 flex flex-col md:flex-row md:items-center justify-between gap-4"
+                  className={`card card-interactive p-5 flex flex-col md:flex-row md:items-center justify-between gap-4${
+                    idx === 0
+                      ? " border-l-4 border-l-[var(--accent)] shadow-[var(--shadow-sm)]"
+                      : ""
+                  }`}
                 >
                   <div className="flex items-start gap-3.5 min-w-0">
                     <div className="relative w-14 h-14 rounded-lg overflow-hidden border border-[var(--border-hairline)] shrink-0">

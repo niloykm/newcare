@@ -30,8 +30,8 @@ export default function AboutPage() {
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)] pb-20">
       {/* Header */}
-      <section className="bg-[var(--bg-surface)] border-b border-[var(--border-hairline)] py-14 md:py-20">
-        <div className="container max-w-4xl">
+      <section className="bg-[var(--bg-surface)] border-b border-[var(--border-hairline)]">
+        <div className="max-w-7xl mx-auto px-6 pt-12 pb-8">
           <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--accent)] mb-3">
             About NewCare
           </p>
@@ -47,10 +47,10 @@ export default function AboutPage() {
       </section>
 
       {/* Main Content */}
-      <section className="container max-w-4xl pt-12 space-y-14">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 items-start">
+      <section className="max-w-7xl mx-auto px-6 pt-12 space-y-14">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           {/* Left: editorial copy + RN-supervision model + actions */}
-          <RevealSection className="md:col-span-7 space-y-6">
+          <RevealSection className="lg:col-span-6 space-y-6">
             <h2 className="font-display text-2xl font-normal tracking-[-0.02em] text-[var(--ink-primary)]">
               Built for families managing real transitions of care
             </h2>
@@ -91,18 +91,15 @@ export default function AboutPage() {
             </div>
           </RevealSection>
 
-          {/* Right: governance team portrait (16:9, framed cleanly) */}
-          <RevealSection delay={0.1} className="md:col-span-5">
-            <div
-              className="card p-1 aspect-[16/9] rounded-lg overflow-hidden border border-[var(--border-hairline)] bg-[var(--bg-subtle)]"
-            >
+          {/* Right: governance team portrait (16:10, framed cleanly) */}
+          <RevealSection delay={0.1} className="lg:col-span-6">
+            <div className="relative w-full aspect-[16/10] overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] shadow-[var(--shadow-xs)]">
               <Image
                 src="/images/governance-team.webp"
                 alt="NewCare governance team"
                 fill
-                sizes="(max-width: 768px) 100vw, 400px"
-                className="object-cover object-center"
-                unoptimized
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                className="object-cover"
               />
             </div>
           </RevealSection>

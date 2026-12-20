@@ -218,27 +218,16 @@ export default function Home() {
 
             {/* Right: Hero image */}
             <div className="lg:col-span-6">
-              <motion.div
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{
-                  duration: DURATION.slow,
-                  delay: 0.14,
-                  ease: CLINICAL_EASE,
-                }}
-                className="relative"
-              >
+              <div className="relative w-full aspect-[4/3] lg:aspect-[16/11] overflow-hidden rounded-2xl border border-[var(--border-hairline)] shadow-[var(--shadow-xs)]">
                 <Image
                   src="/images/hero-care.webp"
                   alt="RN reviewing a care plan with a client"
                   fill
-                  sizes="(max-width: 768px) 100vw, 600px"
-                  className="rounded-xl border border-[var(--border-hairline)] object-cover object-center shadow-[var(--shadow-xs)]"
-                  loading="eager"
                   priority
-                  unoptimized
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover"
                 />
-              </motion.div>
+              </div>
             </div>
           </div>
         </div>
@@ -246,7 +235,7 @@ export default function Home() {
 
       {/* 2. Interactive Care Estimator */}
       <section id="estimator" className="py-16 md:py-24 bg-[var(--bg-canvas)] border-b border-[var(--border-hairline)] scroll-mt-24">
-        <div className="container">
+        <div className="max-w-7xl mx-auto px-6">
           <RevealSection className="max-w-2xl mb-12">
             <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--accent)] mb-2">
               Care Cost Estimator
@@ -259,15 +248,11 @@ export default function Home() {
             </p>
           </RevealSection>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-            <div className="lg:col-span-7">
-              <CareEstimatorWidget
-                selectedServiceId={selectedServiceId}
-                onServiceChange={setSelectedServiceId}
-                split
-              />
-            </div>
-          </div>
+          <CareEstimatorWidget
+            selectedServiceId={selectedServiceId}
+            onServiceChange={setSelectedServiceId}
+            split
+          />
         </div>
       </section>
 

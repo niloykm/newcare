@@ -140,8 +140,10 @@ export default function CareEstimatorWidget({
     toast.success(`Assessment request logged (${code}).`);
   };
 
-  const renderSummaryPanel = () => (
-    <div className="mt-6 p-4 sm:p-5 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-hairline)]">
+  const renderSummaryPanel = (isSplit = false) => (
+    <div
+      className={`${isSplit ? "" : "mt-6 "}p-4 sm:p-5 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-hairline)]`}
+    >
       <div className="flex flex-col gap-4">
         <div className="min-w-0">
           <span className="block text-xs font-medium text-[var(--ink-secondary)]">
@@ -210,7 +212,7 @@ export default function CareEstimatorWidget({
 
   return (
     <>
-      <div className={split ? "grid grid-cols-1 lg:grid-cols-12 gap-10 items-start" : ""}>
+      <div className={split ? "grid grid-cols-1 lg:grid-cols-12 gap-8 items-start" : ""}>
         <div
           className={`
             rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-[var(--shadow-xs)] p-5 sm:p-7
@@ -398,14 +400,10 @@ export default function CareEstimatorWidget({
         </div>
         {split ? (
           <div className="lg:col-span-5 lg:sticky lg:top-24">
-            <div className="rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-hairline)] p-4 sm:p-5">
-              {renderSummaryPanel()}
-            </div>
+            {renderSummaryPanel(true)}
           </div>
         ) : (
-          <>
-            {renderSummaryPanel()}
-          </>
+          renderSummaryPanel(false)
         )}
       </div>
 

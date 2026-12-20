@@ -65,8 +65,6 @@ export interface ApiDoctorRecord {
   slots_booked?: Record<string, string[]>;
 }
 
-const DEFAULT_FALLBACK_AVATAR = "/assets/doc6.png";
-
 const NY_CLINICAL_LOCATIONS: Array<{
   hospitalName: string;
   address: DoctorAddress;
@@ -171,7 +169,8 @@ function sanitizeUSLicense(rawLicense?: string, fallback?: string): string {
 }
 
 function resolveAvatarUrl(rawUrl?: string, fallbackUrl?: string): string {
-  const candidate = rawUrl || fallbackUrl || DEFAULT_FALLBACK_AVATAR;
+  const candidate = (rawUrl || fallbackUrl || "").trim();
+  if (!candidate) return "";
   const cloudinaryDocMatch = candidate.match(/newcare_assets\/(doc\d+\.png)$/i);
   if (cloudinaryDocMatch) {
     return `/assets/${cloudinaryDocMatch[1]}`;
