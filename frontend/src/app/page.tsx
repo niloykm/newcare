@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowRight, Check, ChevronDown } from "lucide-react";
@@ -18,11 +19,7 @@ import CareMatrixSection from "@/components/CareMatrixSection";
 import ClinicalProcessSection from "@/components/ClinicalProcessSection";
 import SpecialistsShowcase from "@/components/SpecialistsShowcase";
 import { CLINICAL_EASE, DURATION, EASE_CLINICAL } from "@/lib/motion";
-import {
-  AmbientHeroField,
-  MaskedText,
-  RevealSection,
-} from "@/components/motion";
+import { MaskedText, RevealSection } from "@/components/motion";
 
 export default function Home() {
   const prefersReducedMotion = useReducedMotion();
@@ -32,21 +29,8 @@ export default function Home() {
   const [totalDoctorsCount, setTotalDoctorsCount] = useState<number>(FALLBACK_DOCTORS.length);
   const [selectedServiceId, setSelectedServiceId] = useState<string>("skilled-nursing");
   const [openFaqId, setOpenFaqId] = useState<string | null>(CLINICAL_FAQS[0].id);
-  const [estimatorHighlighted, setEstimatorHighlighted] = useState(false);
 
   useEffect(() => {
-    let highlightTimer: number | undefined;
-
-    const triggerEstimatorHighlight = () => {
-      setEstimatorHighlighted(true);
-      const selectEl = document.getElementById("care-service-select");
-      if (selectEl instanceof HTMLElement) {
-        selectEl.focus({ preventScroll: true });
-      }
-      window.clearTimeout(highlightTimer);
-      highlightTimer = window.setTimeout(() => setEstimatorHighlighted(false), 1400);
-    };
-
     const handleHashOnLoad = () => {
       const hash = window.location.hash.replace(/^#/, "");
       if (!hash) return;
@@ -54,19 +38,11 @@ export default function Home() {
       if (target) {
         window.requestAnimationFrame(() => {
           target.scrollIntoView({ behavior: "smooth", block: "start" });
-          if (hash === "estimator") {
-            triggerEstimatorHighlight();
-          }
         });
       }
     };
 
     handleHashOnLoad();
-    window.addEventListener("newcare:focus-estimator", triggerEstimatorHighlight);
-    return () => {
-      window.clearTimeout(highlightTimer);
-      window.removeEventListener("newcare:focus-estimator", triggerEstimatorHighlight);
-    };
   }, []);
 
   useEffect(() => {
@@ -92,6 +68,15 @@ export default function Home() {
     fetchDoctors();
   }, []);
 
+  const handleScrollToEstimator = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    window.history.replaceState(null, "", "/#estimator");
+    const el = document.getElementById("estimator");
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
   const handleSelectServiceForEstimator = (serviceId: string) => {
     setSelectedServiceId(serviceId);
     window.history.replaceState(null, "", "/#estimator");
@@ -99,33 +84,23 @@ export default function Home() {
     if (el) {
       el.scrollIntoView({ behavior: "smooth", block: "start" });
     }
-    window.dispatchEvent(new CustomEvent("newcare:focus-estimator"));
-  };
-
-  const handleViewCareRates = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    e.preventDefault();
-    window.history.replaceState(null, "", "/#services");
-    const el = document.getElementById("services");
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
   };
 
   return (
     <div className="bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
-      {/* 1. Editorial Hero + Living Rolling-Number Care Cost Estimator */}
-      <section className="relative overflow-hidden bg-[var(--bg-canvas)] border-b border-[var(--border-hairline)] py-12 sm:py-16 lg:py-20">
-        <AmbientHeroField />
+      {/* 1. Editorial Hero */}
+      <section className="relative overflow-hidden bg-[var(--bg-canvas)] border-b border-[var(--border-hairline)] py-12 sm:py-16 lg:py-24">
         <div className="container relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-            <div className="lg:col-span-5 space-y-6 lg:pt-3">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+            {/* Left: Editorial copy */}
+            <div className="lg:col-span-6 space-y-6 lg:pt-2">
               <motion.p
                 initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: DURATION.base, ease: CLINICAL_EASE }}
                 className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--accent)]"
               >
-                Greater New York &amp; Tri-State Home Care
+                RN-Supervised In-Home Nursing &amp; Specialist Care
               </motion.p>
 
               <MaskedText
@@ -136,7 +111,7 @@ export default function Home() {
                   "coordinated by RNs",
                 ]}
                 delay={0.04}
-                className="font-display text-[2.2rem] sm:text-[2.75rem] lg:text-[3.05rem] font-normal tracking-[-0.025em] leading-[1.08] text-[var(--ink-primary)]"
+                className="font-display text-[2.5rem] sm:text-[3.25rem] lg:text-[4rem] font-normal tracking-[-0.03em] leading-[1.05] text-[var(--ink-primary)]"
               />
 
               <motion.p
@@ -165,12 +140,12 @@ export default function Home() {
                 className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1"
               >
                 <motion.a
-                  href="#services"
+                  href="#estimator"
                   whileTap={{ scale: 0.97 }}
-                  onClick={handleViewCareRates}
-                  className="group btn-primary px-5 min-h-[48px]"
+                  onClick={handleScrollToEstimator}
+                  className="group btn-primary px-6 py-3 min-h-[48px] text-sm font-semibold"
                 >
-                  <span>Explore Care Plans</span>
+                  <span>Book RN Assessment</span>
                   <ArrowRight
                     className="w-4 h-4 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1"
                     aria-hidden="true"
@@ -179,7 +154,7 @@ export default function Home() {
                 <motion.div whileTap={{ scale: 0.97 }}>
                   <Link
                     href="/doctors"
-                    className="btn-secondary px-5 min-h-[48px] w-full sm:w-auto"
+                    className="btn-secondary px-6 py-3 min-h-[48px] w-full sm:w-auto text-sm font-semibold"
                   >
                     Browse Specialists
                   </Link>
@@ -241,26 +216,57 @@ export default function Home() {
               </motion.ul>
             </div>
 
-            <motion.div
-              id="estimator"
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: DURATION.slow,
-                delay: 0.14,
-                ease: CLINICAL_EASE,
-              }}
-              className={`lg:col-span-7 scroll-mt-24 rounded-lg transition-shadow duration-200 ${
-                estimatorHighlighted
-                  ? "ring-2 ring-[var(--accent)]/40 ring-offset-2 ring-offset-[var(--bg-canvas)]"
-                  : ""
-              }`}
-            >
+            {/* Right: Hero image */}
+            <div className="lg:col-span-6">
+              <motion.div
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: DURATION.slow,
+                  delay: 0.14,
+                  ease: CLINICAL_EASE,
+                }}
+                className="relative"
+              >
+                <Image
+                  src="/images/hero-care.webp"
+                  alt="RN reviewing a care plan with a client"
+                  fill
+                  sizes="(max-width: 768px) 100vw, 600px"
+                  className="rounded-xl border border-[var(--border-hairline)] object-cover object-center shadow-[var(--shadow-xs)]"
+                  loading="eager"
+                  priority
+                  unoptimized
+                />
+              </motion.div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. Interactive Care Estimator */}
+      <section id="estimator" className="py-16 md:py-24 bg-[var(--bg-canvas)] border-b border-[var(--border-hairline)] scroll-mt-24">
+        <div className="container">
+          <RevealSection className="max-w-2xl mb-12">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--accent)] mb-2">
+              Care Cost Estimator
+            </p>
+            <h2 className="font-display text-2xl sm:text-3xl font-normal tracking-[-0.02em] leading-[1.15] text-[var(--ink-primary)]">
+              Transparent hourly rates, no surprises
+            </h2>
+            <p className="text-sm sm:text-base text-[var(--ink-secondary)] mt-2 max-w-[58ch]">
+              Adjust care level, shift length, and days per week for an immediate weekly estimate.
+            </p>
+          </RevealSection>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+            <div className="lg:col-span-7">
               <CareEstimatorWidget
                 selectedServiceId={selectedServiceId}
                 onServiceChange={setSelectedServiceId}
+                split
               />
-            </motion.div>
+            </div>
           </div>
         </div>
       </section>

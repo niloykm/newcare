@@ -220,7 +220,7 @@ export default function Navbar() {
             <motion.button
               type="button"
               onClick={toggleTheme}
-              whileTap={{ scale: 0.96 }}
+              whileTap={{ scale: 0.97 }}
               aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
               className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] flex items-center justify-center text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
             >
@@ -353,7 +353,7 @@ export default function Navbar() {
 
             <motion.button
               type="button"
-              whileTap={{ scale: 0.96 }}
+              whileTap={{ scale: 0.97 }}
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-label={mobileOpen ? "Close menu" : "Open menu"}
               aria-expanded={mobileOpen}
@@ -427,7 +427,7 @@ export default function Navbar() {
                                 ease: EASE_CLINICAL,
                               }
                         }
-                        whileTap={{ scale: 0.96 }}
+                        whileTap={{ scale: 0.97 }}
                       >
                         <Link
                           href={link.href}
@@ -464,7 +464,7 @@ export default function Navbar() {
                   Greater New York &amp; Tri-State · Same-day RN intake
                 </p>
                 <div className="flex flex-col gap-2.5">
-                  <motion.div whileTap={{ scale: 0.96 }}>
+                  <motion.div whileTap={{ scale: 0.97 }}>
                     <Link
                       href="/#estimator"
                       onClick={(e) => handleHomeAnchorClick(e, "estimator")}
@@ -474,7 +474,7 @@ export default function Navbar() {
                     </Link>
                   </motion.div>
                   {!user && (
-                    <motion.div whileTap={{ scale: 0.96 }}>
+                    <motion.div whileTap={{ scale: 0.97 }}>
                       <Link
                         href="/login"
                         onClick={() => setMobileOpen(false)}

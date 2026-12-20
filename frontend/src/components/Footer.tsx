@@ -172,8 +172,8 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[var(--ink-muted)]">
-          <p>
+        <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[var(--ink-muted)]">
+          <p className="tracking-[0.05em]">
             © {new Date().getFullYear()} NewCare Health Services. NYS LHCSA-aligned
             home care &amp; HIPAA-compliant clinical charting.
           </p>

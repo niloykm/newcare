@@ -260,10 +260,12 @@ export default function ContactPage() {
                 </div>
               </div>
 
-              <p className="text-xs text-[var(--ink-muted)] leading-relaxed pt-0.5">
-                For life-threatening medical emergencies, please call 911 or go to the
-                nearest emergency department immediately.
-              </p>
+              <div className="rounded-lg border border-[var(--accent-warm)] bg-[var(--accent-warm-soft)] p-3 mt-3">
+                <p className="text-xs text-[var(--accent-warm)] leading-relaxed font-medium">
+                  For life-threatening medical emergencies, please call 911 or go to the
+                  nearest emergency department immediately.
+                </p>
+              </div>
             </RevealSection>
           </div>
 
@@ -465,7 +467,7 @@ export default function ContactPage() {
                       type="submit"
                       whileTap={{ scale: 0.97 }}
                       disabled={submitting}
-                      className="btn-primary group w-full mt-auto min-h-[44px]"
+                      className="btn-primary group w-full mt-auto min-h-[44px] rounded-full"
                     >
                       {submitting ? (
                         <span

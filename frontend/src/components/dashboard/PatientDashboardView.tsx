@@ -17,7 +17,7 @@ import {
 import toast from "react-hot-toast";
 import api from "@/lib/api";
 import { useStore, StoredAppointment } from "@/store/useStore";
-import { RevealSection, RevealStagger } from "@/components/MotionPrimitives";
+import { RevealSection } from "@/components/MotionPrimitives";
 
 interface BackendAppointmentRecord {
   _id: string;
@@ -167,11 +167,15 @@ export default function PatientDashboardView() {
   };
 
   const upcomingAppointments = appointments.filter((a) => a.status === "Confirmed");
-  const pastAppointments = appointments.filter((a) => a.status !== "Confirmed");
-  const completedCount = pastAppointments.filter((a) => a.status === "Completed").length;
+  const cancelledAppointments = appointments.filter((a) => a.status === "Cancelled");
+  const historyAppointments = appointments.filter((a) => a.status === "Completed");
+  const completedCount = historyAppointments.length;
   const totalSpent = appointments
     .filter((a) => a.status !== "Cancelled")
     .reduce((sum, a) => sum + (a.amount || 0), 0);
+
+  // Next up: earliest confirmed upcoming appointment (e.g. Today · 04:30 PM)
+  const nextUp = upcomingAppointments.length > 0 ? upcomingAppointments[0] : null;
 
   const handleDownloadSlip = (appt: StoredAppointment) => {
     const slipText = [
@@ -240,24 +244,67 @@ export default function PatientDashboardView() {
         </Link>
       </div>
 
-      {/* KPIs */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
-        {[
-          { label: "Upcoming Visits", value: upcomingAppointments.length },
-          { label: "Completed Visits", value: completedCount },
-          { label: "Consultation Spend", value: `$${totalSpent}` },
-          { label: "Total Records", value: appointments.length },
-        ].map((kpi, idx) => (
-          <RevealStagger key={kpi.label} index={idx}>
-            <div className="card card-interactive p-4">
-              <span className="text-xs text-[var(--ink-muted)]">{kpi.label}</span>
-              <p className="font-mono text-2xl font-semibold text-[var(--ink-primary)] tabular-nums mt-1">
+      {/* Compact KPI Strip */}
+      <div className="card p-4 sm:p-5">
+        <div className="flex flex-col md:flex-row gap-4 md:gap-6 text-center md:text-left">
+          {[
+            { label: "Upcoming Visits", value: upcomingAppointments.length },
+            { label: "Completed Visits", value: completedCount },
+            { label: "Consultation Spend", value: `$${totalSpent}` },
+            { label: "Total Records", value: appointments.length },
+          ].map((kpi, idx) => (
+            <div
+              key={kpi.label}
+              className={`flex-1 flex flex-col justify-center py-3 md:py-0 border-b md:border-b-0 ${
+                idx < 3 ? "md:border-r-[var(--border-hairline)]" : ""
+              }`}
+            >
+              <span className="text-[10px] text-[var(--ink-muted)] uppercase tracking-[0.12em] block mb-1">
+                {kpi.label}
+              </span>
+              <p className="font-mono text-xl font-semibold text-[var(--ink-primary)] tabular-nums leading-none">
                 {kpi.value}
               </p>
             </div>
-          </RevealStagger>
-        ))}
+          ))}
+        </div>
       </div>
+
+      {/* Active "Next Up" Banner */}
+      {nextUp && (
+        <RevealSection className="mb-5">
+          <div
+            className="card p-4 sm:p-5 rounded-lg border border-[var(--accent-border)] border-l-4 border-[var(--accent)] bg-[var(--accent-soft)]"
+          >
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <p className="text-[10px] font-semibold text-[var(--accent)] uppercase tracking-[0.12em] mb-1">
+                  Next Up
+                </p>
+                <p className="font-display text-base font-medium text-[var(--ink-primary)] mb-1">
+                  {nextUp.doctorName}
+                </p>
+                <p className="text-xs text-[var(--ink-secondary)] flex items-center gap-1.5">
+                  <Clock
+                    className="w-3.5 h-3.5 text-[var(--ink-muted)]"
+                    aria-hidden="true"
+                  />
+                  <span className="font-mono tabular-nums">{nextUp.slotDate}</span>{" · "}
+                  <span className="font-mono tabular-nums">{nextUp.slotTime}</span>
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedPass(nextUp)}
+                className="btn-primary text-xs px-4 min-h-[44px]"
+              >
+                <QrCode className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Digital Pass</span>
+              </button>
+            </div>
+          </div>
+        </RevealSection>
+      )}
 
       {/* Upcoming Visits */}
       <RevealSection>
@@ -388,66 +435,111 @@ export default function PatientDashboardView() {
         )}
       </RevealSection>
 
-      {/* History */}
-      {pastAppointments.length > 0 && (
+      {/* Cancelled / Rescheduled */}
+      {cancelledAppointments.length > 0 && (
         <RevealSection delay={0.08}>
           <h3 className="font-display text-lg font-medium text-[var(--ink-primary)] mb-3">
-            Consultation History (<span className="font-mono tabular-nums">{pastAppointments.length}</span>)
+            Cancelled / Rescheduled (<span className="font-mono tabular-nums">{cancelledAppointments.length}</span>)
           </h3>
           <div className="space-y-2.5">
-            {pastAppointments.map((appt) => {
-              const isCancelled = appt.status === "Cancelled";
-              return (
-                <div
-                  key={appt.id}
-                  className="card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="relative w-11 h-11 rounded-md overflow-hidden border border-[var(--border-hairline)] shrink-0">
-                      <Image
-                        src={appt.doctorAvatar}
-                        alt={appt.doctorName}
-                        fill
-                        sizes="44px"
-                        className="object-cover object-top"
-                        unoptimized
-                      />
-                    </div>
-                    <div className="min-w-0">
-                      <h4 className="text-sm font-semibold text-[var(--ink-primary)] truncate">
-                        {appt.doctorName} · {appt.doctorSpecialty}
-                      </h4>
-                      <p className="font-mono text-xs text-[var(--ink-muted)] tabular-nums">
-                        {appt.slotDate} · {appt.slotTime}
-                      </p>
-                      {appt.notes && (
-                        <p className="text-xs text-[var(--success)] mt-1">
-                          Note: {appt.notes}
-                        </p>
-                      )}
-                    </div>
+            {cancelledAppointments.map((appt) => (
+              <div
+                key={appt.id}
+                className="card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="relative w-11 h-11 rounded-md overflow-hidden border border-[var(--border-hairline)] shrink-0">
+                    <Image
+                      src={appt.doctorAvatar}
+                      alt={appt.doctorName}
+                      fill
+                      sizes="44px"
+                      className="object-cover object-top"
+                      unoptimized
+                    />
                   </div>
-
-                  <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
-                    <span
-                      className={`badge-clinical ${
-                        isCancelled ? "badge-danger" : "badge-verified"
-                      }`}
-                    >
-                      {appt.status}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => handleDownloadSlip(appt)}
-                      aria-label={`Download receipt for ${appt.bookingId}`}
-                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] flex items-center justify-center text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] cursor-pointer"
-                    >
-                      <Download className="w-4 h-4" aria-hidden="true" />
-                    </button>
+                  <div className="min-w-0">
+                    <h4 className="text-sm font-semibold text-[var(--ink-primary)] truncate">
+                      {appt.doctorName} · {appt.doctorSpecialty}
+                    </h4>
+                    <p className="font-mono text-xs text-[var(--ink-muted)] tabular-nums">
+                      {appt.slotDate} · {appt.slotTime}
+                    </p>
                   </div>
                 </div>
-              );
-            })}
+
+                <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                  <span className="badge-clinical badge-danger">
+                    Cancelled
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleDownloadSlip(appt)}
+                    aria-label={`Download receipt for ${appt.bookingId}`}
+                    className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] flex items-center justify-center text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] cursor-pointer"
+                  >
+                    <Download className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </RevealSection>
+      )}
+
+      {/* Consultation History */}
+      {historyAppointments.length > 0 && (
+        <RevealSection delay={0.08}>
+          <h3 className="font-display text-lg font-medium text-[var(--ink-primary)] mb-3">
+            Consultation History (<span className="font-mono tabular-nums">{historyAppointments.length}</span>)
+          </h3>
+          <div className="space-y-2.5">
+            {historyAppointments.map((appt) => (
+              <div
+                key={appt.id}
+                className="card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="relative w-11 h-11 rounded-md overflow-hidden border border-[var(--border-hairline)] shrink-0">
+                    <Image
+                      src={appt.doctorAvatar}
+                      alt={appt.doctorName}
+                      fill
+                      sizes="44px"
+                      className="object-cover object-top"
+                      unoptimized
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <h4 className="text-sm font-semibold text-[var(--ink-primary)] truncate">
+                      {appt.doctorName} · {appt.doctorSpecialty}
+                    </h4>
+                    <p className="font-mono text-xs text-[var(--ink-muted)] tabular-nums">
+                      {appt.slotDate} · {appt.slotTime}
+                    </p>
+                    {appt.notes && (
+                      <p className="text-xs text-[var(--success)] mt-1">
+                        Note: {appt.notes}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                  <span className="badge-clinical badge-verified">
+                    Completed
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleDownloadSlip(appt)}
+                    aria-label={`Download receipt for ${appt.bookingId}`}
+                    className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] flex items-center justify-center text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] cursor-pointer"
+                  >
+                    <Download className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            ))}
           </div>
         </RevealSection>
       )}

@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   motion,
   useMotionValueEvent,
@@ -195,6 +196,20 @@ export default function ClinicalProcessSection() {
                     aria-hidden="true"
                   />
                 </Link>
+              </div>
+            </div>
+
+            {/* Home support imagery */}
+            <div className="mt-8 flex items-center justify-center">
+              <div className="relative w-full max-w-xs aspect-[16/9] rounded-xl border border-[var(--border-hairline)] overflow-hidden shadow-[var(--shadow-xs)]">
+                <Image
+                  src="/images/home-support.webp"
+                  alt="Nurse assisting a patient with tea"
+                  fill
+                  className="object-cover object-center"
+                  loading="lazy"
+                  unoptimized
+                />
               </div>
             </div>
           </RevealSection>

@@ -27,6 +27,7 @@ export { CARE_SERVICES } from "@/lib/careData";
 interface CareEstimatorWidgetProps {
   selectedServiceId?: string;
   onServiceChange?: (serviceId: string) => void;
+  split?: boolean;
 }
 
 interface AssessmentFormData {
@@ -43,6 +44,7 @@ type AssessmentField = "patientName" | "phone" | "email";
 export default function CareEstimatorWidget({
   selectedServiceId: controlledServiceId,
   onServiceChange,
+  split = false,
 }: CareEstimatorWidgetProps) {
   const [internalServiceId, setInternalServiceId] = useState<string>("skilled-nursing");
   const selectedServiceId = controlledServiceId ?? internalServiceId;
@@ -138,10 +140,85 @@ export default function CareEstimatorWidget({
     toast.success(`Assessment request logged (${code}).`);
   };
 
+  const renderSummaryPanel = () => (
+    <div className="mt-6 p-4 sm:p-5 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-hairline)]">
+      <div className="flex flex-col gap-4">
+        <div className="min-w-0">
+          <span className="block text-xs font-medium text-[var(--ink-secondary)]">
+            Estimated Weekly Care · {currentService.name}
+          </span>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 mt-2">
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+              <RollingNumber
+                value={estimatedWeeklyTotal}
+                prefix="$"
+                className="text-3xl sm:text-[2.25rem] font-semibold tracking-[-0.04em] leading-none text-[var(--ink-primary)]"
+              />
+              <span className="text-xs font-medium text-[var(--ink-secondary)]">
+                / estimated week
+              </span>
+            </div>
+            <p className="text-xs text-[var(--ink-secondary)]">
+              <RollingNumber
+                value={shiftCost}
+                prefix="$"
+                className="font-semibold text-[var(--ink-primary)]"
+              />{" "}
+              per {isLiveIn ? "24h live-in day" : `${currentShift.hours}h shift`} ·{" "}
+              {currentFreq.daysPerWeek} days/wk · {currentRegion.name}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.97 }}
+            onClick={handleOpenAssessment}
+            className="btn-primary group text-sm px-5 min-h-[44px] sm:flex-1"
+          >
+            <span>Request RN Assessment</span>
+            <ArrowRight
+              className="w-4 h-4 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1"
+              aria-hidden="true"
+            />
+          </motion.button>
+          <Link href="/contact" className="btn-secondary text-sm px-4 min-h-[44px]">
+            Contact Desk
+          </Link>
+        </div>
+      </div>
+
+      <div className="mt-4 pt-3 border-t border-[var(--border-hairline)] flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-[var(--ink-secondary)]">
+        <span className="inline-flex items-center gap-1.5">
+          <CheckCircle2
+            className="w-3.5 h-3.5 text-[var(--accent)] shrink-0"
+            aria-hidden="true"
+          />
+          Written rate confirmed before shift start
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <CheckCircle2
+            className="w-3.5 h-3.5 text-[var(--accent)] shrink-0"
+            aria-hidden="true"
+          />
+          24h notice schedule changes
+        </span>
+      </div>
+    </div>
+  );
+
   return (
-    <div className="rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-[var(--shadow-xs)] p-5 sm:p-7">
-      {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-3 pb-5 border-b border-[var(--border-hairline)]">
+    <>
+      <div className={split ? "grid grid-cols-1 lg:grid-cols-12 gap-10 items-start" : ""}>
+        <div
+          className={`
+            rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-[var(--shadow-xs)] p-5 sm:p-7
+            ${split ? "lg:col-span-7" : ""}
+          `}
+        >
+          {/* Header */}
+          <div className="flex flex-wrap items-start justify-between gap-3 pb-5 border-b border-[var(--border-hairline)]">
         <div>
           <h2 className="font-display text-xl font-medium tracking-[-0.02em] text-[var(--ink-primary)]">
             Care Cost Estimator
@@ -318,72 +395,18 @@ export default function CareEstimatorWidget({
           </fieldset>
         </div>
       </LayoutGroup>
-
-      {/* Living Rolling-Number Estimate Summary */}
-      <div className="mt-6 p-4 sm:p-5 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-hairline)]">
-        <div className="flex flex-col gap-4">
-          <div className="min-w-0">
-            <span className="block text-xs font-medium text-[var(--ink-secondary)]">
-              Estimated Weekly Care · {currentService.name}
-            </span>
-            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 mt-2">
-              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                <RollingNumber
-                  value={estimatedWeeklyTotal}
-                  prefix="$"
-                  className="text-3xl sm:text-[2.25rem] font-semibold tracking-[-0.04em] leading-none text-[var(--ink-primary)]"
-                />
-                <span className="text-xs font-medium text-[var(--ink-secondary)]">
-                  / estimated week
-                </span>
-              </div>
-              <p className="text-xs text-[var(--ink-secondary)]">
-                <RollingNumber
-                  value={shiftCost}
-                  prefix="$"
-                  className="font-semibold text-[var(--ink-primary)]"
-                />{" "}
-                per {isLiveIn ? "24h live-in day" : `${currentShift.hours}h shift`} ·{" "}
-                {currentFreq.daysPerWeek} days/wk · {currentRegion.name}
-              </p>
+        </div>
+        {split ? (
+          <div className="lg:col-span-5 lg:sticky lg:top-24">
+            <div className="rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-hairline)] p-4 sm:p-5">
+              {renderSummaryPanel()}
             </div>
           </div>
-
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.97 }}
-              onClick={handleOpenAssessment}
-              className="btn-primary group text-sm px-5 min-h-[44px] sm:flex-1"
-            >
-              <span>Request RN Assessment</span>
-              <ArrowRight
-                className="w-4 h-4 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1"
-                aria-hidden="true"
-              />
-            </motion.button>
-            <Link href="/contact" className="btn-secondary text-sm px-4 min-h-[44px]">
-              Contact Desk
-            </Link>
-          </div>
-        </div>
-
-        <div className="mt-4 pt-3 border-t border-[var(--border-hairline)] flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-[var(--ink-secondary)]">
-          <span className="inline-flex items-center gap-1.5">
-            <CheckCircle2
-              className="w-3.5 h-3.5 text-[var(--accent)] shrink-0"
-              aria-hidden="true"
-            />
-            Written rate confirmed before shift start
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <CheckCircle2
-              className="w-3.5 h-3.5 text-[var(--accent)] shrink-0"
-              aria-hidden="true"
-            />
-            24h notice schedule changes
-          </span>
-        </div>
+        ) : (
+          <>
+            {renderSummaryPanel()}
+          </>
+        )}
       </div>
 
       {/* Accessible Radix Dialog for Assessment Intake (Matte Scrim, Zero backdrop-blur) */}
@@ -705,6 +728,6 @@ export default function CareEstimatorWidget({
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>
-    </div>
+    </>
   );
 }

@@ -51,6 +51,7 @@ function SearchParamsSync({
     search?: string;
     type?: string;
     available?: string;
+    slot?: string;
   }) => void;
 }) {
   const searchParams = useSearchParams();
@@ -60,6 +61,7 @@ function SearchParamsSync({
       search: searchParams.get("search") || undefined,
       type: searchParams.get("type") || undefined,
       available: searchParams.get("available") || undefined,
+      slot: searchParams.get("slot") || undefined,
     });
   }, [searchParams, onParams]);
   return null;
@@ -74,6 +76,7 @@ export default function DoctorsPage() {
   const [availableTodayOnly, setAvailableTodayOnly] = useState(false);
   const [sortBy, setSortBy] = useState("rating-desc");
   const [currentPage, setCurrentPage] = useState(1);
+  const [presetSlot, setPresetSlot] = useState<string | undefined>(undefined);
 
   const handleParamsSync = useCallback(
     (params: {
@@ -81,6 +84,7 @@ export default function DoctorsPage() {
       search?: string;
       type?: string;
       available?: string;
+      slot?: string;
     }) => {
       if (params.specialty) setSpecialty(params.specialty);
       if (params.search) setSearch(params.search);
@@ -88,6 +92,7 @@ export default function DoctorsPage() {
         setConsultType(params.type);
       }
       if (params.available === "today") setAvailableTodayOnly(true);
+      if (params.slot) setPresetSlot(params.slot);
     },
     []
   );
@@ -383,7 +388,7 @@ export default function DoctorsPage() {
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
                   {paginatedDoctors.map((doctor, idx) => (
                     <RevealStagger key={doctor.id || doctor._id} index={idx % 6} className="h-full">
-                      <DoctorCard doctor={doctor} />
+                      <DoctorCard doctor={doctor} preSelectSlot={presetSlot} />
                     </RevealStagger>
                   ))}
                 </div>

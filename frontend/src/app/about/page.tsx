@@ -1,23 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Check, ShieldCheck } from "lucide-react";
-import { VETTING_STANDARDS } from "@/lib/careData";
+import Image from "next/image";
+import { ArrowRight } from "lucide-react";
 import { RevealSection, RevealStagger } from "@/components/MotionPrimitives";
 
 export default function AboutPage() {
   const principles = [
     {
+      number: "01",
       title: "Primary-Source Credential Verification",
       description:
         "Every nurse, home health aide, and attending physician is verified directly against New York State licensing registries and ABMS board records prior to scheduling.",
     },
     {
+      number: "02",
       title: "Transparent Rates & Shared Charting",
       description:
         "Families receive written hourly or live-in pricing upfront with zero multi-month contracts, plus electronic shift notes and vitals inside the Patient Portal.",
     },
     {
+      number: "03",
       title: "Continuous RN Supervision",
       description:
         "In-home care plans are authored and periodically audited by supervisory Registered Nurses with clear escalation pathways to board-certified physicians.",
@@ -46,7 +49,8 @@ export default function AboutPage() {
       {/* Main Content */}
       <section className="container max-w-4xl pt-12 space-y-14">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 items-start">
-          <RevealSection className="md:col-span-6 space-y-4">
+          {/* Left: editorial copy + RN-supervision model + actions */}
+          <RevealSection className="md:col-span-7 space-y-6">
             <h2 className="font-display text-2xl font-normal tracking-[-0.02em] text-[var(--ink-primary)]">
               Built for families managing real transitions of care
             </h2>
@@ -60,55 +64,51 @@ export default function AboutPage() {
               connected to our supervisory nursing desk so your household and your doctors
               always share an accurate care record.
             </p>
-            <div className="flex flex-wrap gap-3 pt-2">
-              <Link href="/#services" className="btn-primary group text-sm min-h-[44px]">
-                <span>View Care Services</span>
-                <ArrowRight
-                  className="w-4 h-4 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1"
-                  aria-hidden="true"
-                />
-              </Link>
-              <Link href="/contact" className="btn-secondary text-sm min-h-[44px]">
-                Contact Intake Desk
-              </Link>
+
+            {/* RN-Supervision Model */}
+            <div className="pt-6 border-t border-[var(--border-hairline)]">
+              <h3 className="font-display text-lg font-medium text-[var(--ink-primary)] mb-3">
+                RN-Supervision Model
+              </h3>
+              <p className="text-sm text-[var(--ink-secondary)] leading-[1.65] mb-4">
+                Every in-home care plan is authored and periodically audited by a
+                supervisory Registered Nurse, with clear escalation pathways to our
+                board-certified physicians. Your household and your doctors always share
+                an accurate, up-to-date care record.
+              </p>
+              <div className="flex flex-wrap gap-3 pt-2">
+                <Link href="/#services" className="btn-primary group text-sm min-h-[44px]">
+                  <span>View Care Services</span>
+                  <ArrowRight
+                    className="w-4 h-4 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1"
+                    aria-hidden="true"
+                  />
+                </Link>
+                <Link href="/contact" className="btn-secondary text-sm min-h-[44px]">
+                  Contact Intake Desk
+                </Link>
+              </div>
             </div>
           </RevealSection>
 
-          <RevealSection delay={0.1} className="md:col-span-6">
-            <div className="card card-interactive p-6">
-              <div className="flex items-center gap-2 pb-4 mb-4 border-b border-[var(--border-hairline)]">
-                <ShieldCheck
-                  className="w-5 h-5 text-[var(--accent)] shrink-0"
-                  aria-hidden="true"
-                />
-                <h2 className="font-display text-base font-medium text-[var(--ink-primary)]">
-                  Clinical Vetting Checklist
-                </h2>
-              </div>
-
-              <ul className="space-y-3">
-                {VETTING_STANDARDS.map((item) => (
-                  <li key={item.label} className="flex items-start gap-2.5 text-sm">
-                    <Check
-                      className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5"
-                      aria-hidden="true"
-                    />
-                    <div>
-                      <p className="font-semibold text-[var(--ink-primary)]">
-                        {item.label}
-                      </p>
-                      <p className="text-xs text-[var(--ink-secondary)] mt-0.5 leading-relaxed">
-                        {item.detail}
-                      </p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
+          {/* Right: governance team portrait (16:9, framed cleanly) */}
+          <RevealSection delay={0.1} className="md:col-span-5">
+            <div
+              className="card p-1 aspect-[16/9] rounded-lg overflow-hidden border border-[var(--border-hairline)] bg-[var(--bg-subtle)]"
+            >
+              <Image
+                src="/images/governance-team.webp"
+                alt="NewCare governance team"
+                fill
+                sizes="(max-width: 768px) 100vw, 400px"
+                className="object-cover object-center"
+                unoptimized
+              />
             </div>
           </RevealSection>
         </div>
 
-        {/* Core Principles */}
+        {/* Operating Principles */}
         <div className="pt-10 border-t border-[var(--border-hairline)]">
           <RevealSection>
             <h2 className="font-display text-2xl font-normal tracking-[-0.02em] text-[var(--ink-primary)] mb-6">
@@ -118,7 +118,12 @@ export default function AboutPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {principles.map((p, idx) => (
               <RevealStagger key={p.title} index={idx} className="flex">
-                <div className="card card-interactive p-5 w-full">
+                <div className="flex flex-col gap-2">
+                  <span
+                    className="font-mono text-[var(--accent)] font-semibold text-xl tabular-nums leading-none"
+                  >
+                    {p.number}
+                  </span>
                   <h3 className="font-display text-lg font-medium text-[var(--ink-primary)] mb-2">
                     {p.title}
                   </h3>

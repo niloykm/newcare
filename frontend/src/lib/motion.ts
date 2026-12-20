@@ -1,6 +1,7 @@
-export const EASE_CLINICAL = [0.22, 1, 0.36, 1] as const;
+export const CLINICAL_EASE = [0.22, 1, 0.36, 1] as const;
 
-export const CLINICAL_EASE = EASE_CLINICAL;
+// Backwards-compatible alias; prefer CLINICAL_EASE.
+export const EASE_CLINICAL = CLINICAL_EASE;
 
 export const DURATION = {
   fast: 0.18,
