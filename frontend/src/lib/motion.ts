@@ -16,6 +16,8 @@ export const STAGGER = {
   relaxed: 0.09,
 } as const;
 
+export const TACTILE_TAP = { scale: 0.97 } as const;
+
 export const SHARED_PILL_SPRING = {
   type: "spring" as const,
   stiffness: 380,

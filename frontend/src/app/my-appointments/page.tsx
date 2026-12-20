@@ -4,10 +4,12 @@ import { useEffect, useState, useCallback, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import * as Dialog from "@radix-ui/react-dialog";
+import { motion, useReducedMotion } from "motion/react";
 import toast from "react-hot-toast";
 import { Download, QrCode, X } from "lucide-react";
 import api from "@/lib/api";
 import { useStore, StoredAppointment } from "@/store/useStore";
+import { SHARED_PILL_SPRING } from "@/lib/motion";
 
 interface AppointmentItem {
   _id: string;
@@ -85,6 +87,7 @@ function mapStoredToAppointments(
 }
 
 export default function MyAppointmentsPage() {
+  const prefersReducedMotion = useReducedMotion();
   const { appointments: storedAppointments, cancelAppointment: cancelStored } =
     useStore();
   const [appointments, setAppointments] = useState<AppointmentItem[]>([]);
@@ -197,13 +200,16 @@ export default function MyAppointmentsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--color-paper)] text-[var(--color-ink)] py-10 pb-20">
-      <section className="container pb-6 border-b-2 border-[var(--color-rule-ink)] flex flex-col md:flex-row md:items-end justify-between gap-5">
+    <div className="min-h-screen bg-[var(--nc-canvas)] text-[var(--nc-ink)] py-10 pb-20">
+      <section className="container mb-8 flex flex-col lg:flex-row lg:items-end justify-between gap-5">
         <div>
-          <h1 className="font-display text-[2.25rem] sm:text-[2.75rem] font-normal leading-[1.04] text-[var(--color-ink)]">
+          <span className="badge-clinical badge-info mb-3">
+            Visit Schedule
+          </span>
+          <h1 className="font-display text-[2.25rem] sm:text-[2.75rem] font-bold tracking-[-0.03em] leading-[1.06] text-[var(--nc-ink)]">
             My appointments
           </h1>
-          <p className="text-base text-[var(--color-muted)] mt-2">
+          <p className="text-[15px] sm:text-base text-[var(--nc-ink-secondary)] mt-2">
             Review upcoming and completed physician visits across in-clinic and
             telehealth care.
           </p>
@@ -212,7 +218,7 @@ export default function MyAppointmentsPage() {
         <div
           role="tablist"
           aria-label="Filter appointments by status"
-          className="inline-grid grid-cols-4 border border-[var(--color-field-edge)] divide-x divide-[var(--color-field-edge)] self-start md:self-auto"
+          className="inline-flex items-center p-1.5 rounded-xl bg-[var(--nc-surface)] border border-[var(--nc-border)] shadow-[var(--nc-shadow-sm)] overflow-x-auto max-w-full self-start lg:self-auto"
         >
           {(["All", "Confirmed", "Completed", "Cancelled"] as const).map(
             (tab) => {
@@ -224,12 +230,24 @@ export default function MyAppointmentsPage() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setStatusFilter(tab)}
-                  className={`min-h-[48px] px-3 text-xs sm:text-sm font-medium whitespace-nowrap cursor-pointer transition-colors ${
+                  className={`relative min-h-[40px] px-3.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap cursor-pointer transition-colors z-10 ${
                     active
-                      ? "bg-[var(--color-accent)] text-[var(--color-accent-ink)]"
-                      : "bg-[var(--color-paper)] text-[var(--color-ink)] hover:bg-[var(--color-paper-2)]"
+                      ? "text-[var(--nc-accent-fg)]"
+                      : "text-[var(--nc-ink-secondary)] hover:text-[var(--nc-ink)]"
                   }`}
                 >
+                  {active && (
+                    <motion.span
+                      layoutId="my-appts-status-pill"
+                      transition={
+                        prefersReducedMotion
+                          ? { duration: 0 }
+                          : SHARED_PILL_SPRING
+                      }
+                      className="absolute inset-0 rounded-lg bg-[var(--nc-accent)] shadow-[var(--nc-shadow-sm)] -z-10"
+                      aria-hidden="true"
+                    />
+                  )}
                   {tab}
                 </button>
               );
@@ -238,24 +256,24 @@ export default function MyAppointmentsPage() {
         </div>
       </section>
 
-      <section className="container pt-2">
+      <section className="container">
         {loading ? (
-          <div className="divide-y divide-[var(--color-rule)]">
+          <div className="space-y-3">
             {[1, 2, 3].map((n) => (
               <div
                 key={n}
-                className="py-8 h-24 bg-[var(--color-paper-2)] my-3 animate-pulse"
+                className="h-28 rounded-2xl bg-[var(--nc-surface)] border border-[var(--nc-border)] animate-pulse"
               />
             ))}
           </div>
         ) : filteredAppointments.length === 0 ? (
-          <div className="py-16 border-b border-[var(--color-rule)] max-w-md">
-            <h2 className="font-display text-[1.75rem] font-normal text-[var(--color-ink)]">
+          <div className="rounded-2xl bg-[var(--nc-surface)] border border-[var(--nc-border)] p-8 sm:p-10 shadow-[var(--nc-shadow-sm)] max-w-md">
+            <h2 className="font-display text-[1.375rem] font-bold tracking-[-0.02em] text-[var(--nc-ink)]">
               {statusFilter === "All"
                 ? "No appointments scheduled"
                 : `No ${statusFilter.toLowerCase()} appointments`}
             </h2>
-            <p className="text-base text-[var(--color-ink-2)] mt-2 mb-6">
+            <p className="text-[15px] text-[var(--nc-ink-secondary)] mt-2 mb-6">
               Browse our specialist directory to schedule an in-clinic or
               telehealth visit.
             </p>
@@ -264,7 +282,7 @@ export default function MyAppointmentsPage() {
             </Link>
           </div>
         ) : (
-          <div className="divide-y divide-[var(--color-rule)] border-b border-[var(--color-rule)]">
+          <div className="space-y-3">
             {filteredAppointments.map((appt) => {
               const isCancelled = appt.cancelled;
               const isCompleted = appt.isCompleted;
@@ -273,46 +291,46 @@ export default function MyAppointmentsPage() {
               return (
                 <article
                   key={appt._id}
-                  className="py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center"
+                  className="rounded-2xl bg-[var(--nc-surface)] border border-[var(--nc-border)] p-5 shadow-[var(--nc-shadow-sm)] grid grid-cols-1 lg:grid-cols-12 gap-5 items-center"
                 >
                   <div className="lg:col-span-5 flex items-start gap-4 min-w-0">
-                    <div className="loom-photo relative w-14 h-14 overflow-hidden bg-[var(--color-paper-2)] shrink-0">
+                    <div className="relative w-14 h-14 rounded-xl overflow-hidden bg-[var(--nc-surface-subtle)] border border-[var(--nc-border)] dark:ring-1 dark:ring-white/15 shrink-0">
                       <Image
                         src={appt.docData?.image || "/assets/doc6.png"}
                         alt={appt.docData?.name || "Physician"}
                         fill
                         loading="eager"
                         sizes="56px"
-                        className="object-cover object-top"
+                        className="object-cover object-top dark:brightness-[0.95]"
                         unoptimized
                       />
                     </div>
                     <div className="min-w-0">
-                      <h2 className="font-display text-[1.375rem] leading-[1.12] text-[var(--color-ink)] truncate">
+                      <h2 className="font-display text-[1.125rem] font-bold tracking-[-0.02em] leading-[1.2] text-[var(--nc-ink)] truncate">
                         {appt.docData?.name || "Attending Physician"}
                       </h2>
-                      <p className="text-sm text-[var(--color-ink-2)] mt-0.5">
+                      <p className="text-sm text-[var(--nc-ink-secondary)] mt-0.5">
                         {appt.docData?.speciality}
                       </p>
-                      <p className="text-xs text-[var(--color-muted)] mt-0.5 truncate">
+                      <p className="text-xs text-[var(--nc-ink-muted)] mt-0.5 truncate">
                         {appt.docData?.address?.line1 || "NewCare Clinic"}
                       </p>
                     </div>
                   </div>
 
                   <div className="lg:col-span-3 space-y-1 text-sm">
-                    <p className="font-mono text-[var(--color-ink)] tabular-nums">
+                    <p className="font-mono font-medium text-[var(--nc-ink)] tabular-nums">
                       {formatSlotDate(appt.slotDate)}, {appt.slotTime}
                     </p>
-                    <p className="font-mono text-xs text-[var(--color-muted)] tabular-nums">
-                      ${appt.docData?.fees || appt.amount}, {appt.bookingId}
+                    <p className="font-mono text-xs text-[var(--nc-ink-muted)] tabular-nums">
+                      ${appt.docData?.fees || appt.amount} · {appt.bookingId}
                     </p>
                     <span
                       className={`badge-clinical mt-1 ${
                         isCancelled
                           ? "badge-danger"
                           : isCompleted
-                            ? "badge-verified"
+                            ? "badge-completed"
                             : "badge-info"
                       }`}
                     >
@@ -352,7 +370,7 @@ export default function MyAppointmentsPage() {
                           <button
                             type="button"
                             onClick={() => handleConfirmCancel(appt._id)}
-                            className="min-h-[44px] px-3 bg-[var(--color-error)] text-[var(--color-paper)] text-xs font-medium cursor-pointer"
+                            className="min-h-[44px] px-3 rounded-lg bg-[var(--nc-danger-solid)] text-white text-xs font-medium cursor-pointer hover:opacity-95 transition-opacity"
                           >
                             Confirm cancel
                           </button>
@@ -368,7 +386,7 @@ export default function MyAppointmentsPage() {
                         <button
                           type="button"
                           onClick={() => setConfirmCancelId(appt._id)}
-                          className="btn-secondary text-xs px-3 min-h-[44px] text-[var(--color-error)] border-[var(--color-error-border)]"
+                          className="btn-secondary text-xs px-3 min-h-[44px] text-[var(--nc-error)] border-[var(--nc-error-border)] hover:bg-[var(--nc-error-bg)] hover:border-[var(--nc-error-border)] hover:text-[var(--nc-error)]"
                         >
                           Cancel
                         </button>
@@ -389,19 +407,19 @@ export default function MyAppointmentsPage() {
         }}
       >
         <Dialog.Portal>
-          <Dialog.Overlay className="dialog-overlay fixed inset-0 z-50 bg-[var(--color-scrim)]" />
+          <Dialog.Overlay className="dialog-overlay fixed inset-0 z-50 bg-[var(--nc-scrim)] backdrop-blur-[2px]" />
           <Dialog.Content
             data-lenis-prevent
-            className="dialog-sheet fixed inset-x-0 bottom-0 sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 z-50 w-full sm:w-[calc(100%-2rem)] sm:max-w-sm sm:-translate-x-1/2 sm:-translate-y-1/2 max-h-[90dvh] overflow-y-auto bg-[var(--color-paper)] border-2 border-[var(--color-rule-ink)] focus:outline-none"
+            className="dialog-sheet fixed inset-x-0 bottom-0 sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 z-50 w-full sm:w-[calc(100%-2rem)] sm:max-w-sm sm:-translate-x-1/2 sm:-translate-y-1/2 max-h-[90dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-[var(--nc-surface)] border border-[var(--nc-border)] shadow-[var(--nc-shadow-lg)] focus:outline-none"
           >
             {selectedPass && (
               <>
-                <div className="sticky top-0 z-10 bg-[var(--color-paper)] border-b-2 border-[var(--color-rule-ink)] flex items-start justify-between gap-3 p-5">
+                <div className="sticky top-0 z-10 bg-[var(--nc-surface)] border-b border-[var(--nc-border)] flex items-start justify-between gap-3 p-5">
                   <div>
-                    <Dialog.Title className="font-display text-[1.625rem] font-normal leading-tight text-[var(--color-ink)]">
+                    <Dialog.Title className="font-display text-[1.375rem] font-bold tracking-[-0.02em] leading-tight text-[var(--nc-ink)]">
                       Check-in pass
                     </Dialog.Title>
-                    <Dialog.Description className="text-xs font-mono tabular-nums text-[var(--color-muted)] mt-1">
+                    <Dialog.Description className="text-xs font-mono tabular-nums text-[var(--nc-ink-muted)] mt-1">
                       {selectedPass.bookingId}
                     </Dialog.Description>
                   </div>
@@ -409,7 +427,7 @@ export default function MyAppointmentsPage() {
                     <button
                       type="button"
                       aria-label="Close check-in pass"
-                      className="w-11 h-11 min-w-[44px] min-h-[44px] border border-[var(--color-field-edge)] flex items-center justify-center text-[var(--color-ink)] hover:border-[var(--color-accent-link)] cursor-pointer shrink-0"
+                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-lg border border-[var(--nc-border-strong)] flex items-center justify-center text-[var(--nc-ink)] hover:border-[var(--nc-accent-border)] hover:bg-[var(--nc-accent-soft)] cursor-pointer shrink-0 transition-colors"
                     >
                       <X className="w-4 h-4" aria-hidden="true" />
                     </button>
@@ -417,8 +435,8 @@ export default function MyAppointmentsPage() {
                 </div>
 
                 <div className="p-6">
-                  <div className="mb-6 p-5 bg-[var(--color-paper-2)] border-t border-b border-[var(--color-rule)] text-center">
-                    <div className="relative w-32 h-32 mx-auto bg-[var(--color-qr-plate)] p-2 border border-[var(--color-rule-ink)]">
+                  <div className="mb-6 p-5 rounded-xl bg-[var(--nc-surface-subtle)] border border-[var(--nc-border)] text-center">
+                    <div className="relative w-32 h-32 mx-auto rounded-xl bg-[var(--nc-qr-plate)] p-2 border border-[var(--nc-border)] shadow-[var(--nc-shadow-sm)]">
                       <Image
                         src={
                           selectedPass.qrCodeUrl ||
@@ -432,28 +450,28 @@ export default function MyAppointmentsPage() {
                         unoptimized
                       />
                     </div>
-                    <p className="text-xs text-[var(--color-muted)] mt-3">
+                    <p className="text-xs text-[var(--nc-ink-muted)] mt-3">
                       Present this code at clinic check-in
                     </p>
                   </div>
 
-                  <dl className="divide-y divide-[var(--color-rule)] border-t border-b border-[var(--color-rule)] text-sm mb-6">
+                  <dl className="rounded-xl border border-[var(--nc-border)] px-4 divide-y divide-[var(--nc-border)] text-sm mb-6">
                     <div className="py-2.5 flex justify-between gap-3">
-                      <dt className="text-[var(--color-muted)]">Physician</dt>
-                      <dd className="font-medium text-[var(--color-ink)] text-right">
+                      <dt className="text-[var(--nc-ink-muted)]">Physician</dt>
+                      <dd className="font-medium text-[var(--nc-ink)] text-right">
                         {selectedPass.docData?.name}
                       </dd>
                     </div>
                     <div className="py-2.5 flex justify-between gap-3">
-                      <dt className="text-[var(--color-muted)]">Schedule</dt>
-                      <dd className="font-mono text-[var(--color-ink)] tabular-nums text-right">
+                      <dt className="text-[var(--nc-ink-muted)]">Schedule</dt>
+                      <dd className="font-mono text-[var(--nc-ink)] tabular-nums text-right">
                         {formatSlotDate(selectedPass.slotDate)},{" "}
                         {selectedPass.slotTime}
                       </dd>
                     </div>
                     <div className="py-2.5 flex justify-between gap-3">
-                      <dt className="text-[var(--color-muted)]">Location</dt>
-                      <dd className="text-[var(--color-ink)] text-right">
+                      <dt className="text-[var(--nc-ink-muted)]">Location</dt>
+                      <dd className="text-[var(--nc-ink)] text-right">
                         {selectedPass.docData?.address?.line1 ||
                           "NewCare Clinic"}
                       </dd>

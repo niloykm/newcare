@@ -3,7 +3,10 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import { ArrowRight, ShieldCheck, Star } from "lucide-react";
 import { DoctorProfile } from "@/data/doctorsData";
+import { TACTILE_TAP } from "@/lib/motion";
 
 interface DoctorCardProps {
   doctor: DoctorProfile;
@@ -25,6 +28,7 @@ export default function DoctorCard({
   onQuickBookSlot,
   preSelectSlot,
 }: DoctorCardProps) {
+  const prefersReducedMotion = useReducedMotion();
   const [imgError, setImgError] = useState(false);
   const [selectedSlot, setSelectedSlot] = useState<string | null>(
     preSelectSlot || null
@@ -47,13 +51,13 @@ export default function DoctorCard({
   };
 
   return (
-    <article className="py-7 border-b border-[var(--color-rule)] grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <div className="lg:col-span-7 flex items-start gap-4 sm:gap-5 min-w-0">
-        <div className="loom-photo relative w-[60px] h-[60px] sm:w-[80px] sm:h-[80px] shrink-0 overflow-hidden bg-[var(--color-paper-2)]">
+    <article className="rounded-2xl bg-[var(--nc-surface)] border border-[var(--nc-border)] p-4 sm:p-6 shadow-[var(--nc-shadow-sm)] transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-[var(--nc-accent-border)] hover:shadow-[var(--nc-shadow-md)] flex flex-col justify-between gap-4 sm:gap-5 min-w-0">
+      <div className="flex items-start gap-3.5 sm:gap-4 min-w-0">
+        <div className="relative w-14 h-14 sm:w-[76px] sm:h-[76px] rounded-xl shrink-0 overflow-hidden bg-[var(--nc-surface-subtle)] border border-[var(--nc-border)] dark:ring-1 dark:ring-white/15">
           {showMonogram ? (
             <div
               aria-label={doctor.name}
-              className="w-full h-full flex items-center justify-center bg-[var(--color-paper-3)] text-[var(--color-ink)] font-display text-xl sm:text-2xl select-none border border-[var(--color-rule)]"
+              className="w-full h-full flex items-center justify-center bg-[var(--nc-accent-soft)] text-[var(--nc-accent-link)] font-display font-bold text-xl sm:text-2xl select-none"
             >
               {getInitials(doctor.name)}
             </div>
@@ -62,9 +66,9 @@ export default function DoctorCard({
               src={rawAvatarUrl}
               alt={doctor.name}
               fill
-              sizes="(max-width: 640px) 60px, 80px"
+              sizes="(max-width: 640px) 72px, 80px"
               loading="eager"
-              className="object-cover object-top"
+              className="object-cover object-top dark:brightness-[0.95]"
               onError={() => setImgError(true)}
               unoptimized
             />
@@ -74,51 +78,68 @@ export default function DoctorCard({
         <div className="min-w-0 flex-1">
           <Link
             href={`/doctors/${id}`}
-            className="font-display text-[1.5rem] sm:text-[1.625rem] leading-[1.1] text-[var(--color-ink)] hover:text-[var(--color-accent-link)] transition-colors block"
+            className="font-display text-[1.0625rem] sm:text-[1.25rem] font-bold tracking-[-0.02em] leading-[1.22] text-[var(--nc-ink)] hover:text-[var(--nc-accent-link)] transition-colors block"
           >
             {doctor.name}
           </Link>
-          <p className="text-sm font-medium text-[var(--color-ink-2)] mt-1">
-            {doctor.specialty}
+
+          <div className="mt-1.5 flex flex-wrap items-center gap-2">
+            <span className="badge-clinical badge-info">
+              {doctor.specialty}
+            </span>
+            {doctor.verified && (
+              <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--nc-ink-muted)]">
+                <ShieldCheck
+                  className="w-3.5 h-3.5 text-[var(--nc-accent-link)]"
+                  aria-hidden="true"
+                />
+                <span>NYS verified</span>
+              </span>
+            )}
+          </div>
+
+          <p className="text-xs sm:text-[13px] text-[var(--nc-ink-secondary)] mt-2 truncate">
+            {doctor.degree} ·{" "}
+            <span className="font-mono tabular-nums">
+              {doctor.experienceYears}
+            </span>{" "}
+            yrs exp
           </p>
-          <p className="text-sm text-[var(--color-muted)] mt-0.5">
-            {doctor.degree}, {doctor.experienceYears} years experience
-          </p>
-          <p className="text-sm text-[var(--color-muted)]">
+          <p className="text-xs sm:text-[13px] text-[var(--nc-ink-muted)] truncate">
             {doctor.hospitalName}
           </p>
-          <p className="text-xs text-[var(--color-muted)] mt-1.5">
-            <span className="font-mono font-medium text-[var(--color-ink-2)] tabular-nums">
+
+          <div className="flex items-center gap-1.5 mt-2 text-xs text-[var(--nc-ink-muted)]">
+            <Star
+              className="w-3.5 h-3.5 text-[var(--nc-accent-link)] fill-[var(--nc-accent-link)]"
+              aria-hidden="true"
+            />
+            <span className="font-mono font-medium text-[var(--nc-ink)] tabular-nums">
               {doctor.rating.toFixed(1)}
-            </span>{" "}
-            rating ({doctor.reviewsCount} reviews)
-            {doctor.verified ? ", NY license verified" : ""}
-          </p>
+            </span>
+            <span className="tabular-nums">({doctor.reviewsCount} reviews)</span>
+          </div>
+        </div>
+
+        <div className="text-right shrink-0 pl-1">
+          <span className="font-mono text-lg sm:text-xl font-medium text-[var(--nc-ink)] tabular-nums">
+            ${doctor.consultationFee}
+          </span>
+          <span className="block text-[11px] text-[var(--nc-ink-muted)] mt-0.5 whitespace-nowrap">
+            per visit
+          </span>
         </div>
       </div>
 
-      <div className="lg:col-span-5 flex flex-col justify-between gap-4 lg:border-l lg:border-[var(--color-rule)] lg:pl-6 min-w-0">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="flex items-baseline gap-2">
-            <span className="font-mono text-xl font-medium text-[var(--color-ink)] tabular-nums">
-              ${doctor.consultationFee}
-            </span>
-            <span className="text-xs text-[var(--color-muted)]">per visit</span>
-          </div>
-          <Link
-            href={`/doctors/${id}`}
-            className="loom-link text-sm text-[var(--color-ink)]"
-          >
-            Book visit
-          </Link>
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          {slots.map((slot) => {
-            const active = isSlotSelected(slot);
-            return (
+      <div className="flex flex-wrap items-center gap-2 pt-4 border-t border-[var(--nc-border)]">
+        {slots.map((slot) => {
+          const active = isSlotSelected(slot);
+          return (
+            <motion.div
+              key={slot}
+              whileTap={prefersReducedMotion ? undefined : TACTILE_TAP}
+            >
               <Link
-                key={slot}
                 href={`/doctors/${id}?slot=${encodeURIComponent(slot)}`}
                 onClick={(e) => {
                   if (onQuickBookSlot) {
@@ -126,17 +147,26 @@ export default function DoctorCard({
                     handleSlotPress(slot);
                   }
                 }}
-                className={`inline-flex items-center justify-center min-h-[44px] px-3 border font-mono text-xs font-medium tabular-nums whitespace-nowrap transition-colors ${
+                aria-pressed={active || undefined}
+                className={`inline-flex items-center justify-center min-h-[44px] px-3 rounded-lg border font-mono text-xs font-medium tabular-nums whitespace-nowrap transition-[background-color,border-color,color] duration-150 ${
                   active
-                    ? "bg-[var(--color-accent)] border-[var(--color-accent)] text-[var(--color-accent-ink)]"
-                    : "bg-[var(--color-paper)] border-[var(--color-field-edge)] text-[var(--color-ink)] hover:border-[var(--color-accent-link)] hover:text-[var(--color-accent-link)]"
+                    ? "bg-[var(--nc-accent)] border-[var(--nc-accent)] text-[var(--nc-accent-fg)] shadow-[var(--nc-shadow-sm)]"
+                    : "bg-[var(--nc-surface-subtle)] border-[var(--nc-border)] text-[var(--nc-ink)] hover:border-[var(--nc-accent-border)] hover:bg-[var(--nc-accent-soft)] hover:text-[var(--nc-accent-link)]"
                 }`}
               >
                 {slot}
               </Link>
-            );
-          })}
-        </div>
+            </motion.div>
+          );
+        })}
+
+        <Link
+          href={`/doctors/${id}`}
+          className="nc-link text-sm ml-auto"
+        >
+          <span>Book visit</span>
+          <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+        </Link>
       </div>
     </article>
   );

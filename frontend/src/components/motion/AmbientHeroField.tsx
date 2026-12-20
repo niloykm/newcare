@@ -8,9 +8,9 @@ function readThemeColors() {
   const theme = root.getAttribute("data-theme") === "dark" ? "dark" : "light";
   const fallback = CLINICAL_TOKENS[theme];
   const styles = window.getComputedStyle(root);
-  const accent = styles.getPropertyValue("--color-accent").trim() || fallback.accent;
+  const accent = styles.getPropertyValue("--nc-accent").trim() || fallback.accent;
   const borderHairline =
-    styles.getPropertyValue("--color-rule").trim() || fallback.borderHairline;
+    styles.getPropertyValue("--nc-border").trim() || fallback.borderHairline;
   return { theme, accent, borderHairline };
 }
 

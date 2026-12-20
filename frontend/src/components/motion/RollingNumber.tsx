@@ -38,7 +38,7 @@ export function RollingNumber({
   }, [value, prefersReducedMotion, spring]);
 
   return (
-    <motion.span className={`font-mono tabular-nums ${className ?? ""}`}>
+    <motion.span className={`tabular-nums ${className ?? ""}`}>
       {display}
     </motion.span>
   );

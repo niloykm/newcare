@@ -1,29 +1,22 @@
 import type { Metadata } from "next";
-import { Libre_Caslon_Display, Hanken_Grotesk, DM_Mono } from "next/font/google";
+import { Instrument_Sans, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { Toaster } from "react-hot-toast";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
-const libreCaslonDisplay = Libre_Caslon_Display({
+const instrumentSans = Instrument_Sans({
   subsets: ["latin"],
-  weight: ["400"],
-  variable: "--font-display-face",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-instrument-sans",
   display: "swap",
 });
 
-const hankenGrotesk = Hanken_Grotesk({
+const geistMono = Geist_Mono({
   subsets: ["latin"],
   weight: ["400", "500"],
-  variable: "--font-body-face",
-  display: "swap",
-});
-
-const dmMono = DM_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-mono-face",
+  variable: "--font-geist-mono",
   display: "swap",
 });
 
@@ -55,7 +48,7 @@ export default function RootLayout({
       lang="en"
       data-theme="light"
       data-scroll-behavior="smooth"
-      className={`${libreCaslonDisplay.variable} ${hankenGrotesk.variable} ${dmMono.variable}`}
+      className={`${instrumentSans.variable} ${geistMono.variable}`}
       suppressHydrationWarning
     >
       <head>
@@ -75,14 +68,14 @@ export default function RootLayout({
             toastOptions={{
               duration: 4000,
               style: {
-                borderRadius: "0px",
-                boxShadow: "none",
+                borderRadius: "12px",
+                boxShadow: "var(--nc-shadow-md)",
                 padding: "12px 16px",
                 fontSize: "0.875rem",
                 fontWeight: "500",
-                background: "var(--color-paper)",
-                color: "var(--color-ink)",
-                border: "1px solid var(--color-rule-ink)",
+                background: "var(--nc-surface)",
+                color: "var(--nc-ink)",
+                border: "1px solid var(--nc-border)",
               },
             }}
           />

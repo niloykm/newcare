@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import * as Dialog from "@radix-ui/react-dialog";
-import { Check, X } from "lucide-react";
+import { motion } from "motion/react";
+import { ArrowRight, Check, X } from "lucide-react";
 import toast from "react-hot-toast";
 import api from "@/lib/api";
 import {
@@ -18,6 +19,8 @@ import {
   validatePhone,
   validateRequiredText,
 } from "@/lib/validation";
+import { SHARED_PILL_SPRING, TACTILE_TAP } from "@/lib/motion";
+import { RollingNumber } from "@/components/motion/RollingNumber";
 
 export { CARE_SERVICES } from "@/lib/careData";
 
@@ -39,7 +42,7 @@ interface AssessmentFormData {
 type AssessmentField = "patientName" | "phone" | "email";
 
 function formatDispatchWindow(windowText: string): string {
-  return windowText.replace(/[–—]/g, " to ");
+  return windowText.replace(/[–—]/g, "–");
 }
 
 export default function CareEstimatorWidget({
@@ -149,72 +152,85 @@ export default function CareEstimatorWidget({
   const dispatchText = formatDispatchWindow(currentRegion.dispatchWindow);
 
   const renderSummaryPanel = () => (
-    <div className="bg-[var(--color-paper-3)] border-t-2 border-[var(--color-rule-ink)] p-6 sm:p-8">
-      <p className="text-sm font-medium text-[var(--color-muted)]">
-        Estimated weekly care
-      </p>
-      <p className="text-base font-medium text-[var(--color-ink)] mt-1">
+    <div className="bg-[#0F172A] dark:bg-[#131926] text-white border border-[#1E293B] dark:border-[#26334D] rounded-2xl shadow-[var(--nc-shadow-lg)] p-6 sm:p-8">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm font-medium text-[#CBD5E1]">
+          Estimated weekly care
+        </p>
+        <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-white/10 text-[11px] font-medium text-[#93C5FD] border border-white/10">
+          Live estimate
+        </span>
+      </div>
+
+      <p className="text-base font-semibold text-white mt-2">
         {currentService.name}
       </p>
 
       <div className="mt-5 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-        <span className="font-display text-[3.25rem] sm:text-[4rem] font-normal leading-none text-[var(--color-ink)] tabular-nums">
-          ${estimatedWeeklyTotal.toLocaleString("en-US")}
-        </span>
-        <span className="text-sm text-[var(--color-muted)]">per week</span>
+        <RollingNumber
+          value={estimatedWeeklyTotal}
+          prefix="$"
+          className="text-[3rem] sm:text-[3.5rem] font-bold tracking-[-0.03em] leading-none text-white"
+        />
+        <span className="text-sm text-[#94A3B8]">per week</span>
       </div>
 
-      <dl className="mt-6 border-t-2 border-[var(--color-rule-ink)] divide-y divide-[color-mix(in_oklab,var(--color-ink)_18%,transparent)] text-sm">
-        <div className="py-3 flex items-baseline justify-between gap-4">
-          <dt className="text-[var(--color-muted)]">Shift rate</dt>
-          <dd className="font-mono font-medium text-[var(--color-ink)] tabular-nums">
+      <dl className="my-6 border-y border-white/10 divide-y divide-white/10 text-sm">
+        <div className="py-3.5 flex items-baseline justify-between gap-4">
+          <dt className="text-[#94A3B8]">Shift rate</dt>
+          <dd className="font-mono font-medium text-white tabular-nums">
             ${shiftCost}
           </dd>
         </div>
-        <div className="py-3 flex items-baseline justify-between gap-4">
-          <dt className="text-[var(--color-muted)]">Schedule</dt>
-          <dd className="text-[var(--color-ink)] text-right">
+        <div className="py-3.5 flex items-baseline justify-between gap-4">
+          <dt className="text-[#94A3B8]">Schedule</dt>
+          <dd className="text-white text-right">
             <span className="font-mono tabular-nums">
               {isLiveIn ? "24h" : `${currentShift.hours}h`}
             </span>{" "}
-            {isLiveIn ? "live-in" : "shift"},{" "}
+            {isLiveIn ? "live-in" : "shift"} ·{" "}
             <span className="font-mono tabular-nums">
               {currentFreq.daysPerWeek}
             </span>{" "}
             days/wk
           </dd>
         </div>
-        <div className="py-3 flex items-baseline justify-between gap-4">
-          <dt className="text-[var(--color-muted)]">Service area</dt>
-          <dd className="text-[var(--color-ink)] text-right">
+        <div className="py-3.5 flex items-baseline justify-between gap-4">
+          <dt className="text-[#94A3B8]">Service area</dt>
+          <dd className="text-white text-right">
             {currentRegion.name}{" "}
-            <span className="font-mono tabular-nums text-[var(--color-muted)]">
+            <span className="font-mono tabular-nums text-[#94A3B8]">
               ({currentRegion.zip})
             </span>
           </dd>
         </div>
-        <div className="py-3 flex items-baseline justify-between gap-4">
-          <dt className="text-[var(--color-muted)]">Terms</dt>
-          <dd className="text-[var(--color-ink-2)] text-right">
-            Written rate confirmed prior to start
+        <div className="py-3.5 flex items-baseline justify-between gap-4">
+          <dt className="text-[#94A3B8] shrink-0 whitespace-nowrap">Billing terms</dt>
+          <dd className="text-[#CBD5E1] text-right">
+            Written rate confirmed before start
           </dd>
         </div>
       </dl>
 
-      <div className="mt-7 flex flex-wrap items-center gap-5">
-        <button
+      <div className="space-y-3">
+        <motion.button
           type="button"
+          whileTap={TACTILE_TAP}
           onClick={handleOpenAssessment}
-          className="btn-primary flex-1 sm:flex-none"
+          className="w-full min-h-[48px] rounded-[8px] bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-medium text-[15px] shadow-sm transition-colors flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#60A5FA]"
         >
-          Request RN assessment
-        </button>
-        <Link
-          href="/contact"
-          className="loom-link text-sm text-[var(--color-ink)]"
-        >
-          Contact desk
-        </Link>
+          <span>Request RN assessment</span>
+          <ArrowRight className="w-4 h-4" aria-hidden="true" />
+        </motion.button>
+
+        <div className="text-center">
+          <Link
+            href="/contact"
+            className="inline-flex items-center justify-center min-h-[36px] text-sm font-medium text-[#93C5FD] hover:text-white transition-colors"
+          >
+            Speak with our RN coordination desk
+          </Link>
+        </div>
       </div>
     </div>
   );
@@ -224,25 +240,25 @@ export default function CareEstimatorWidget({
       <div
         className={
           split
-            ? "border-t-2 border-[var(--color-rule-ink)] pt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start"
-            : "border-t-2 border-[var(--color-rule-ink)] pt-8 space-y-8"
+            ? "grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+            : "space-y-6"
         }
       >
         <div
-          className={`divide-y divide-[var(--color-rule)] min-w-0 ${
+          className={`bg-[var(--nc-surface)] border border-[var(--nc-border)] rounded-2xl shadow-[var(--nc-shadow-sm)] p-6 sm:p-8 space-y-6 min-w-0 ${
             split ? "lg:col-span-7" : ""
           }`}
         >
           {/* Care level */}
-          <div className="pb-6 grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-6 items-start">
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-5 items-start">
             <div className="sm:col-span-5">
               <label
                 htmlFor="care-service-select"
-                className="block text-sm font-medium text-[var(--color-ink)]"
+                className="block text-sm font-semibold text-[var(--nc-ink)]"
               >
                 Care level
               </label>
-              <p className="text-sm text-[var(--color-muted)] mt-1">
+              <p className="text-xs sm:text-[13px] text-[var(--nc-ink-muted)] mt-1 leading-relaxed">
                 {currentService.clinicians}
               </p>
             </div>
@@ -262,18 +278,26 @@ export default function CareEstimatorWidget({
             </div>
           </div>
 
+          <div className="border-t border-[var(--nc-border)]" />
+
           {/* Service area */}
-          <div className="py-6 grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-6 items-start">
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-5 items-start">
             <div className="sm:col-span-5">
               <label
                 htmlFor="care-region-select"
-                className="block text-sm font-medium text-[var(--color-ink)]"
+                className="block text-sm font-semibold text-[var(--nc-ink)]"
               >
                 Service area
               </label>
-              <p className="text-sm text-[var(--color-muted)] mt-1">
-                {currentRegion.availableCount} clinicians, ZIP{" "}
-                {currentRegion.zip} ({dispatchText})
+              <p className="text-xs sm:text-[13px] text-[var(--nc-ink-muted)] mt-1 leading-relaxed">
+                <span className="font-mono tabular-nums">
+                  {currentRegion.availableCount}
+                </span>{" "}
+                clinicians · ZIP{" "}
+                <span className="font-mono tabular-nums">
+                  {currentRegion.zip}
+                </span>{" "}
+                ({dispatchText})
               </p>
             </div>
             <div className="sm:col-span-7">
@@ -292,18 +316,20 @@ export default function CareEstimatorWidget({
             </div>
           </div>
 
+          <div className="border-t border-[var(--nc-border)]" />
+
           {/* Shift length */}
-          <fieldset className="py-6 grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-6 items-start">
+          <fieldset className="grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-5 items-start">
             <div className="sm:col-span-5">
-              <legend className="block text-sm font-medium text-[var(--color-ink)]">
+              <legend className="block text-sm font-semibold text-[var(--nc-ink)]">
                 Shift length
               </legend>
-              <p className="text-sm text-[var(--color-muted)] mt-1">
+              <p className="text-xs sm:text-[13px] text-[var(--nc-ink-muted)] mt-1 leading-relaxed">
                 {currentShift.label}
               </p>
             </div>
             <div className="sm:col-span-7">
-              <div className="grid grid-cols-4 border border-[var(--color-field-edge)] divide-x divide-[var(--color-field-edge)]">
+              <div className="grid grid-cols-4 gap-1 p-1 rounded-[10px] bg-[var(--nc-surface-subtle)] border border-[var(--nc-border)]">
                 {SHIFT_OPTIONS.map((opt) => {
                   const active = selectedShiftId === opt.id;
                   return (
@@ -313,12 +339,20 @@ export default function CareEstimatorWidget({
                       aria-pressed={active}
                       aria-label={opt.label}
                       onClick={() => setSelectedShiftId(opt.id)}
-                      className={`min-h-[48px] px-2 py-2 font-mono text-sm font-medium tabular-nums text-center cursor-pointer transition-colors whitespace-nowrap ${
+                      className={`relative min-h-[44px] px-2 py-2 rounded-[7px] font-mono text-xs sm:text-sm font-medium tabular-nums text-center cursor-pointer transition-colors whitespace-nowrap z-0 ${
                         active
-                          ? "bg-[var(--color-accent)] text-[var(--color-accent-ink)]"
-                          : "bg-[var(--color-paper)] text-[var(--color-ink)] hover:bg-[var(--color-paper-3)]"
+                          ? "text-white"
+                          : "text-[var(--nc-ink-secondary)] hover:text-[var(--nc-ink)]"
                       }`}
                     >
+                      {active && (
+                        <motion.span
+                          layoutId="estimator-shift-pill"
+                          transition={SHARED_PILL_SPRING}
+                          className="absolute inset-0 rounded-[7px] bg-[var(--nc-accent)] shadow-sm -z-10"
+                          aria-hidden="true"
+                        />
+                      )}
                       {opt.shortLabel}
                     </button>
                   );
@@ -327,18 +361,20 @@ export default function CareEstimatorWidget({
             </div>
           </fieldset>
 
+          <div className="border-t border-[var(--nc-border)]" />
+
           {/* Weekly frequency */}
-          <fieldset className="pt-6 grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-6 items-start">
+          <fieldset className="grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-5 items-start">
             <div className="sm:col-span-5">
-              <legend className="block text-sm font-medium text-[var(--color-ink)]">
+              <legend className="block text-sm font-semibold text-[var(--nc-ink)]">
                 Days per week
               </legend>
-              <p className="text-sm text-[var(--color-muted)] mt-1">
+              <p className="text-xs sm:text-[13px] text-[var(--nc-ink-muted)] mt-1 leading-relaxed">
                 {currentFreq.label}
               </p>
             </div>
             <div className="sm:col-span-7">
-              <div className="grid grid-cols-4 border border-[var(--color-field-edge)] divide-x divide-[var(--color-field-edge)]">
+              <div className="grid grid-cols-4 gap-1 p-1 rounded-[10px] bg-[var(--nc-surface-subtle)] border border-[var(--nc-border)]">
                 {FREQUENCY_OPTIONS.map((freq) => {
                   const active = selectedFreqId === freq.id;
                   return (
@@ -348,12 +384,20 @@ export default function CareEstimatorWidget({
                       aria-pressed={active}
                       aria-label={freq.label}
                       onClick={() => setSelectedFreqId(freq.id)}
-                      className={`min-h-[48px] px-2 py-2 font-mono text-sm font-medium tabular-nums text-center cursor-pointer transition-colors whitespace-nowrap ${
+                      className={`relative min-h-[44px] px-2 py-2 rounded-[7px] font-mono text-xs sm:text-sm font-medium tabular-nums text-center cursor-pointer transition-colors whitespace-nowrap z-0 ${
                         active
-                          ? "bg-[var(--color-accent)] text-[var(--color-accent-ink)]"
-                          : "bg-[var(--color-paper)] text-[var(--color-ink)] hover:bg-[var(--color-paper-3)]"
+                          ? "text-white"
+                          : "text-[var(--nc-ink-secondary)] hover:text-[var(--nc-ink)]"
                       }`}
                     >
+                      {active && (
+                        <motion.span
+                          layoutId="estimator-freq-pill"
+                          transition={SHARED_PILL_SPRING}
+                          className="absolute inset-0 rounded-[7px] bg-[var(--nc-accent)] shadow-sm -z-10"
+                          aria-hidden="true"
+                        />
+                      )}
                       {freq.shortLabel}
                     </button>
                   );
@@ -363,7 +407,7 @@ export default function CareEstimatorWidget({
           </fieldset>
         </div>
 
-        <div className={split ? "lg:col-span-5 min-w-0 lg:sticky lg:top-[96px]" : ""}>
+        <div className={split ? "lg:col-span-5 min-w-0 lg:sticky lg:top-[92px]" : ""}>
           {renderSummaryPanel()}
         </div>
       </div>
@@ -371,19 +415,19 @@ export default function CareEstimatorWidget({
       {/* Accessible Radix Dialog for Assessment Intake */}
       <Dialog.Root open={isModalOpen} onOpenChange={setIsModalOpen}>
         <Dialog.Portal>
-          <Dialog.Overlay className="dialog-overlay fixed inset-0 z-50 bg-[var(--color-scrim)]" />
+          <Dialog.Overlay className="dialog-overlay fixed inset-0 z-50 bg-[var(--nc-scrim)] backdrop-blur-xs" />
           <Dialog.Content
             data-lenis-prevent
-            className="dialog-sheet fixed inset-x-0 bottom-0 sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 z-50 w-full sm:w-[calc(100%-2rem)] sm:max-w-lg sm:-translate-x-1/2 sm:-translate-y-1/2 max-h-[90dvh] overflow-y-auto bg-[var(--color-paper)] border-2 border-[var(--color-rule-ink)] focus:outline-none"
+            className="dialog-sheet fixed inset-x-0 bottom-0 sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 z-50 w-full sm:w-[calc(100%-2rem)] sm:max-w-lg sm:-translate-x-1/2 sm:-translate-y-1/2 max-h-[90dvh] overflow-y-auto bg-[var(--nc-surface)] border border-[var(--nc-border)] rounded-t-2xl sm:rounded-2xl shadow-[var(--nc-shadow-lg)] focus:outline-none"
           >
-            <div className="sticky top-0 z-10 bg-[var(--color-paper)] border-b-2 border-[var(--color-rule-ink)] flex items-start justify-between gap-4 p-6">
+            <div className="sticky top-0 z-10 bg-[var(--nc-surface)] border-b border-[var(--nc-border)] flex items-start justify-between gap-4 p-6">
               <div>
-                <Dialog.Title className="font-display text-[1.75rem] font-normal leading-[1.08] text-[var(--color-ink)]">
+                <Dialog.Title className="font-display text-[1.5rem] font-bold tracking-[-0.025em] leading-[1.15] text-[var(--nc-ink)]">
                   {isSubmitted
                     ? "Assessment request logged"
                     : "Request RN assessment"}
                 </Dialog.Title>
-                <Dialog.Description className="text-sm text-[var(--color-muted)] mt-1.5">
+                <Dialog.Description className="text-sm text-[var(--nc-ink-muted)] mt-1.5">
                   {isSubmitted
                     ? "Your intake summary has been routed to our care coordination desk."
                     : "No obligation. A Registered Nurse will review your schedule and care plan."}
@@ -393,7 +437,7 @@ export default function CareEstimatorWidget({
                 <button
                   type="button"
                   aria-label="Close dialog"
-                  className="w-11 h-11 min-w-[44px] min-h-[44px] border border-[var(--color-field-edge)] flex items-center justify-center text-[var(--color-ink)] hover:border-[var(--color-accent-link)] hover:text-[var(--color-accent-link)] transition-colors cursor-pointer shrink-0"
+                  className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-[8px] border border-[var(--nc-border)] flex items-center justify-center text-[var(--nc-ink)] hover:border-[var(--nc-accent-border)] hover:bg-[var(--nc-accent-soft)] hover:text-[var(--nc-accent-link)] transition-colors cursor-pointer shrink-0"
                 >
                   <X className="w-4 h-4" aria-hidden="true" />
                 </button>
@@ -402,48 +446,48 @@ export default function CareEstimatorWidget({
 
             {isSubmitted ? (
               <div className="p-6 space-y-6">
-                <div className="flex items-start gap-3 p-4 bg-[var(--color-ok-bg)] border border-[var(--color-ok-border)]">
-                  <span className="w-7 h-7 bg-[var(--color-ok)] text-[var(--color-paper)] flex items-center justify-center shrink-0">
+                <div className="flex items-start gap-3 p-4 rounded-xl bg-[var(--nc-ok-bg)] border border-[var(--nc-ok-border)]">
+                  <span className="w-7 h-7 rounded-full bg-[var(--nc-ok)] text-white flex items-center justify-center shrink-0">
                     <Check className="w-4 h-4" aria-hidden="true" />
                   </span>
                   <div className="text-sm">
-                    <p className="font-medium text-[var(--color-ink)]">
+                    <p className="font-semibold text-[var(--nc-ink)]">
                       Reference{" "}
                       <span className="font-mono tabular-nums">
                         {confirmationCode}
                       </span>
                     </p>
-                    <p className="text-[var(--color-ink-2)] mt-1">
+                    <p className="text-[var(--nc-ink-secondary)] mt-1">
                       An RN coordinator will contact {formData.phone} to confirm
                       clinician matching.
                     </p>
                   </div>
                 </div>
 
-                <dl className="border-t-2 border-[var(--color-rule-ink)] divide-y divide-[var(--color-rule)] text-sm border-b border-[var(--color-rule)]">
+                <dl className="border-y border-[var(--nc-border)] divide-y divide-[var(--nc-border)] text-sm">
                   <div className="flex justify-between gap-4 py-3">
-                    <dt className="text-[var(--color-muted)]">Care recipient</dt>
-                    <dd className="font-medium text-[var(--color-ink)]">
+                    <dt className="text-[var(--nc-ink-muted)]">Care recipient</dt>
+                    <dd className="font-medium text-[var(--nc-ink)]">
                       {formData.patientName}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-4 py-3">
-                    <dt className="text-[var(--color-muted)]">Service</dt>
-                    <dd className="font-medium text-[var(--color-ink)] text-right">
+                    <dt className="text-[var(--nc-ink-muted)]">Service</dt>
+                    <dd className="font-medium text-[var(--nc-ink)] text-right">
                       {currentService.name}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-4 py-3">
-                    <dt className="text-[var(--color-muted)]">Location</dt>
-                    <dd className="font-medium text-[var(--color-ink)]">
+                    <dt className="text-[var(--nc-ink-muted)]">Location</dt>
+                    <dd className="font-medium text-[var(--nc-ink)]">
                       {currentRegion.name}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-4 py-3">
-                    <dt className="text-[var(--color-muted)]">
+                    <dt className="text-[var(--nc-ink-muted)]">
                       Estimated shift rate
                     </dt>
-                    <dd className="font-medium font-mono text-[var(--color-ink)] tabular-nums">
+                    <dd className="font-medium font-mono text-[var(--nc-ink)] tabular-nums">
                       ${shiftCost} / {isLiveIn ? "24h" : `${currentShift.hours}h`}
                     </dd>
                   </div>
@@ -466,7 +510,7 @@ export default function CareEstimatorWidget({
                 <div>
                   <label
                     htmlFor="patient-name-input"
-                    className="block text-sm font-medium text-[var(--color-ink)] mb-1.5"
+                    className="block text-sm font-medium text-[var(--nc-ink)] mb-1.5"
                   >
                     Care recipient full name
                   </label>
@@ -490,7 +534,7 @@ export default function CareEstimatorWidget({
                   {errors.patientName && (
                     <p
                       id="patient-name-error"
-                      className="text-sm text-[var(--color-error)] mt-1"
+                      className="text-sm text-[var(--nc-error)] mt-1"
                     >
                       {errors.patientName}
                     </p>
@@ -501,7 +545,7 @@ export default function CareEstimatorWidget({
                   <div>
                     <label
                       htmlFor="relationship-select"
-                      className="block text-sm font-medium text-[var(--color-ink)] mb-1.5"
+                      className="block text-sm font-medium text-[var(--nc-ink)] mb-1.5"
                     >
                       Relationship
                     </label>
@@ -530,7 +574,7 @@ export default function CareEstimatorWidget({
                   <div>
                     <label
                       htmlFor="phone-input"
-                      className="block text-sm font-medium text-[var(--color-ink)] mb-1.5"
+                      className="block text-sm font-medium text-[var(--nc-ink)] mb-1.5"
                     >
                       Callback phone
                     </label>
@@ -554,7 +598,7 @@ export default function CareEstimatorWidget({
                     {errors.phone && (
                       <p
                         id="phone-error"
-                        className="text-sm text-[var(--color-error)] mt-1"
+                        className="text-sm text-[var(--nc-error)] mt-1"
                       >
                         {errors.phone}
                       </p>
@@ -566,7 +610,7 @@ export default function CareEstimatorWidget({
                   <div>
                     <label
                       htmlFor="email-input"
-                      className="block text-sm font-medium text-[var(--color-ink)] mb-1.5"
+                      className="block text-sm font-medium text-[var(--nc-ink)] mb-1.5"
                     >
                       Email (optional)
                     </label>
@@ -590,7 +634,7 @@ export default function CareEstimatorWidget({
                     {errors.email && (
                       <p
                         id="email-error"
-                        className="text-sm text-[var(--color-error)] mt-1"
+                        className="text-sm text-[var(--nc-error)] mt-1"
                       >
                         {errors.email}
                       </p>
@@ -600,7 +644,7 @@ export default function CareEstimatorWidget({
                   <div>
                     <label
                       htmlFor="start-date-select"
-                      className="block text-sm font-medium text-[var(--color-ink)] mb-1.5"
+                      className="block text-sm font-medium text-[var(--nc-ink)] mb-1.5"
                     >
                       Target start
                     </label>
@@ -628,7 +672,7 @@ export default function CareEstimatorWidget({
                 <div>
                   <label
                     htmlFor="clinical-notes-input"
-                    className="block text-sm font-medium text-[var(--color-ink)] mb-1.5"
+                    className="block text-sm font-medium text-[var(--nc-ink)] mb-1.5"
                   >
                     Clinical notes (optional)
                   </label>
@@ -644,12 +688,12 @@ export default function CareEstimatorWidget({
                   />
                 </div>
 
-                <div className="p-4 bg-[var(--color-paper-2)] border-t-2 border-[var(--color-rule-ink)] text-sm text-[var(--color-ink-2)]">
-                  <p className="font-medium text-[var(--color-ink)]">
+                <div className="p-4 rounded-xl bg-[var(--nc-surface-subtle)] border border-[var(--nc-border)] text-sm text-[var(--nc-ink-secondary)]">
+                  <p className="font-semibold text-[var(--nc-ink)]">
                     {currentService.name}, {currentRegion.name}
                   </p>
                   <p className="mt-1 font-mono text-xs tabular-nums">
-                    ${shiftCost} per shift, $
+                    ${shiftCost} per shift · $
                     {estimatedWeeklyTotal.toLocaleString("en-US")}/wk (
                     {currentShift.label}, {currentFreq.label})
                   </p>

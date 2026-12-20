@@ -3,7 +3,13 @@
 import { useState } from "react";
 import Image from "next/image";
 import * as Dialog from "@radix-ui/react-dialog";
-import { X } from "lucide-react";
+import {
+  CheckCircle2,
+  Clock,
+  Star,
+  Wallet,
+  X,
+} from "lucide-react";
 import toast from "react-hot-toast";
 import { useStore, StoredAppointment } from "@/store/useStore";
 
@@ -20,13 +26,11 @@ export default function DoctorDashboardView() {
     cancelAppointment,
   } = useStore();
 
-  const [activeNoteAppt, setActiveNoteAppt] = useState<StoredAppointment | null>(
-    null
-  );
+  const [activeNoteAppt, setActiveNoteAppt] =
+    useState<StoredAppointment | null>(null);
   const [clinicalNotes, setClinicalNotes] = useState("");
-  const [rescheduleAppt, setRescheduleAppt] = useState<StoredAppointment | null>(
-    null
-  );
+  const [rescheduleAppt, setRescheduleAppt] =
+    useState<StoredAppointment | null>(null);
   const [newSlotTime, setNewSlotTime] = useState("05:00 PM");
   const [confirmCancelId, setConfirmCancelId] = useState<string | null>(null);
 
@@ -65,30 +69,54 @@ export default function DoctorDashboardView() {
     setRescheduleAppt(null);
   };
 
+  const kpis = [
+    {
+      label: "Waiting in queue",
+      value: todayConfirmed.length,
+      icon: Clock,
+    },
+    {
+      label: "Completed visits",
+      value: todayCompleted.length,
+      icon: CheckCircle2,
+    },
+    {
+      label: "Consultation fee",
+      value: `$${currentDoctor.consultationFee}`,
+      icon: Wallet,
+    },
+    {
+      label: "Patient rating",
+      value: currentDoctor.rating.toFixed(1),
+      sub: `${currentDoctor.reviewsCount} reviews`,
+      icon: Star,
+    },
+  ];
+
   return (
-    <div className="space-y-10">
-      {/* Header */}
-      <div className="pb-6 border-b border-[var(--color-rule)] flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div className="space-y-8">
+      {/* Elevated Header Card */}
+      <div className="rounded-2xl bg-[var(--nc-surface)] border border-[var(--nc-border)] p-5 sm:p-6 shadow-[var(--nc-shadow-sm)] flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4 min-w-0">
-          <div className="loom-photo relative w-14 h-14 overflow-hidden bg-[var(--color-paper-2)] shrink-0">
+          <div className="relative w-14 h-14 rounded-xl overflow-hidden bg-[var(--nc-surface-subtle)] border border-[var(--nc-border)] dark:ring-1 dark:ring-white/15 shrink-0">
             <Image
               src={currentDoctor.avatarUrl || currentDoctor.image}
               alt={currentDoctor.name}
               fill
               loading="eager"
               sizes="56px"
-              className="object-cover object-top"
+              className="object-cover object-top dark:brightness-[0.95]"
               unoptimized
             />
           </div>
           <div className="min-w-0">
-            <h2 className="font-display text-[1.75rem] font-normal leading-[1.08] text-[var(--color-ink)] truncate">
+            <h2 className="font-display text-[1.5rem] sm:text-[1.75rem] font-bold tracking-[-0.02em] leading-[1.12] text-[var(--nc-ink)] truncate">
               {currentDoctor.name}
             </h2>
-            <p className="text-sm text-[var(--color-muted)] mt-0.5">
-              {currentDoctor.degree}, {currentDoctor.hospitalName}
+            <p className="text-sm text-[var(--nc-ink-secondary)] mt-0.5 truncate">
+              {currentDoctor.degree} · {currentDoctor.hospitalName}
             </p>
-            <p className="text-xs font-mono tabular-nums text-[var(--color-muted)] mt-0.5">
+            <p className="text-xs font-mono tabular-nums text-[var(--nc-ink-muted)] mt-0.5">
               {currentDoctor.license}
             </p>
           </div>
@@ -99,7 +127,7 @@ export default function DoctorDashboardView() {
             aria-label="Select physician schedule"
             value={currentDoctor.id}
             onChange={(e) => setActiveDoctorId(e.target.value)}
-            className="input w-auto min-w-[200px] cursor-pointer text-sm"
+            className="input w-auto min-w-[210px] cursor-pointer text-sm rounded-lg"
           >
             {doctors.map((d) => (
               <option key={d.id} value={d.id}>
@@ -118,10 +146,10 @@ export default function DoctorDashboardView() {
                   : "Availability set to accepting visits."
               );
             }}
-            className={`min-h-[48px] px-4 text-sm font-medium border cursor-pointer transition-colors whitespace-nowrap ${
+            className={`min-h-[44px] px-4 rounded-lg text-sm font-medium border cursor-pointer transition-colors whitespace-nowrap ${
               currentDoctor.isAvailableToday
-                ? "bg-[var(--color-ok-bg)] border-[var(--color-ok-border)] text-[var(--color-ok)]"
-                : "bg-[var(--color-paper-2)] border-[var(--color-field-edge)] text-[var(--color-ink-2)]"
+                ? "bg-[var(--nc-accent-soft)] border-[var(--nc-accent-border)] text-[var(--nc-accent-link)]"
+                : "bg-[var(--nc-surface-subtle)] border-[var(--nc-border-strong)] text-[var(--nc-ink-secondary)]"
             }`}
           >
             {currentDoctor.isAvailableToday ? "Accepting visits" : "Offline"}
@@ -129,52 +157,54 @@ export default function DoctorDashboardView() {
         </div>
       </div>
 
-      {/* KPI ledger strip */}
-      <div className="border-t-2 border-[var(--color-rule-ink)] border-b border-[var(--color-rule)] grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[var(--color-rule)]">
-        {[
-          { label: "Waiting in queue", value: todayConfirmed.length },
-          { label: "Completed visits", value: todayCompleted.length },
-          {
-            label: "Consultation fee",
-            value: `$${currentDoctor.consultationFee}`,
-          },
-          {
-            label: "Patient rating",
-            value: currentDoctor.rating.toFixed(1),
-            sub: `(${currentDoctor.reviewsCount} reviews)`,
-          },
-        ].map((kpi) => (
-          <div key={kpi.label} className="py-5 px-4 first:lg:pl-0 last:lg:pr-0">
-            <span className="text-sm text-[var(--color-muted)] block mb-1.5">
-              {kpi.label}
-            </span>
-            <p className="font-display text-[2.25rem] sm:text-[2.75rem] leading-none text-[var(--color-ink)] tabular-nums">
-              {kpi.value}
-              {kpi.sub && (
-                <span className="font-sans text-xs text-[var(--color-muted)] ml-2">
-                  {kpi.sub}
+      {/* Compact 4-metric KPI card strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {kpis.map((kpi) => {
+          const Icon = kpi.icon;
+          return (
+            <div
+              key={kpi.label}
+              className="rounded-2xl bg-[var(--nc-surface)] border border-[var(--nc-border)] p-5 shadow-[var(--nc-shadow-sm)] flex flex-col gap-3 min-w-0"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <span className="text-xs sm:text-sm font-medium text-[var(--nc-ink-muted)] leading-snug">
+                  {kpi.label}
                 </span>
-              )}
-            </p>
-          </div>
-        ))}
+                <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[var(--nc-accent-soft)] border border-[var(--nc-accent-border)] text-[var(--nc-accent-link)] flex items-center justify-center shrink-0">
+                  <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" aria-hidden="true" />
+                </span>
+              </div>
+              <div className="flex items-baseline gap-2 flex-wrap">
+                <p className="font-mono text-2xl sm:text-[1.875rem] font-medium leading-none text-[var(--nc-ink)] tabular-nums">
+                  {kpi.value}
+                </p>
+                {kpi.sub && (
+                  <span className="text-xs text-[var(--nc-ink-muted)]">
+                    ({kpi.sub})
+                  </span>
+                )}
+              </div>
+            </div>
+          );
+        })}
       </div>
 
-      {/* Consultation Queue */}
-      <section>
-        <div className="mb-4">
-          <h3 className="font-display text-[1.75rem] font-normal text-[var(--color-ink)]">
+      {/* Elevated Consultation Queue */}
+      <section className="rounded-2xl bg-[var(--nc-surface)] border border-[var(--nc-border)] shadow-[var(--nc-shadow-sm)] overflow-hidden">
+        <div className="p-5 sm:p-6 border-b border-[var(--nc-border)]">
+          <h3 className="font-display text-[1.25rem] sm:text-[1.375rem] font-bold tracking-[-0.02em] text-[var(--nc-ink)]">
             Patient consultation queue
           </h3>
-          <p className="text-sm text-[var(--color-muted)] mt-1">
-            Record visit notes, reschedule time windows, or update consultation status.
+          <p className="text-sm text-[var(--nc-ink-muted)] mt-1">
+            Record visit notes, reschedule time windows, or update consultation
+            status.
           </p>
         </div>
 
         {/* Mobile Queue */}
-        <div className="md:hidden border-t-2 border-[var(--color-rule-ink)] divide-y divide-[var(--color-rule)] border-b border-[var(--color-rule)]">
+        <div className="md:hidden divide-y divide-[var(--nc-border)] px-5">
           {queueAppointments.length === 0 ? (
-            <p className="py-8 text-sm text-[var(--color-muted)]">
+            <p className="py-8 text-sm text-[var(--nc-ink-muted)]">
               No appointments currently scheduled for {currentDoctor.name}.
             </p>
           ) : (
@@ -188,17 +218,17 @@ export default function DoctorDashboardView() {
                 <div key={appt.id} className="py-5 space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="text-base font-medium text-[var(--color-ink)]">
+                      <p className="text-base font-semibold text-[var(--nc-ink)]">
                         {appt.patientName}
                       </p>
-                      <p className="text-xs text-[var(--color-muted)] tabular-nums mt-0.5">
-                        Age {appt.patientAge}, {appt.patientPhone}
+                      <p className="text-xs text-[var(--nc-ink-muted)] tabular-nums mt-0.5">
+                        Age {appt.patientAge} · {appt.patientPhone}
                       </p>
                     </div>
                     <span
                       className={`badge-clinical shrink-0 ${
                         isCompleted
-                          ? "badge-verified"
+                          ? "badge-completed"
                           : isCancelled
                             ? "badge-danger"
                             : "badge-info"
@@ -208,11 +238,11 @@ export default function DoctorDashboardView() {
                     </span>
                   </div>
 
-                  <div className="text-sm text-[var(--color-ink-2)] space-y-1">
-                    <p className="font-mono text-xs text-[var(--color-ink)] tabular-nums">
+                  <div className="text-sm text-[var(--nc-ink-secondary)] space-y-1">
+                    <p className="font-mono text-xs text-[var(--nc-ink)] tabular-nums">
                       {appt.slotDate}, {appt.slotTime}
                     </p>
-                    <p className="text-xs text-[var(--color-muted)]">
+                    <p className="text-xs text-[var(--nc-ink-muted)]">
                       {appt.consultationType === "HD Video Consultation"
                         ? "Telehealth video"
                         : "In-clinic"}
@@ -252,7 +282,7 @@ export default function DoctorDashboardView() {
                                 setConfirmCancelId(null);
                                 toast.success("Appointment cancelled.");
                               }}
-                              className="min-h-[44px] px-3 bg-[var(--color-error)] text-[var(--color-paper)] text-xs font-medium cursor-pointer"
+                              className="min-h-[44px] px-3 rounded-lg bg-[var(--nc-danger-solid)] text-white text-xs font-medium cursor-pointer hover:opacity-95 transition-opacity"
                             >
                               Confirm cancel
                             </button>
@@ -260,7 +290,7 @@ export default function DoctorDashboardView() {
                             <button
                               type="button"
                               onClick={() => setConfirmCancelId(appt.id)}
-                              className="min-h-[44px] px-2 text-[var(--color-error)] text-xs font-medium cursor-pointer"
+                              className="min-h-[44px] px-2.5 rounded-lg text-[var(--nc-error)] hover:bg-[var(--nc-error-bg)] text-xs font-medium cursor-pointer transition-colors"
                             >
                               Cancel
                             </button>
@@ -288,23 +318,23 @@ export default function DoctorDashboardView() {
         </div>
 
         {/* Desktop Table Queue */}
-        <div className="hidden md:block overflow-x-auto border-t-2 border-[var(--color-rule-ink)]">
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-sm border-collapse">
             <thead>
-              <tr className="border-b border-[var(--color-rule-ink)] text-[var(--color-muted)] text-xs font-medium">
-                <th className="py-3 pr-4">Patient</th>
+              <tr className="bg-[var(--nc-surface-subtle)]/70 border-b border-[var(--nc-border)] text-[var(--nc-ink-muted)] text-xs font-medium">
+                <th className="py-3 pl-6 pr-4">Patient</th>
                 <th className="py-3 px-4">Schedule</th>
                 <th className="py-3 px-4">Visit reason</th>
                 <th className="py-3 px-4">Status</th>
-                <th className="py-3 pl-4 text-right">Actions</th>
+                <th className="py-3 pl-4 pr-6 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[var(--color-rule)] border-b border-[var(--color-rule)]">
+            <tbody className="divide-y divide-[var(--nc-border)]">
               {queueAppointments.length === 0 ? (
                 <tr>
                   <td
                     colSpan={5}
-                    className="py-10 text-[var(--color-muted)] text-sm"
+                    className="py-10 px-6 text-[var(--nc-ink-muted)] text-sm"
                   >
                     No appointments currently scheduled for {currentDoctor.name}.
                   </td>
@@ -319,21 +349,21 @@ export default function DoctorDashboardView() {
                   return (
                     <tr
                       key={appt.id}
-                      className="hover:bg-[var(--color-paper-2)] transition-colors"
+                      className="hover:bg-[var(--nc-surface-subtle)]/40 transition-colors"
                     >
-                      <td className="py-4 pr-4">
-                        <p className="font-medium text-[var(--color-ink)]">
+                      <td className="py-4 pl-6 pr-4">
+                        <p className="font-semibold text-[var(--nc-ink)]">
                           {appt.patientName}
                         </p>
-                        <p className="text-xs text-[var(--color-muted)] tabular-nums">
-                          Age {appt.patientAge}, {appt.patientPhone}
+                        <p className="text-xs text-[var(--nc-ink-muted)] tabular-nums">
+                          Age {appt.patientAge} · {appt.patientPhone}
                         </p>
                       </td>
                       <td className="py-4 px-4">
-                        <p className="font-mono text-xs text-[var(--color-ink)] tabular-nums">
+                        <p className="font-mono text-xs text-[var(--nc-ink)] tabular-nums">
                           {appt.slotDate}, {appt.slotTime}
                         </p>
-                        <p className="text-xs text-[var(--color-muted)] mt-0.5">
+                        <p className="text-xs text-[var(--nc-ink-muted)] mt-0.5">
                           {appt.consultationType === "HD Video Consultation"
                             ? "Telehealth video"
                             : "In-clinic"}
@@ -341,7 +371,7 @@ export default function DoctorDashboardView() {
                       </td>
                       <td className="py-4 px-4 max-w-xs">
                         <p
-                          className="text-[var(--color-ink-2)] truncate"
+                          className="text-[var(--nc-ink-secondary)] truncate"
                           title={appt.reason}
                         >
                           {appt.reason}
@@ -351,7 +381,7 @@ export default function DoctorDashboardView() {
                         <span
                           className={`badge-clinical ${
                             isCompleted
-                              ? "badge-verified"
+                              ? "badge-completed"
                               : isCancelled
                                 ? "badge-danger"
                                 : "badge-info"
@@ -360,7 +390,7 @@ export default function DoctorDashboardView() {
                           {appt.status}
                         </span>
                       </td>
-                      <td className="py-4 pl-4 text-right">
+                      <td className="py-4 pl-4 pr-6 text-right">
                         <div className="inline-flex items-center gap-2 justify-end">
                           {isConfirmed && (
                             <>
@@ -370,7 +400,7 @@ export default function DoctorDashboardView() {
                                   setActiveNoteAppt(appt);
                                   setClinicalNotes(appt.notes || "");
                                 }}
-                                className="min-h-[38px] px-3 bg-[var(--color-accent)] hover:bg-[var(--color-accent-2)] text-[var(--color-accent-ink)] text-xs font-medium cursor-pointer transition-colors"
+                                className="min-h-[38px] px-3 rounded-lg bg-[var(--nc-accent)] hover:bg-[var(--nc-accent-hover)] text-[var(--nc-accent-fg)] text-xs font-medium cursor-pointer transition-colors"
                               >
                                 Record notes
                               </button>
@@ -380,7 +410,7 @@ export default function DoctorDashboardView() {
                                   setRescheduleAppt(appt);
                                   setNewSlotTime(appt.slotTime);
                                 }}
-                                className="min-h-[38px] px-3 border border-[var(--color-field-edge)] text-[var(--color-ink)] hover:border-[var(--color-accent-link)] text-xs font-medium cursor-pointer transition-colors"
+                                className="min-h-[38px] px-3 rounded-lg border border-[var(--nc-border-strong)] bg-[var(--nc-surface)] text-[var(--nc-ink)] hover:border-[var(--nc-accent-border)] hover:bg-[var(--nc-accent-soft)] hover:text-[var(--nc-accent-link)] text-xs font-medium cursor-pointer transition-colors"
                               >
                                 Reschedule
                               </button>
@@ -392,7 +422,7 @@ export default function DoctorDashboardView() {
                                     setConfirmCancelId(null);
                                     toast.success("Appointment cancelled.");
                                   }}
-                                  className="min-h-[38px] px-3 bg-[var(--color-error)] text-[var(--color-paper)] text-xs font-medium cursor-pointer"
+                                  className="min-h-[38px] px-3 rounded-lg bg-[var(--nc-danger-solid)] text-white text-xs font-medium cursor-pointer hover:opacity-95 transition-opacity"
                                 >
                                   Confirm
                                 </button>
@@ -400,7 +430,7 @@ export default function DoctorDashboardView() {
                                 <button
                                   type="button"
                                   onClick={() => setConfirmCancelId(appt.id)}
-                                  className="min-h-[38px] px-2 text-[var(--color-error)] hover:underline text-xs font-medium cursor-pointer"
+                                  className="min-h-[38px] px-2.5 rounded-lg text-[var(--nc-error)] hover:bg-[var(--nc-error-bg)] text-xs font-medium cursor-pointer transition-colors"
                                 >
                                   Cancel
                                 </button>
@@ -414,7 +444,7 @@ export default function DoctorDashboardView() {
                                 setActiveNoteAppt(appt);
                                 setClinicalNotes(appt.notes || "");
                               }}
-                              className="min-h-[38px] px-3 border border-[var(--color-field-edge)] text-[var(--color-ink)] hover:border-[var(--color-accent-link)] text-xs font-medium cursor-pointer transition-colors"
+                              className="min-h-[38px] px-3 rounded-lg border border-[var(--nc-border-strong)] bg-[var(--nc-surface)] text-[var(--nc-ink)] hover:border-[var(--nc-accent-border)] hover:bg-[var(--nc-accent-soft)] hover:text-[var(--nc-accent-link)] text-xs font-medium cursor-pointer transition-colors"
                             >
                               Edit notes
                             </button>
@@ -438,19 +468,19 @@ export default function DoctorDashboardView() {
         }}
       >
         <Dialog.Portal>
-          <Dialog.Overlay className="dialog-overlay fixed inset-0 z-50 bg-[var(--color-scrim)]" />
+          <Dialog.Overlay className="dialog-overlay fixed inset-0 z-50 bg-[var(--nc-scrim)] backdrop-blur-[2px]" />
           <Dialog.Content
             data-lenis-prevent
-            className="dialog-sheet fixed inset-x-0 bottom-0 sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 z-50 w-full sm:w-[calc(100%-2rem)] sm:max-w-lg sm:-translate-x-1/2 sm:-translate-y-1/2 max-h-[90dvh] overflow-y-auto bg-[var(--color-paper)] border-2 border-[var(--color-rule-ink)] focus:outline-none"
+            className="dialog-sheet fixed inset-x-0 bottom-0 sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 z-50 w-full sm:w-[calc(100%-2rem)] sm:max-w-lg sm:-translate-x-1/2 sm:-translate-y-1/2 max-h-[90dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-[var(--nc-surface)] border border-[var(--nc-border)] shadow-[var(--nc-shadow-lg)] focus:outline-none"
           >
             {activeNoteAppt && (
               <>
-                <div className="sticky top-0 z-10 bg-[var(--color-paper)] border-b-2 border-[var(--color-rule-ink)] flex items-start justify-between gap-3 p-5">
+                <div className="sticky top-0 z-10 bg-[var(--nc-surface)] border-b border-[var(--nc-border)] flex items-start justify-between gap-3 p-5">
                   <div>
-                    <Dialog.Title className="font-display text-[1.625rem] font-normal leading-tight text-[var(--color-ink)]">
+                    <Dialog.Title className="font-display text-[1.375rem] font-bold tracking-[-0.02em] leading-tight text-[var(--nc-ink)]">
                       Clinical consultation notes
                     </Dialog.Title>
-                    <Dialog.Description className="text-sm text-[var(--color-muted)] mt-1">
+                    <Dialog.Description className="text-sm text-[var(--nc-ink-muted)] mt-1">
                       Patient: {activeNoteAppt.patientName} (age{" "}
                       {activeNoteAppt.patientAge})
                     </Dialog.Description>
@@ -459,7 +489,7 @@ export default function DoctorDashboardView() {
                     <button
                       type="button"
                       aria-label="Close notes dialog"
-                      className="w-11 h-11 min-w-[44px] min-h-[44px] border border-[var(--color-field-edge)] flex items-center justify-center text-[var(--color-ink)] hover:border-[var(--color-accent-link)] cursor-pointer shrink-0"
+                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-lg border border-[var(--nc-border-strong)] flex items-center justify-center text-[var(--nc-ink)] hover:border-[var(--nc-accent-border)] hover:bg-[var(--nc-accent-soft)] cursor-pointer shrink-0 transition-colors"
                     >
                       <X className="w-4 h-4" aria-hidden="true" />
                     </button>
@@ -469,7 +499,7 @@ export default function DoctorDashboardView() {
                 <div className="p-6">
                   <label
                     htmlFor="clinical-notes-textarea"
-                    className="block text-sm font-medium text-[var(--color-ink)] mb-1.5"
+                    className="block text-sm font-medium text-[var(--nc-ink)] mb-1.5"
                   >
                     Clinical observations and follow-up plan
                   </label>
@@ -479,7 +509,7 @@ export default function DoctorDashboardView() {
                     onChange={(e) => setClinicalNotes(e.target.value)}
                     placeholder="Vitals, assessment findings, medication updates, follow-up interval"
                     rows={5}
-                    className="input py-2.5 resize-y mb-6"
+                    className="input rounded-lg py-2.5 resize-y mb-6"
                   />
 
                   <div className="flex justify-end gap-3">
@@ -511,19 +541,19 @@ export default function DoctorDashboardView() {
         }}
       >
         <Dialog.Portal>
-          <Dialog.Overlay className="dialog-overlay fixed inset-0 z-50 bg-[var(--color-scrim)]" />
+          <Dialog.Overlay className="dialog-overlay fixed inset-0 z-50 bg-[var(--nc-scrim)] backdrop-blur-[2px]" />
           <Dialog.Content
             data-lenis-prevent
-            className="dialog-sheet fixed inset-x-0 bottom-0 sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 z-50 w-full sm:w-[calc(100%-2rem)] sm:max-w-sm sm:-translate-x-1/2 sm:-translate-y-1/2 max-h-[90dvh] overflow-y-auto bg-[var(--color-paper)] border-2 border-[var(--color-rule-ink)] focus:outline-none"
+            className="dialog-sheet fixed inset-x-0 bottom-0 sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 z-50 w-full sm:w-[calc(100%-2rem)] sm:max-w-sm sm:-translate-x-1/2 sm:-translate-y-1/2 max-h-[90dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-[var(--nc-surface)] border border-[var(--nc-border)] shadow-[var(--nc-shadow-lg)] focus:outline-none"
           >
             {rescheduleAppt && (
               <>
-                <div className="sticky top-0 z-10 bg-[var(--color-paper)] border-b-2 border-[var(--color-rule-ink)] flex items-start justify-between gap-3 p-5">
+                <div className="sticky top-0 z-10 bg-[var(--nc-surface)] border-b border-[var(--nc-border)] flex items-start justify-between gap-3 p-5">
                   <div>
-                    <Dialog.Title className="font-display text-[1.625rem] font-normal leading-tight text-[var(--color-ink)]">
+                    <Dialog.Title className="font-display text-[1.375rem] font-bold tracking-[-0.02em] leading-tight text-[var(--nc-ink)]">
                       Reschedule appointment
                     </Dialog.Title>
-                    <Dialog.Description className="text-sm text-[var(--color-muted)] mt-1">
+                    <Dialog.Description className="text-sm text-[var(--nc-ink-muted)] mt-1">
                       {rescheduleAppt.patientName} ({rescheduleAppt.slotDate})
                     </Dialog.Description>
                   </div>
@@ -531,7 +561,7 @@ export default function DoctorDashboardView() {
                     <button
                       type="button"
                       aria-label="Close reschedule dialog"
-                      className="w-11 h-11 min-w-[44px] min-h-[44px] border border-[var(--color-field-edge)] flex items-center justify-center text-[var(--color-ink)] hover:border-[var(--color-accent-link)] cursor-pointer shrink-0"
+                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-lg border border-[var(--nc-border-strong)] flex items-center justify-center text-[var(--nc-ink)] hover:border-[var(--nc-accent-border)] hover:bg-[var(--nc-accent-soft)] cursor-pointer shrink-0 transition-colors"
                     >
                       <X className="w-4 h-4" aria-hidden="true" />
                     </button>
@@ -541,7 +571,7 @@ export default function DoctorDashboardView() {
                 <div className="p-6">
                   <label
                     htmlFor="reschedule-slot-select"
-                    className="block text-sm font-medium text-[var(--color-ink)] mb-1.5"
+                    className="block text-sm font-medium text-[var(--nc-ink)] mb-1.5"
                   >
                     New time slot
                   </label>
@@ -549,7 +579,7 @@ export default function DoctorDashboardView() {
                     id="reschedule-slot-select"
                     value={newSlotTime}
                     onChange={(e) => setNewSlotTime(e.target.value)}
-                    className="input cursor-pointer mb-6 font-mono"
+                    className="input rounded-lg cursor-pointer mb-6 font-mono"
                   >
                     {[
                       "09:30 AM",

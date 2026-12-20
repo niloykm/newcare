@@ -2,104 +2,157 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { motion, useReducedMotion } from "motion/react";
+import {
+  Activity,
+  ArrowRight,
+  Check,
+  ClipboardCheck,
+  UserCheck,
+} from "lucide-react";
 import { CARE_WORKFLOW_STEPS, VETTING_STANDARDS } from "@/lib/careData";
+import { CLINICAL_EASE, REVEAL_VIEWPORT } from "@/lib/motion";
 
-const TIMELINE_SPANS = [
-  { colClass: "md:col-start-1 md:col-span-1", barClass: "h-2 bg-[var(--color-ink)]" },
+const STEP_META = [
   {
-    colClass: "md:col-start-2 md:col-span-2",
-    barClass: "h-2 bg-[var(--color-paper-3)] border border-[var(--color-field-edge)]",
+    shortTitle: "Intake",
+    badge: "Hour 0",
+    Icon: ClipboardCheck,
   },
-  { colClass: "md:col-start-3 md:col-span-2", barClass: "h-[2px] bg-[var(--color-accent-link)]" },
-];
+  {
+    shortTitle: "Matched",
+    badge: "3–4 hrs",
+    Icon: UserCheck,
+  },
+  {
+    shortTitle: "Supervised",
+    badge: "Day 1+",
+    Icon: Activity,
+  },
+] as const;
 
 export default function ClinicalProcessSection() {
+  const prefersReducedMotion = useReducedMotion();
+
   return (
     <section
       id="standards"
-      className="bg-[var(--color-paper-2)] border-y border-[var(--color-rule)] py-16 md:py-24 scroll-mt-[72px]"
+      className="bg-[var(--nc-surface)] border-y border-[var(--nc-border)] py-16 md:py-24 scroll-mt-[72px]"
     >
       <div className="container">
-        {/* Part A: Horizontal DM Mono Intake Time-Scale */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-10">
-          <h2 className="font-display text-[2.25rem] sm:text-[2.75rem] font-normal leading-[1.04] text-[var(--color-ink)]">
-            From RN intake to supervised care
-          </h2>
-          <p className="text-base text-[var(--color-muted)] leading-[1.55] max-w-[40ch]">
-            Three clinical steps from initial assessment to daily shift charting.
-          </p>
-        </div>
-
-        <div className="border-t-2 border-[var(--color-rule-ink)] divide-y divide-[var(--color-rule)] border-b border-[var(--color-rule)]">
-          {/* Desktop Ruler Header */}
-          <div className="hidden md:grid md:grid-cols-12 items-center py-3 text-sm font-medium text-[var(--color-muted)]">
-            <span className="md:col-span-5">Phase</span>
-            <div className="md:col-span-7 grid grid-cols-4 border-l border-[var(--color-rule)] pl-4 text-xs font-medium text-[var(--color-muted)]">
-              <span>Hour 0</span>
-              <span>Hours 3 to 4</span>
-              <span>Day 1</span>
-              <span>Ongoing</span>
-            </div>
+        {/* Part A: Connected 3-Step Horizontal Progression Grid */}
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={REVEAL_VIEWPORT}
+          transition={{ duration: 0.4, ease: CLINICAL_EASE }}
+          className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-10"
+        >
+          <div>
+            <span className="badge-clinical badge-info mb-3">
+              RN Intake Protocol
+            </span>
+            <h2 className="font-display text-[2rem] sm:text-[2.5rem] font-bold leading-[1.08] tracking-[-0.03em] text-[var(--nc-ink)]">
+              From RN intake to supervised care
+            </h2>
           </div>
+          <p className="text-[15px] text-[var(--nc-ink-secondary)] leading-[1.6] max-w-[42ch]">
+            Three clear clinical steps from initial assessment to daily shift
+            charting and ongoing RN oversight.
+          </p>
+        </motion.div>
+
+        <div className="relative grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* Desktop horizontal connector line */}
+          <div
+            className="hidden md:block absolute top-11 left-[16%] right-[16%] h-[2px] bg-[var(--nc-border)] pointer-events-none"
+            aria-hidden="true"
+          />
 
           {CARE_WORKFLOW_STEPS.map((item, idx) => {
-            const span = TIMELINE_SPANS[idx] ?? TIMELINE_SPANS[0];
+            const meta = STEP_META[idx] ?? STEP_META[0];
+            const Icon = meta.Icon;
             return (
-              <div
+              <motion.article
                 key={item.step}
-                className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-0 py-6 items-center"
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={REVEAL_VIEWPORT}
+                transition={{
+                  duration: 0.4,
+                  delay: idx * 0.08,
+                  ease: CLINICAL_EASE,
+                }}
+                className="relative z-10 rounded-2xl bg-[var(--nc-canvas)] border border-[var(--nc-border)] p-6 shadow-[var(--nc-shadow-sm)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--nc-accent-border)] hover:shadow-[var(--nc-shadow-md)]"
               >
-                <div className="md:col-span-5 pr-0 md:pr-6 min-w-0">
-                  <div className="flex items-baseline gap-3">
-                    <span className="font-mono text-sm tabular-nums text-[var(--color-muted)] shrink-0">
-                      {item.step}
-                    </span>
-                    <h3 className="text-base font-medium text-[var(--color-ink)]">
-                      {item.title}
-                    </h3>
+                <div className="flex items-center justify-between gap-3 mb-5">
+                  <div className="w-11 h-11 rounded-xl bg-[var(--nc-surface)] border border-[var(--nc-border)] shadow-[var(--nc-shadow-sm)] flex items-center justify-center text-[var(--nc-accent-link)]">
+                    <Icon className="w-5 h-5" aria-hidden="true" />
                   </div>
-                  <p className="mt-2 text-sm text-[var(--color-ink-2)] leading-[1.55] max-w-[44ch] md:pl-7">
-                    {item.description}
-                  </p>
+                  <span className="font-mono text-xs font-medium tabular-nums px-2.5 py-1 rounded-full bg-[var(--nc-accent-soft)] text-[var(--nc-accent-link)] border border-[var(--nc-accent-border)]">
+                    {meta.badge}
+                  </span>
                 </div>
 
-                <div className="md:col-span-7 md:border-l md:border-[var(--color-rule)] md:pl-4">
-                  <div className="flex flex-col gap-1.5 md:grid md:grid-cols-4 md:items-center md:gap-2 min-h-[36px]">
-                    <div className={`${span.colClass} space-y-2`}>
-                      <div className={span.barClass} aria-hidden="true" />
-                      <span className="block text-xs font-medium text-[var(--color-ink)] whitespace-nowrap">
-                        {item.timeline}
-                      </span>
-                    </div>
-                  </div>
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-xs font-semibold tabular-nums text-[var(--nc-accent-link)]">
+                    {item.step}
+                  </span>
+                  <span className="text-xs font-medium uppercase tracking-[0.04em] text-[var(--nc-ink-muted)]">
+                    {meta.shortTitle}
+                  </span>
                 </div>
-              </div>
+
+                <h3 className="mt-1.5 text-[1.125rem] font-semibold tracking-[-0.02em] text-[var(--nc-ink)]">
+                  {item.title}
+                </h3>
+
+                <p className="mt-2.5 text-[14.5px] text-[var(--nc-ink-secondary)] leading-[1.6]">
+                  {item.description}
+                </p>
+
+                <p className="mt-4 pt-3 border-t border-[var(--nc-border)] text-xs font-medium text-[var(--nc-ink-muted)]">
+                  {item.timeline}
+                </p>
+              </motion.article>
             );
           })}
         </div>
 
-        {/* Part B: Vetting Ledger + Framed Home Support Photograph */}
-        <div className="mt-16 pt-12 border-t border-[var(--color-rule)] grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-          <div className="lg:col-span-6 min-w-0">
-            <h2 className="font-display text-[1.875rem] sm:text-[2.25rem] font-normal leading-[1.06] text-[var(--color-ink)]">
-              Caregiver vetting and clinical governance
+        {/* Part B: Vetting Checklist + Home Support Photograph */}
+        <div className="mt-14 pt-12 border-t border-[var(--nc-border)] grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={REVEAL_VIEWPORT}
+            transition={{ duration: 0.42, ease: CLINICAL_EASE }}
+            className="lg:col-span-6 min-w-0"
+          >
+            <h2 className="font-display text-[1.75rem] sm:text-[2.125rem] font-bold leading-[1.1] tracking-[-0.03em] text-[var(--nc-ink)]">
+              Caregiver vetting &amp; clinical governance
             </h2>
-            <p className="mt-3 text-base text-[var(--color-ink-2)] leading-[1.55] max-w-[50ch] mb-6">
+            <p className="mt-3 text-[15px] text-[var(--nc-ink-secondary)] leading-[1.6] max-w-[50ch] mb-6">
               Every clinician completes primary-source verification and hands-on
               skills review before placement.
             </p>
 
-            <ul className="border-t-2 border-[var(--color-rule-ink)] divide-y divide-[var(--color-rule)] border-b border-[var(--color-rule)]">
-              {VETTING_STANDARDS.map((item, idx) => (
-                <li key={item.label} className="py-4 flex items-start gap-4">
-                  <span className="font-mono text-xs tabular-nums text-[var(--color-muted)] pt-1 shrink-0">
-                    {String(idx + 1).padStart(2, "0")}
+            <ul className="rounded-2xl bg-[var(--nc-canvas)] border border-[var(--nc-border)] divide-y divide-[var(--nc-border)] shadow-[var(--nc-shadow-sm)] overflow-hidden">
+              {VETTING_STANDARDS.map((item) => (
+                <li
+                  key={item.label}
+                  className="px-5 py-4 flex items-start gap-3.5"
+                >
+                  <span className="w-6 h-6 rounded-full bg-[var(--nc-accent-soft)] border border-[var(--nc-accent-border)] flex items-center justify-center shrink-0 mt-0.5">
+                    <Check
+                      className="w-3.5 h-3.5 text-[var(--nc-accent-link)]"
+                      aria-hidden="true"
+                    />
                   </span>
                   <div className="min-w-0">
-                    <p className="text-[15px] font-medium text-[var(--color-ink)]">
+                    <p className="text-[14.5px] font-semibold text-[var(--nc-ink)]">
                       {item.label}
                     </p>
-                    <p className="text-sm text-[var(--color-ink-2)] mt-1 leading-[1.5]">
+                    <p className="text-sm text-[var(--nc-ink-secondary)] mt-0.5 leading-[1.55]">
                       {item.detail}
                     </p>
                   </div>
@@ -107,34 +160,41 @@ export default function ClinicalProcessSection() {
               ))}
             </ul>
 
-            <div className="mt-6">
+            <div className="mt-5">
               <Link
                 href="/about"
-                className="loom-link text-[15px] text-[var(--color-ink)]"
+                className="nc-link text-[15px] inline-flex items-center gap-1.5"
               >
-                Read clinical governance standards
+                <span>Read clinical governance standards</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
             </div>
-          </div>
+          </motion.div>
 
-          <div className="lg:col-span-6 min-w-0">
-            <figure className="loom-photo loom-scene m-0">
-              <div className="relative w-full aspect-[16/9] overflow-hidden bg-[var(--color-paper-3)]">
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={REVEAL_VIEWPORT}
+            transition={{ duration: 0.44, delay: 0.08, ease: CLINICAL_EASE }}
+            className="lg:col-span-6 min-w-0"
+          >
+            <figure className="m-0">
+              <div className="group relative w-full aspect-[16/10] rounded-2xl overflow-hidden border border-[var(--nc-border)] shadow-[var(--nc-shadow-md)] bg-[var(--nc-surface-subtle)]">
                 <Image
                   src="/images/home-support.webp"
                   alt="Registered nurse sitting beside an older client in a living room during a home visit"
                   fill
                   loading="eager"
                   sizes="(max-width: 1024px) 100vw, 48vw"
-                  className="object-cover object-center"
+                  className="object-cover object-center transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
                 />
               </div>
-              <figcaption className="mt-3 text-sm font-medium text-[var(--color-muted)]">
+              <figcaption className="mt-3 text-sm text-[var(--nc-ink-muted)] leading-relaxed">
                 W-2 bonded nurses and aides verified directly against New York
                 State licensing registries.
               </figcaption>
             </figure>
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>

@@ -4,10 +4,20 @@ import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import * as Dialog from "@radix-ui/react-dialog";
-import { Download, QrCode, X } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
+import {
+  Activity,
+  Calendar,
+  CheckCircle2,
+  Download,
+  QrCode,
+  Wallet,
+  X,
+} from "lucide-react";
 import toast from "react-hot-toast";
 import api from "@/lib/api";
 import { useStore, StoredAppointment } from "@/store/useStore";
+import { TACTILE_TAP } from "@/lib/motion";
 
 interface BackendAppointmentRecord {
   _id: string;
@@ -37,7 +47,9 @@ interface BackendAppointmentRecord {
   prescription?: { diagnosis?: string; notes?: string } | null;
 }
 
-function mapBackendAppointment(item: BackendAppointmentRecord): StoredAppointment {
+function mapBackendAppointment(
+  item: BackendAppointmentRecord
+): StoredAppointment {
   const status: StoredAppointment["status"] = item.cancelled
     ? "Cancelled"
     : item.isCompleted
@@ -83,8 +95,11 @@ function mapBackendAppointment(item: BackendAppointmentRecord): StoredAppointmen
 }
 
 export default function PatientDashboardView() {
+  const prefersReducedMotion = useReducedMotion();
   const { appointments, setAppointments, cancelAppointment } = useStore();
-  const [selectedPass, setSelectedPass] = useState<StoredAppointment | null>(null);
+  const [selectedPass, setSelectedPass] = useState<StoredAppointment | null>(
+    null
+  );
   const [confirmCancelId, setConfirmCancelId] = useState<string | null>(null);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
   const [patientUser, setPatientUser] = useState<{
@@ -104,7 +119,11 @@ export default function PatientDashboardView() {
           success?: boolean;
           appointments?: BackendAppointmentRecord[];
         }>("/api/user/appointments");
-        if (active && res.data?.success && Array.isArray(res.data.appointments)) {
+        if (
+          active &&
+          res.data?.success &&
+          Array.isArray(res.data.appointments)
+        ) {
           setAppointments(res.data.appointments.map(mapBackendAppointment));
         }
       } catch (err) {
@@ -202,13 +221,36 @@ export default function PatientDashboardView() {
     toast.success("Confirmation slip downloaded.");
   };
 
+  const kpis = [
+    {
+      label: "Upcoming visits",
+      value: upcomingAppointments.length,
+      icon: Calendar,
+    },
+    {
+      label: "Completed visits",
+      value: completedCount,
+      icon: CheckCircle2,
+    },
+    {
+      label: "Consultation spend",
+      value: `$${totalSpent.toLocaleString("en-US")}`,
+      icon: Wallet,
+    },
+    {
+      label: "Total records",
+      value: appointments.length,
+      icon: Activity,
+    },
+  ];
+
   return (
-    <div className="space-y-10">
-      {/* Patient identity bar */}
-      <div className="pb-6 border-b border-[var(--color-rule)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="space-y-8">
+      {/* Elevated patient identity bar */}
+      <div className="rounded-2xl bg-[var(--nc-surface)] border border-[var(--nc-border)] p-5 sm:p-6 shadow-[var(--nc-shadow-sm)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-4 min-w-0">
           {patientUser?.image ? (
-            <div className="loom-photo relative w-14 h-14 overflow-hidden bg-[var(--color-paper-2)] shrink-0">
+            <div className="relative w-14 h-14 rounded-xl overflow-hidden bg-[var(--nc-surface-subtle)] border border-[var(--nc-border)] dark:ring-1 dark:ring-white/15 shrink-0">
               <Image
                 src={patientUser.image}
                 alt={patientUser.name || "Patient"}
@@ -220,18 +262,20 @@ export default function PatientDashboardView() {
               />
             </div>
           ) : (
-            <div className="w-14 h-14 bg-[var(--color-accent)] text-[var(--color-accent-ink)] flex items-center justify-center font-display text-2xl shrink-0">
+            <div className="w-14 h-14 rounded-xl bg-[var(--nc-accent)] text-[var(--nc-accent-fg)] flex items-center justify-center font-display font-bold text-2xl shrink-0 shadow-[var(--nc-shadow-sm)]">
               {patientUser?.name?.trim().charAt(0).toUpperCase() || "H"}
             </div>
           )}
 
           <div className="min-w-0">
-            <h2 className="font-display text-[1.75rem] font-normal leading-[1.08] text-[var(--color-ink)] truncate">
+            <h2 className="font-display text-[1.5rem] sm:text-[1.75rem] font-bold tracking-[-0.02em] leading-[1.12] text-[var(--nc-ink)] truncate">
               {patientUser?.name || "Hannah Morales"}
             </h2>
-            <p className="text-sm text-[var(--color-muted)] mt-0.5">
-              Patient portal,{" "}
-              <span className="font-mono tabular-nums">NC-PT-9021</span>
+            <p className="text-sm text-[var(--nc-ink-muted)] mt-0.5">
+              Patient ID{" "}
+              <span className="font-mono font-medium tabular-nums text-[var(--nc-ink-secondary)]">
+                NC-PT-9021
+              </span>
             </p>
           </div>
         </div>
@@ -244,39 +288,42 @@ export default function PatientDashboardView() {
         </Link>
       </div>
 
-      {/* KPI ledger strip */}
-      <div className="border-t-2 border-[var(--color-rule-ink)] border-b border-[var(--color-rule)] grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[var(--color-rule)]">
-        {[
-          { label: "Upcoming visits", value: upcomingAppointments.length },
-          { label: "Completed visits", value: completedCount },
-          {
-            label: "Consultation spend",
-            value: `$${totalSpent.toLocaleString("en-US")}`,
-          },
-          { label: "Total records", value: appointments.length },
-        ].map((kpi) => (
-          <div key={kpi.label} className="py-5 px-4 first:lg:pl-0 last:lg:pr-0">
-            <span className="text-sm text-[var(--color-muted)] block mb-1.5">
-              {kpi.label}
-            </span>
-            <p className="font-display text-[2.25rem] sm:text-[2.75rem] leading-none text-[var(--color-ink)] tabular-nums">
-              {kpi.value}
-            </p>
-          </div>
-        ))}
+      {/* Compact 4-metric KPI card strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {kpis.map((kpi) => {
+          const Icon = kpi.icon;
+          return (
+            <div
+              key={kpi.label}
+              className="rounded-2xl bg-[var(--nc-surface)] border border-[var(--nc-border)] p-5 shadow-[var(--nc-shadow-sm)] flex flex-col gap-3 min-w-0"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <span className="text-xs sm:text-sm font-medium text-[var(--nc-ink-muted)] leading-snug">
+                  {kpi.label}
+                </span>
+                <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[var(--nc-accent-soft)] border border-[var(--nc-accent-border)] text-[var(--nc-accent-link)] flex items-center justify-center shrink-0">
+                  <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" aria-hidden="true" />
+                </span>
+              </div>
+              <p className="font-mono text-2xl sm:text-[1.875rem] font-medium leading-none text-[var(--nc-ink)] tabular-nums">
+                {kpi.value}
+              </p>
+            </div>
+          );
+        })}
       </div>
 
-      {/* Upcoming consultations */}
+      {/* Upcoming Consultations */}
       <section aria-labelledby="upcoming-heading">
         <div className="flex items-baseline justify-between gap-4 mb-4">
           <h3
             id="upcoming-heading"
-            className="font-display text-[1.75rem] font-normal text-[var(--color-ink)]"
+            className="font-display text-[1.375rem] sm:text-[1.5rem] font-bold tracking-[-0.02em] text-[var(--nc-ink)]"
           >
-            Upcoming consultations
+            Upcoming Consultations
           </h3>
-          <span className="text-sm text-[var(--color-muted)]">
-            <span className="font-mono tabular-nums">
+          <span className="text-sm text-[var(--nc-ink-muted)]">
+            <span className="font-mono tabular-nums font-medium text-[var(--nc-ink)]">
               {upcomingAppointments.length}
             </span>{" "}
             scheduled
@@ -284,74 +331,83 @@ export default function PatientDashboardView() {
         </div>
 
         {upcomingAppointments.length === 0 ? (
-          <div className="border-t-2 border-[var(--color-rule-ink)] border-b border-[var(--color-rule)] py-10">
-            <p className="text-base font-medium text-[var(--color-ink)]">
+          <div className="rounded-2xl bg-[var(--nc-surface)] border border-[var(--nc-border)] p-8 shadow-[var(--nc-shadow-sm)]">
+            <p className="text-base font-semibold text-[var(--nc-ink)]">
               No upcoming consultations
             </p>
-            <p className="text-sm text-[var(--color-muted)] mt-1 mb-5 max-w-[48ch]">
-              Select a board-certified specialist to schedule an in-clinic or video visit.
+            <p className="text-sm text-[var(--nc-ink-muted)] mt-1 mb-5 max-w-[48ch]">
+              Select a board-certified specialist to schedule an in-clinic or
+              video visit.
             </p>
             <Link href="/doctors" className="btn-primary text-sm">
               Browse specialists
             </Link>
           </div>
         ) : (
-          <div className="border-t-2 border-[var(--color-rule-ink)] divide-y divide-[var(--color-rule)] border-b border-[var(--color-rule)]">
-            {upcomingAppointments.map((appt) => {
+          <div className="space-y-3">
+            {upcomingAppointments.map((appt, idx) => {
               const isConfirming = confirmCancelId === appt.id;
+              const isFirstUpcoming = idx === 0;
               return (
                 <article
                   key={appt.id}
-                  className="py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center"
+                  className={`rounded-2xl bg-[var(--nc-surface)] border border-[var(--nc-border)] p-5 shadow-[var(--nc-shadow-sm)] grid grid-cols-1 lg:grid-cols-12 gap-5 items-center ${
+                    isFirstUpcoming
+                      ? "border-l-4 border-l-[var(--nc-accent)]"
+                      : ""
+                  }`}
                 >
                   <div className="lg:col-span-5 flex items-start gap-4 min-w-0">
-                    <div className="loom-photo relative w-[52px] h-[52px] overflow-hidden bg-[var(--color-paper-2)] shrink-0">
+                    <div className="relative w-14 h-14 rounded-xl overflow-hidden bg-[var(--nc-surface-subtle)] border border-[var(--nc-border)] dark:ring-1 dark:ring-white/15 shrink-0">
                       <Image
                         src={appt.doctorAvatar}
                         alt={appt.doctorName}
                         fill
                         loading="eager"
-                        sizes="52px"
-                        className="object-cover object-top"
+                        sizes="56px"
+                        className="object-cover object-top dark:brightness-[0.95]"
                         unoptimized
                       />
                     </div>
                     <div className="min-w-0">
-                      <h4 className="font-display text-[1.375rem] leading-[1.12] text-[var(--color-ink)] truncate">
+                      <h4 className="font-display text-[1.125rem] font-bold tracking-[-0.02em] leading-[1.2] text-[var(--nc-ink)] truncate">
                         {appt.doctorName}
                       </h4>
-                      <p className="text-sm text-[var(--color-ink-2)] mt-0.5">
-                        {appt.doctorSpecialty}
-                      </p>
-                      <p className="text-xs text-[var(--color-muted)] mt-0.5 truncate">
+                      <div className="mt-1 flex flex-wrap items-center gap-2">
+                        <span className="badge-clinical badge-info">
+                          {appt.doctorSpecialty}
+                        </span>
+                      </div>
+                      <p className="text-xs text-[var(--nc-ink-muted)] mt-1.5 truncate">
                         {appt.doctorHospital}
                       </p>
                     </div>
                   </div>
 
                   <div className="lg:col-span-3 text-sm space-y-1">
-                    <p className="font-mono font-medium text-[var(--color-ink)] tabular-nums">
+                    <p className="font-mono font-medium text-[var(--nc-ink)] tabular-nums">
                       {appt.slotDate}, {appt.slotTime}
                     </p>
-                    <p className="text-xs text-[var(--color-muted)]">
+                    <p className="text-xs text-[var(--nc-ink-secondary)]">
                       {appt.consultationType === "HD Video Consultation"
                         ? "Telehealth video"
                         : `In-clinic (${appt.roomNumber || "Suite 402"})`}
                     </p>
-                    <p className="font-mono text-xs text-[var(--color-muted)] tabular-nums">
+                    <p className="font-mono text-xs text-[var(--nc-ink-muted)] tabular-nums">
                       {appt.bookingId}
                     </p>
                   </div>
 
                   <div className="lg:col-span-4 flex flex-wrap items-center gap-2 lg:justify-end">
-                    <button
+                    <motion.button
                       type="button"
+                      whileTap={prefersReducedMotion ? undefined : TACTILE_TAP}
                       onClick={() => setSelectedPass(appt)}
                       className="btn-primary text-xs px-3.5 min-h-[44px]"
                     >
                       <QrCode className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Digital pass</span>
-                    </button>
+                    </motion.button>
                     <button
                       type="button"
                       onClick={() => handleDownloadSlip(appt)}
@@ -366,7 +422,7 @@ export default function PatientDashboardView() {
                           type="button"
                           disabled={cancellingId === appt.id}
                           onClick={() => void handleCancelAppointment(appt.id)}
-                          className="min-h-[44px] px-3 bg-[var(--color-error)] text-[var(--color-paper)] text-xs font-medium cursor-pointer disabled:opacity-50"
+                          className="min-h-[44px] px-3 rounded-lg bg-[var(--nc-danger-solid)] text-white text-xs font-medium cursor-pointer disabled:opacity-50 hover:opacity-95 transition-opacity"
                         >
                           {cancellingId === appt.id
                             ? "Cancelling..."
@@ -384,7 +440,7 @@ export default function PatientDashboardView() {
                       <button
                         type="button"
                         onClick={() => setConfirmCancelId(appt.id)}
-                        className="btn-secondary text-xs px-3 min-h-[44px] text-[var(--color-error)] border-[var(--color-error-border)]"
+                        className="btn-secondary text-xs px-3 min-h-[44px] text-[var(--nc-error)] border-[var(--nc-error-border)] hover:bg-[var(--nc-error-bg)] hover:border-[var(--nc-error-border)] hover:text-[var(--nc-error)]"
                       >
                         Cancel
                       </button>
@@ -397,48 +453,48 @@ export default function PatientDashboardView() {
         )}
       </section>
 
-      {/* Cancelled and rescheduled */}
+      {/* Cancelled / Rescheduled */}
       {cancelledAppointments.length > 0 && (
         <section aria-labelledby="cancelled-heading">
           <div className="flex items-baseline justify-between gap-4 mb-4">
             <h3
               id="cancelled-heading"
-              className="font-display text-[1.75rem] font-normal text-[var(--color-ink)]"
+              className="font-display text-[1.375rem] sm:text-[1.5rem] font-bold tracking-[-0.02em] text-[var(--nc-ink)]"
             >
-              Cancelled and rescheduled
+              Cancelled / Rescheduled
             </h3>
-            <span className="text-sm text-[var(--color-muted)]">
-              <span className="font-mono tabular-nums">
+            <span className="text-sm text-[var(--nc-ink-muted)]">
+              <span className="font-mono tabular-nums font-medium text-[var(--nc-ink)]">
                 {cancelledAppointments.length}
               </span>{" "}
               record{cancelledAppointments.length === 1 ? "" : "s"}
             </span>
           </div>
 
-          <div className="border-t-2 border-[var(--color-rule-ink)] divide-y divide-[var(--color-rule)] border-b border-[var(--color-rule)]">
+          <div className="space-y-3">
             {cancelledAppointments.map((appt) => (
               <div
                 key={appt.id}
-                className="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                className="rounded-2xl bg-[var(--nc-surface)] border border-[var(--nc-border)] p-4 sm:p-5 shadow-[var(--nc-shadow-sm)] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
               >
                 <div className="flex items-center gap-4 min-w-0">
-                  <div className="loom-photo relative w-11 h-11 overflow-hidden bg-[var(--color-paper-2)] shrink-0">
+                  <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-[var(--nc-surface-subtle)] border border-[var(--nc-border)] dark:ring-1 dark:ring-white/15 shrink-0">
                     <Image
                       src={appt.doctorAvatar}
                       alt={appt.doctorName}
                       fill
                       loading="eager"
-                      sizes="44px"
-                      className="object-cover object-top"
+                      sizes="48px"
+                      className="object-cover object-top dark:brightness-[0.95]"
                       unoptimized
                     />
                   </div>
                   <div className="min-w-0">
-                    <h4 className="text-[15px] font-medium text-[var(--color-ink)] truncate">
+                    <h4 className="text-[15px] font-semibold text-[var(--nc-ink)] truncate">
                       {appt.doctorName}
                     </h4>
-                    <p className="text-sm text-[var(--color-muted)]">
-                      {appt.doctorSpecialty},{" "}
+                    <p className="text-sm text-[var(--nc-ink-muted)]">
+                      {appt.doctorSpecialty} ·{" "}
                       <span className="font-mono text-xs tabular-nums">
                         {appt.slotDate}, {appt.slotTime}
                       </span>
@@ -452,7 +508,7 @@ export default function PatientDashboardView() {
                     type="button"
                     onClick={() => handleDownloadSlip(appt)}
                     aria-label={`Download receipt for ${appt.bookingId}`}
-                    className="w-11 h-11 min-w-[44px] min-h-[44px] border border-[var(--color-field-edge)] bg-[var(--color-paper)] flex items-center justify-center text-[var(--color-ink)] hover:border-[var(--color-accent-link)] hover:text-[var(--color-accent-link)] cursor-pointer transition-colors"
+                    className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-lg border border-[var(--nc-border-strong)] bg-[var(--nc-surface)] flex items-center justify-center text-[var(--nc-ink)] hover:border-[var(--nc-accent-border)] hover:bg-[var(--nc-accent-soft)] hover:text-[var(--nc-accent-link)] cursor-pointer transition-colors"
                   >
                     <Download className="w-4 h-4" aria-hidden="true" />
                   </button>
@@ -463,54 +519,54 @@ export default function PatientDashboardView() {
         </section>
       )}
 
-      {/* Consultation history */}
+      {/* Consultation History */}
       {historyAppointments.length > 0 && (
         <section aria-labelledby="history-heading">
           <div className="flex items-baseline justify-between gap-4 mb-4">
             <h3
               id="history-heading"
-              className="font-display text-[1.75rem] font-normal text-[var(--color-ink)]"
+              className="font-display text-[1.375rem] sm:text-[1.5rem] font-bold tracking-[-0.02em] text-[var(--nc-ink)]"
             >
-              Consultation history
+              Consultation History
             </h3>
-            <span className="text-sm text-[var(--color-muted)]">
-              <span className="font-mono tabular-nums">
+            <span className="text-sm text-[var(--nc-ink-muted)]">
+              <span className="font-mono tabular-nums font-medium text-[var(--nc-ink)]">
                 {historyAppointments.length}
               </span>{" "}
               completed
             </span>
           </div>
 
-          <div className="border-t-2 border-[var(--color-rule-ink)] divide-y divide-[var(--color-rule)] border-b border-[var(--color-rule)]">
+          <div className="space-y-3">
             {historyAppointments.map((appt) => (
               <div
                 key={appt.id}
-                className="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                className="rounded-2xl bg-[var(--nc-surface)] border border-[var(--nc-border)] p-4 sm:p-5 shadow-[var(--nc-shadow-sm)] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
               >
                 <div className="flex items-start gap-4 min-w-0">
-                  <div className="loom-photo relative w-11 h-11 overflow-hidden bg-[var(--color-paper-2)] shrink-0">
+                  <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-[var(--nc-surface-subtle)] border border-[var(--nc-border)] dark:ring-1 dark:ring-white/15 shrink-0">
                     <Image
                       src={appt.doctorAvatar}
                       alt={appt.doctorName}
                       fill
                       loading="eager"
-                      sizes="44px"
-                      className="object-cover object-top"
+                      sizes="48px"
+                      className="object-cover object-top dark:brightness-[0.95]"
                       unoptimized
                     />
                   </div>
                   <div className="min-w-0">
-                    <h4 className="text-[15px] font-medium text-[var(--color-ink)] truncate">
+                    <h4 className="text-[15px] font-semibold text-[var(--nc-ink)] truncate">
                       {appt.doctorName}
                     </h4>
-                    <p className="text-sm text-[var(--color-muted)]">
-                      {appt.doctorSpecialty},{" "}
+                    <p className="text-sm text-[var(--nc-ink-muted)]">
+                      {appt.doctorSpecialty} ·{" "}
                       <span className="font-mono text-xs tabular-nums">
                         {appt.slotDate}, {appt.slotTime}
                       </span>
                     </p>
                     {appt.notes && (
-                      <p className="text-sm text-[var(--color-ink-2)] mt-1 max-w-[60ch]">
+                      <p className="text-sm text-[var(--nc-ink-secondary)] mt-1.5 max-w-[60ch]">
                         Note: {appt.notes}
                       </p>
                     )}
@@ -518,14 +574,14 @@ export default function PatientDashboardView() {
                 </div>
 
                 <div className="flex items-center gap-3 shrink-0 self-start sm:self-center">
-                  <span className="badge-clinical badge-verified">
+                  <span className="badge-clinical badge-completed">
                     Completed
                   </span>
                   <button
                     type="button"
                     onClick={() => handleDownloadSlip(appt)}
                     aria-label={`Download receipt for ${appt.bookingId}`}
-                    className="w-11 h-11 min-w-[44px] min-h-[44px] border border-[var(--color-field-edge)] bg-[var(--color-paper)] flex items-center justify-center text-[var(--color-ink)] hover:border-[var(--color-accent-link)] hover:text-[var(--color-accent-link)] cursor-pointer transition-colors"
+                    className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-lg border border-[var(--nc-border-strong)] bg-[var(--nc-surface)] flex items-center justify-center text-[var(--nc-ink)] hover:border-[var(--nc-accent-border)] hover:bg-[var(--nc-accent-soft)] hover:text-[var(--nc-accent-link)] cursor-pointer transition-colors"
                   >
                     <Download className="w-4 h-4" aria-hidden="true" />
                   </button>
@@ -544,19 +600,19 @@ export default function PatientDashboardView() {
         }}
       >
         <Dialog.Portal>
-          <Dialog.Overlay className="dialog-overlay fixed inset-0 z-50 bg-[var(--color-scrim)]" />
+          <Dialog.Overlay className="dialog-overlay fixed inset-0 z-50 bg-[var(--nc-scrim)] backdrop-blur-[2px]" />
           <Dialog.Content
             data-lenis-prevent
-            className="dialog-sheet fixed inset-x-0 bottom-0 sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 z-50 w-full sm:w-[calc(100%-2rem)] sm:max-w-sm sm:-translate-x-1/2 sm:-translate-y-1/2 max-h-[90dvh] overflow-y-auto bg-[var(--color-paper)] border-2 border-[var(--color-rule-ink)] focus:outline-none"
+            className="dialog-sheet fixed inset-x-0 bottom-0 sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 z-50 w-full sm:w-[calc(100%-2rem)] sm:max-w-sm sm:-translate-x-1/2 sm:-translate-y-1/2 max-h-[90dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-[var(--nc-surface)] border border-[var(--nc-border)] shadow-[var(--nc-shadow-lg)] focus:outline-none"
           >
             {selectedPass && (
               <>
-                <div className="sticky top-0 z-10 bg-[var(--color-paper)] border-b-2 border-[var(--color-rule-ink)] flex items-start justify-between gap-3 p-5">
+                <div className="sticky top-0 z-10 bg-[var(--nc-surface)] border-b border-[var(--nc-border)] flex items-start justify-between gap-3 p-5">
                   <div>
-                    <Dialog.Title className="font-display text-[1.625rem] font-normal leading-tight text-[var(--color-ink)]">
+                    <Dialog.Title className="font-display text-[1.375rem] font-bold tracking-[-0.02em] leading-tight text-[var(--nc-ink)]">
                       Check-in pass
                     </Dialog.Title>
-                    <Dialog.Description className="text-xs font-mono tabular-nums text-[var(--color-muted)] mt-1">
+                    <Dialog.Description className="text-xs font-mono tabular-nums text-[var(--nc-ink-muted)] mt-1">
                       {selectedPass.bookingId}
                     </Dialog.Description>
                   </div>
@@ -564,7 +620,7 @@ export default function PatientDashboardView() {
                     <button
                       type="button"
                       aria-label="Close pass dialog"
-                      className="w-11 h-11 min-w-[44px] min-h-[44px] border border-[var(--color-field-edge)] flex items-center justify-center text-[var(--color-ink)] hover:border-[var(--color-accent-link)] cursor-pointer shrink-0"
+                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-lg border border-[var(--nc-border-strong)] flex items-center justify-center text-[var(--nc-ink)] hover:border-[var(--nc-accent-border)] hover:bg-[var(--nc-accent-soft)] cursor-pointer shrink-0 transition-colors"
                     >
                       <X className="w-4 h-4" aria-hidden="true" />
                     </button>
@@ -572,8 +628,8 @@ export default function PatientDashboardView() {
                 </div>
 
                 <div className="p-6">
-                  <div className="mb-6 p-5 bg-[var(--color-paper-2)] border-t border-b border-[var(--color-rule)] text-center">
-                    <div className="relative w-32 h-32 mx-auto bg-[var(--color-qr-plate)] p-2 border border-[var(--color-rule-ink)]">
+                  <div className="mb-6 p-5 rounded-xl bg-[var(--nc-surface-subtle)] border border-[var(--nc-border)] text-center">
+                    <div className="relative w-32 h-32 mx-auto rounded-xl bg-[var(--nc-qr-plate)] p-2 border border-[var(--nc-border)] shadow-[var(--nc-shadow-sm)]">
                       <Image
                         src={
                           selectedPass.qrCodeUrl ||
@@ -585,27 +641,27 @@ export default function PatientDashboardView() {
                         unoptimized
                       />
                     </div>
-                    <p className="text-xs text-[var(--color-muted)] mt-3">
+                    <p className="text-xs text-[var(--nc-ink-muted)] mt-3">
                       Scan at clinic reception on arrival
                     </p>
                   </div>
 
-                  <dl className="divide-y divide-[var(--color-rule)] border-t border-b border-[var(--color-rule)] text-sm mb-6">
+                  <dl className="rounded-xl border border-[var(--nc-border)] px-4 divide-y divide-[var(--nc-border)] text-sm mb-6">
                     <div className="py-2.5 flex justify-between gap-3">
-                      <dt className="text-[var(--color-muted)]">Physician</dt>
-                      <dd className="font-medium text-[var(--color-ink)] text-right">
+                      <dt className="text-[var(--nc-ink-muted)]">Physician</dt>
+                      <dd className="font-medium text-[var(--nc-ink)] text-right">
                         {selectedPass.doctorName}
                       </dd>
                     </div>
                     <div className="py-2.5 flex justify-between gap-3">
-                      <dt className="text-[var(--color-muted)]">Schedule</dt>
-                      <dd className="font-mono text-[var(--color-ink)] tabular-nums text-right">
+                      <dt className="text-[var(--nc-ink-muted)]">Schedule</dt>
+                      <dd className="font-mono text-[var(--nc-ink)] tabular-nums text-right">
                         {selectedPass.slotDate}, {selectedPass.slotTime}
                       </dd>
                     </div>
                     <div className="py-2.5 flex justify-between gap-3">
-                      <dt className="text-[var(--color-muted)]">Patient</dt>
-                      <dd className="text-[var(--color-ink)] text-right">
+                      <dt className="text-[var(--nc-ink-muted)]">Patient</dt>
+                      <dd className="text-[var(--nc-ink)] text-right">
                         {selectedPass.patientName}
                       </dd>
                     </div>

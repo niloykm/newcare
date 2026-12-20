@@ -3,7 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { motion, useReducedMotion } from "motion/react";
+import { ArrowRight } from "lucide-react";
 import { DoctorProfile } from "@/data/doctorsData";
+import { CLINICAL_EASE, REVEAL_VIEWPORT } from "@/lib/motion";
 
 interface SpecialistsShowcaseProps {
   doctors: DoctorProfile[];
@@ -23,16 +26,26 @@ export default function SpecialistsShowcase({
   totalDoctorsCount,
 }: SpecialistsShowcaseProps) {
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+  const prefersReducedMotion = useReducedMotion();
 
   return (
-    <section className="bg-[var(--color-paper)] py-16 md:py-24">
+    <section className="bg-[var(--nc-canvas)] py-16 md:py-24">
       <div className="container">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={REVEAL_VIEWPORT}
+          transition={{ duration: 0.4, ease: CLINICAL_EASE }}
+          className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10"
+        >
           <div>
-            <h2 className="font-display text-[2.25rem] sm:text-[2.75rem] font-normal leading-[1.04] text-[var(--color-ink)]">
-              Board-certified specialists
+            <span className="badge-clinical badge-info mb-3">
+              ABMS Board-Certified
+            </span>
+            <h2 className="font-display text-[2rem] sm:text-[2.5rem] font-bold leading-[1.08] tracking-[-0.03em] text-[var(--nc-ink)]">
+              Featured specialists
             </h2>
-            <p className="text-base text-[var(--color-muted)] mt-2 max-w-[48ch]">
+            <p className="text-[15px] text-[var(--nc-ink-secondary)] mt-2 max-w-[48ch]">
               Direct in-clinic and telehealth appointments with NY-licensed
               physicians.
             </p>
@@ -40,15 +53,16 @@ export default function SpecialistsShowcase({
 
           <Link
             href="/doctors"
-            className="loom-link text-[15px] text-[var(--color-ink)] shrink-0 tabular-nums"
+            className="btn-secondary shrink-0 tabular-nums"
           >
-            View all {totalDoctorsCount} specialists
+            <span>View all {totalDoctorsCount} specialists</span>
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </Link>
-        </div>
+        </motion.div>
 
-        {/* Ruled 2-column directory sheet (zero bordered cards) */}
-        <div className="border-t-2 border-[var(--color-rule-ink)] grid grid-cols-1 lg:grid-cols-2 lg:gap-x-12">
-          {doctors.map((doctor) => {
+        {/* Clean 2x2 elevated card grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {doctors.map((doctor, idx) => {
             const id = doctor.id || doctor._id || doctor.name;
             const rawAvatarUrl = doctor.avatarUrl || doctor.image || "";
             const showMonogram = !rawAvatarUrl || Boolean(failedImages[id]);
@@ -57,16 +71,24 @@ export default function SpecialistsShowcase({
               : ["10:00 AM", "02:00 PM", "04:30 PM"];
 
             return (
-              <article
+              <motion.article
                 key={id}
-                className="py-7 border-b border-[var(--color-rule)] flex flex-col justify-between gap-5 min-w-0"
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={REVEAL_VIEWPORT}
+                transition={{
+                  duration: 0.4,
+                  delay: idx * 0.06,
+                  ease: CLINICAL_EASE,
+                }}
+                className="rounded-2xl bg-[var(--nc-surface)] border border-[var(--nc-border)] p-6 shadow-[var(--nc-shadow-sm)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--nc-accent-border)] hover:shadow-[var(--nc-shadow-md)] flex flex-col justify-between gap-5 min-w-0"
               >
                 <div className="flex items-start gap-4">
-                  <div className="loom-photo relative w-[60px] h-[60px] sm:w-[76px] sm:h-[76px] shrink-0 overflow-hidden bg-[var(--color-paper-2)]">
+                  <div className="relative w-[72px] h-[72px] sm:w-[80px] sm:h-[80px] rounded-xl shrink-0 overflow-hidden bg-[var(--nc-surface-subtle)] border border-[var(--nc-border)]">
                     {showMonogram ? (
                       <div
                         aria-label={doctor.name}
-                        className="w-full h-full flex items-center justify-center bg-[var(--color-paper-3)] text-[var(--color-ink)] font-display text-xl sm:text-2xl select-none border border-[var(--color-rule)]"
+                        className="w-full h-full flex items-center justify-center bg-[var(--nc-accent-soft)] text-[var(--nc-accent-link)] font-display font-bold text-xl sm:text-2xl select-none"
                       >
                         {getInitials(doctor.name)}
                       </div>
@@ -76,7 +98,7 @@ export default function SpecialistsShowcase({
                         alt={doctor.name}
                         fill
                         loading="eager"
-                        sizes="(max-width: 640px) 60px, 76px"
+                        sizes="(max-width: 640px) 72px, 80px"
                         className="object-cover object-top"
                         onError={() =>
                           setFailedImages((prev) => ({ ...prev, [id]: true }))
@@ -89,49 +111,52 @@ export default function SpecialistsShowcase({
                   <div className="min-w-0 flex-1">
                     <Link
                       href={`/doctors/${id}`}
-                      className="font-display text-[1.5rem] leading-[1.12] text-[var(--color-ink)] hover:text-[var(--color-accent-link)] transition-colors block"
+                      className="font-display text-[1.1875rem] sm:text-[1.25rem] font-bold tracking-[-0.02em] leading-[1.2] text-[var(--nc-ink)] hover:text-[var(--nc-accent-link)] transition-colors block"
                     >
                       {doctor.name}
                     </Link>
-                    <p className="text-sm font-medium text-[var(--color-ink-2)] mt-1">
-                      {doctor.specialty}
+                    <div className="mt-1.5">
+                      <span className="badge-clinical badge-info">
+                        {doctor.specialty}
+                      </span>
+                    </div>
+                    <p className="text-xs sm:text-[13px] text-[var(--nc-ink-muted)] mt-2">
+                      {doctor.degree} · {doctor.experienceYears} yrs exp
                     </p>
-                    <p className="text-sm text-[var(--color-muted)] mt-0.5">
-                      {doctor.degree}, {doctor.experienceYears} years experience
-                    </p>
-                    <p className="text-sm text-[var(--color-muted)]">
+                    <p className="text-xs sm:text-[13px] text-[var(--nc-ink-muted)] truncate">
                       {doctor.hospitalName}
                     </p>
                   </div>
 
-                  <div className="text-right shrink-0">
-                    <span className="font-mono text-lg font-medium text-[var(--color-ink)] tabular-nums">
+                  <div className="text-right shrink-0 pl-2">
+                    <span className="font-mono text-lg font-medium text-[var(--nc-ink)] tabular-nums">
                       ${doctor.consultationFee}
                     </span>
-                    <span className="block text-xs text-[var(--color-muted)] mt-0.5">
+                    <span className="block text-[11px] text-[var(--nc-ink-muted)] mt-0.5">
                       per visit
                     </span>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-[var(--color-rule)]">
+                <div className="flex flex-wrap items-center gap-2 pt-4 border-t border-[var(--nc-border)]">
                   {slots.map((slot) => (
                     <Link
                       key={slot}
                       href={`/doctors/${id}?slot=${encodeURIComponent(slot)}`}
-                      className="inline-flex items-center justify-center min-h-[44px] px-3 border border-[var(--color-field-edge)] bg-[var(--color-paper)] font-mono text-xs font-medium tabular-nums text-[var(--color-ink)] hover:border-[var(--color-accent-link)] hover:text-[var(--color-accent-link)] transition-colors whitespace-nowrap"
+                      className="inline-flex items-center justify-center min-h-[44px] px-3 rounded-[8px] border border-[var(--nc-border)] bg-[var(--nc-surface-subtle)] font-mono text-xs font-medium tabular-nums text-[var(--nc-ink)] hover:border-[var(--nc-accent-border)] hover:bg-[var(--nc-accent-soft)] hover:text-[var(--nc-accent-link)] active:scale-[0.97] transition-all whitespace-nowrap"
                     >
                       {slot}
                     </Link>
                   ))}
                   <Link
                     href={`/doctors/${id}`}
-                    className="loom-link text-sm text-[var(--color-ink)] ml-auto"
+                    className="nc-link text-sm ml-auto"
                   >
-                    Book visit
+                    <span>Book visit</span>
+                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                   </Link>
                 </div>
-              </article>
+              </motion.article>
             );
           })}
         </div>
